@@ -23,6 +23,14 @@ function Navigation() {
           >
             About
           </NavLink>
+          <NavLink
+            to="/login"
+            className={({ isActive }) =>
+                isActive ? `${styles.link} ${styles.active}` : styles.link
+            }
+          >
+            Log In
+          </NavLink>
         </nav>
       </div>
     </header>
