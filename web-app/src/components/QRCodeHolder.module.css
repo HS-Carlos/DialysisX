@@ -1,0 +1,10 @@
+.holder {
+    width: 220px;
+    height: 220px;
+    border: 2px dashed #8fa2c7;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: #3f4d6b;
+    background: #f8faff;
+}
