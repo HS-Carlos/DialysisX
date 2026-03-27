@@ -1,6 +1,8 @@
 using MongoDB.Driver;
 using Models;
 
+namespace Services;
+
 public class VideoRouteService
 {
     private readonly IMongoCollection<VideoRoute> _videoRoutes;
