@@ -21,13 +21,11 @@ public class PedalController : ControllerBase
     [HttpPost]
     public IActionResult ReceiveInput([FromBody] PedalInput input)
     {
-        if(input != null)
+        if (input != null && !string.IsNullOrEmpty(input.UserId))
         {
             _service.ProcessInput(input);
-            return Ok();     
+            return Ok();
         }
         return BadRequest();
     }
-
-
 }

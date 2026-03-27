@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DialysisX-backend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+192f5ce6c75945b53d9bd4307e6629d475126643")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+69312b3a79a152a0b6642f25815f7abaab1257d5")]
 [assembly: System.Reflection.AssemblyProductAttribute("DialysisX-backend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DialysisX-backend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

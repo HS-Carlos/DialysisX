@@ -3,9 +3,9 @@ namespace Models;
 public class PlayerState
 {
     public string UserId { get; set; }
-    public float Speed { get; set; }
-    public float Position { get; set; }
-    
+    public float Speed { get; private set; }
+    public float Position { get; private set; }
+
     public PlayerState(string _userid)
     {
         UserId = _userid;
