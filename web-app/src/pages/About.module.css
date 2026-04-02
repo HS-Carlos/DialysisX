@@ -14,3 +14,29 @@
     margin-bottom: 0;
     color: #3f4d6b;
 }
+
+.about {
+  color: #333;
+}
+
+.title {
+  color: #001f3f; /* Deep, calming navy blue */
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+}
+
+.section {
+  margin-bottom: 2rem;
+}
+
+.section h2 {
+  color: #001f3f;
+  border-bottom: 2px solid #0074D9; /* Clean, clinical blue */
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.section p {
+  line-height: 1.6;
+}
