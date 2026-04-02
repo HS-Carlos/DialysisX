@@ -1,15 +1,15 @@
-import QRCodeHolder from "../components/QRCodeHolder.jsx";
-import styles from './Login.module.css'
+import React from 'react';
+import styles from './Login.module.css';
+import QRCodeHolder from '../components/QRCodeHolder';
 
-function Login() {
-    return (
-        <section className={styles.card}>
-            <h2>Login</h2>
-            <h3>User your application to log in!</h3>
-            <h3>Scan the QR code with your application!</h3>
-            <QRCodeHolder></QRCodeHolder>
-        </section>
-    );
-}
+const Login = () => {
+  return (
+    <div className={styles.loginContainer}>
+      <h1 className={styles.title}>Login</h1>
+      <p className={styles.instruction}>Scan the QR code with your DialysisX tablet to join your team.</p>
+      <QRCodeHolder />
+    </div>
+  );
+};
 
 export default Login;

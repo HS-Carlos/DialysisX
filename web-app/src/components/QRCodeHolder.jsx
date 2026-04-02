@@ -1,14 +1,12 @@
-import styles from './QRCodeHolder.module.css'
+import React from 'react';
+import styles from './QRCodeHolder.module.css';
 
-function QRCodeHolder() {
+const QRCodeHolder = () => {
   return (
-    <div
-      aria-label="QR code placeholder"
-      className={styles.holder}
-    >
-      QR code goes here
+    <div className={styles.qrCodeBox}>
+      <p>QR Code Ready for Scan</p>
     </div>
-  )
-}
+  );
+};
 
-export default QRCodeHolder
+export default QRCodeHolder;
