@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\sanch\\OneDrive\\Escritorio\\Web technologies\\hpo\\DialysisX\\backend\\DialysisX-backend\\DialysisX-backend.csproj": {}
+    "C:\\Users\\david\\Desktop\\LocalSDU\\SPF26\\DialysisX\\backend\\DialysisX-backend\\DialysisX-backend.csproj": {}
   },
   "projects": {
-    "C:\\Users\\sanch\\OneDrive\\Escritorio\\Web technologies\\hpo\\DialysisX\\backend\\DialysisX-backend\\DialysisX-backend.csproj": {
+    "C:\\Users\\david\\Desktop\\LocalSDU\\SPF26\\DialysisX\\backend\\DialysisX-backend\\DialysisX-backend.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\sanch\\OneDrive\\Escritorio\\Web technologies\\hpo\\DialysisX\\backend\\DialysisX-backend\\DialysisX-backend.csproj",
+        "projectUniqueName": "C:\\Users\\david\\Desktop\\LocalSDU\\SPF26\\DialysisX\\backend\\DialysisX-backend\\DialysisX-backend.csproj",
         "projectName": "DialysisX-backend",
-        "projectPath": "C:\\Users\\sanch\\OneDrive\\Escritorio\\Web technologies\\hpo\\DialysisX\\backend\\DialysisX-backend\\DialysisX-backend.csproj",
-        "packagesPath": "C:\\Users\\sanch\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\sanch\\OneDrive\\Escritorio\\Web technologies\\hpo\\DialysisX\\backend\\DialysisX-backend\\obj\\",
+        "projectPath": "C:\\Users\\david\\Desktop\\LocalSDU\\SPF26\\DialysisX\\backend\\DialysisX-backend\\DialysisX-backend.csproj",
+        "packagesPath": "C:\\Users\\david\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\david\\Desktop\\LocalSDU\\SPF26\\DialysisX\\backend\\DialysisX-backend\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\sanch\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\david\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
@@ -36,7 +36,7 @@
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
-          "auditMode": "direct"
+          "auditMode": "all"
         },
         "SdkAnalysisLevel": "9.0.100"
       },
@@ -44,6 +44,10 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "dependencies": {
+            "BCrypt.Net-Next": {
+              "target": "Package",
+              "version": "[4.1.0, )"
+            },
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
               "version": "[9.0.1, )"
@@ -72,7 +76,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.100/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

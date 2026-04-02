@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "Bash(node node_modules/vite/bin/vite.js --version)",
+      "Bash(rm \"c:/Users/david/Desktop/LocalSDU/SPF26/DialysisX/package-lock.json\")",
+      "Bash(rm -rf node_modules)",
+      "Bash(node \"c:/Users/david/Desktop/LocalSDU/SPF26/DialysisX/web-app/node_modules/vite/bin/vite.js\" --version)"
+    ]
+  }
+}
