@@ -1,12 +1,20 @@
-import React from 'react';
-import styles from './QRCodeHolder.module.css';
+import { QRCodeSVG } from 'qrcode.react'
+import styles from './QRCodeHolder.module.css'
 
-const QRCodeHolder = () => {
+function QRCodeHolder({ token }) {
+  if (!token) {
+    return (
+      <div aria-label="QR code loading" className={styles.qrCodeBox}>
+        <span className={styles.loadingText}>Generating QR...</span>
+      </div>
+    )
+  }
+
   return (
-    <div className={styles.qrCodeBox}>
-      <p>QR Code Ready for Scan</p>
+    <div aria-label="QR code" className={styles.qrCodeBox}>
+      <QRCodeSVG value={token} size={400} />
     </div>
-  );
-};
+  )
+}
 
-export default QRCodeHolder;
+export default QRCodeHolder

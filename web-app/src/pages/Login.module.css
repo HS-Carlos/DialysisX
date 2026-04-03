@@ -15,6 +15,26 @@
     color: #3f4d6b;
 }
 
+.error {
+    color: #c0392b;
+    font-size: 0.9rem;
+}
+
+.refreshButton {
+    margin-top: 1rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid #8fa2c7;
+    border-radius: 0.5rem;
+    background: #f8faff;
+    color: #1f2a44;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.refreshButton:hover {
+    background: #e8edf8;
+}
+
 .loginContainer {
   display: flex;
   flex-direction: column;
@@ -24,7 +44,7 @@
 }
 
 .title {
-  color: #001f3f; /* Deep, calming navy blue */
+  color: #001f3f;
   font-size: 2.5rem;
   margin-bottom: 0.5rem;
 }
