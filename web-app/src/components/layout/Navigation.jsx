@@ -1,40 +1,18 @@
-import { NavLink } from 'react-router-dom'
-import styles from './Navigation.module.css'
+import React from 'react';
+import { Link } from 'react-router-dom';
+import styles from './Navigation.module.css';
 
-function Navigation() {
+const Navigation = () => {
   return (
-    <header className={styles.header}>
-      <div className={styles.inner}>
-        <h1 className={styles.logo}>DialysisX</h1>
-        <nav className={styles.nav}>
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              isActive ? `${styles.link} ${styles.active}` : styles.link
-            }
-          >
-            Home
-          </NavLink>
-          <NavLink
-            to="/about"
-            className={({ isActive }) =>
-              isActive ? `${styles.link} ${styles.active}` : styles.link
-            }
-          >
-            About
-          </NavLink>
-          <NavLink
-            to="/login"
-            className={({ isActive }) =>
-                isActive ? `${styles.link} ${styles.active}` : styles.link
-            }
-          >
-            Log In
-          </NavLink>
-        </nav>
-      </div>
-    </header>
-  )
-}
+    <nav className={styles.nav}>
+      <Link to="/" className={styles.title}>DialysisX</Link>
+      <ul className={styles.navList}>
+        <li><Link to="/" className={styles.navLink}>Home</Link></li>
+        <li><Link to="/about" className={styles.navLink}>About</Link></li>
+        <li><Link to="/login" className={styles.navLink}>Login</Link></li>
+      </ul>
+    </nav>
+  );
+};
 
-export default Navigation
+export default Navigation;
