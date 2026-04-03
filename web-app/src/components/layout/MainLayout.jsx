@@ -1,13 +1,18 @@
-import Navigation from './Navigation.jsx'
-import styles from './MainLayout.module.css'
+import React from 'react';
+import Navigation from './Navigation';
+import styles from './MainLayout.module.css';
 
-function MainLayout({ children }) {
+const MainLayout = ({ children }) => {
   return (
-    <div className={styles.page}>
+    <>
       <Navigation />
-      <main className={styles.content}>{children}</main>
-    </div>
-  )
-}
+      <main>
+        <div className={styles.card}>
+          {children}
+        </div>
+      </main>
+    </>
+  );
+};
 
-export default MainLayout
+export default MainLayout;

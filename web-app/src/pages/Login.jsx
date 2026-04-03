@@ -29,7 +29,6 @@ function Login() {
     fetchNewSession()
   }, [])
 
-  // Start polling once we have a token
   useEffect(() => {
     if (!qrToken) return
 
@@ -41,7 +40,6 @@ function Login() {
 
         if (data.status === 'authenticated') {
           clearInterval(pollRef.current)
-          // Store the JWT for the session
           sessionStorage.setItem('token', data.token)
           sessionStorage.setItem('username', data.username)
           navigate('/stream')
@@ -58,9 +56,9 @@ function Login() {
   }, [qrToken, navigate])
 
   return (
-    <section className={styles.card}>
-      <h2>Login</h2>
-      <h3>Scan the QR code with your app to start the session</h3>
+    <div className={styles.loginContainer}>
+      <h1 className={styles.title}>Login</h1>
+      <p className={styles.instruction}>Scan the QR code with your DialysisX app to start your session.</p>
       {error ? (
         <p className={styles.error}>{error}</p>
       ) : (
@@ -69,7 +67,7 @@ function Login() {
       <button className={styles.refreshButton} onClick={fetchNewSession}>
         Refresh QR
       </button>
-    </section>
+    </div>
   )
 }
 

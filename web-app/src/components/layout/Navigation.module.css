@@ -19,8 +19,39 @@
 }
 
 .nav {
+  background-color: #001f3f; /* Deep, calming navy blue */
+  padding: 1.5rem 3rem; /* Increased padding */
   display: flex;
-  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  color: white;
+  font-size: 2rem; /* Increased font size */
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.navList {
+  list-style: none;
+  display: flex;
+  gap: 2rem; /* Increased spacing between links */
+  margin: 0;
+  padding: 0;
+}
+
+.navLink {
+  color: white;
+  text-decoration: none;
+  font-size: 1.25rem; /* Increased font size for links */
+  padding: 0.5rem 1rem; /* Added padding for a larger touch area */
+  border-radius: 5px;
+  transition: background-color 0.3s ease;
+}
+
+.navLink:hover {
+  background-color: rgba(255, 255, 255, 0.1); /* Visual feedback on hover */
 }
 
 .link {
