@@ -20,11 +20,11 @@
 }
 
 .homeContainer {
+  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: calc(100vh - 200px); /* Adjust height to fit viewport below nav */
   padding: 2rem;
   background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1586324304780-c9a5031a3599') no-repeat center center/cover;
   color: white;
@@ -67,9 +67,19 @@
 .featuresGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
+  gap: 1.5rem;
   width: 100%;
   max-width: 1200px;
+}
+
+@media (max-width: 768px) {
+  .featuresGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .headline {
+    font-size: 2rem;
+  }
 }
 
 .featureCard {
