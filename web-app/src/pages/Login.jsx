@@ -67,6 +67,11 @@ function Login() {
       <button className={styles.refreshButton} onClick={fetchNewSession}>
         Refresh QR
       </button>
+      {qrToken && (
+        <p style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: '#888', marginTop: '0.5rem' }}>
+          [dev] token: {qrToken}
+        </p>
+      )}
     </div>
   )
 }
