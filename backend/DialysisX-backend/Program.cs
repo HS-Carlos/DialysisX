@@ -7,6 +7,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+// Service to get the videos' metadata
+builder.Services.AddSingleton<VideoRouteService>();
+builder.Services.AddSingleton<SelectedVideoService>();
 // CORS: allow the React dev server to call the API
 builder.Services.AddCors(options =>
 {
