@@ -11,7 +11,7 @@ function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/stream" element={<Stream />} />
+      <Route path="/stream/:id" element={<Stream />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )

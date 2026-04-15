@@ -1,7 +1,29 @@
 import MuxPlayer from '@mux/mux-player-react'
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 
 function Stream() {
-    const playbackId = 'YOUR_MUX_PLAYBACK_ID' // from your backend/Mux
+    const { id } = useParams()
+    const [playbackId, setPlaybackId] = useState('')
+
+    useEffect(() => {
+        const fetchVideo = async () => {
+            try {
+                const response = await fetch(`/api/routes/${id}`)
+                if (!response.ok) {
+                    throw new Error('Network response was not ok')
+                }
+                const data = await response.json()
+                setPlaybackId(data.playbackId)
+            } catch (error) {
+                console.error('Error fetching video:', error)
+            }
+        }
+
+        if (id) {
+            fetchVideo()
+        }
+    }, [id])
 
     return (
         <section>
