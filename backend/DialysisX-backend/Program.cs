@@ -6,6 +6,7 @@ builder.Services.AddOpenApi();
 
 // Service to get the videos' metadata
 builder.Services.AddSingleton<VideoRouteService>();
+builder.Services.AddSingleton<SelectedVideoService>();
 
 var app = builder.Build();
 
