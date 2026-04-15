@@ -1,4 +1,4 @@
-import {AppError} from "../models/result/AppError";
+import {AppError} from "../../models/result/AppError";
 
 export function mapHttpError(status: number | 'FETCH_ERROR' | 'TIMEOUT_ERROR' | 'PARSING_ERROR', fallbackMessage?: string, errorDetails?: unknown): AppError {
     let errorType: AppError['type'];

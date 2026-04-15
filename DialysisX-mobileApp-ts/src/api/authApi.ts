@@ -7,7 +7,7 @@ import {MessageResponse} from "../models/auth/MessageResponse";
 import {QrAuthRequest} from "../models/auth/QrAuthRequest";
 import {QrSessionResponse} from "../models/auth/QrSessionResponse";
 import {QrStatusResponse} from "../models/auth/QrStatusResponse";
-import {getJson, postJson} from "./apiClient";
+import {getJson, postJson} from "./apiClient/apiClient";
 
 const baseUrl = `${apiConfig.dialysisApiBaseUrl}/api/Auth`;
 

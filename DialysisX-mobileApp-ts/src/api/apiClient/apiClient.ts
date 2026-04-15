@@ -1,5 +1,5 @@
-import {AppError} from "../models/result/AppError";
-import {failure, Result, success} from "../models/result/Result";
+import {AppError} from "../../models/result/AppError";
+import {failure, Result, success} from "../../models/result/Result";
 import {mapHttpError} from "./mapHttpError";
 
 export async function getJson<T>(url: string): Promise<Result<T, AppError>> {
