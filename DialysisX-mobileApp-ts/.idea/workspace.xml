@@ -4,12 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/src/api/apiClient.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/apiClient/apiClient.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/authApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/authApi.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/mapHttpError.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/apiClient/mapHttpError.ts" afterDir="false" />
+    <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="clen up">
+      <change afterPath="$PROJECT_DIR$/src/components/Background.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app.json" beforeDir="false" afterPath="$PROJECT_DIR$/app.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/api/pedalApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/pedalApi.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/auth/QrStatusResponse.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/auth/QrStatusResponse.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/ComponentsProps.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/ComponentsProps.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/customButtons/CustomLoginButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/customButtons/CustomLoginButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/navigation/Navigator.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/Navigator.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/LoginScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LoginScreen.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -51,6 +55,7 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
@@ -70,6 +75,7 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/models/game" />
       <recent name="$PROJECT_DIR$/src/api/apiClient" />
       <recent name="$PROJECT_DIR$/src/models/result" />
       <recent name="$PROJECT_DIR$/src/api" />
@@ -90,11 +96,24 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1776276037643</updated>
-      <workItem from="1776276038657" duration="8947000" />
+      <workItem from="1776276038657" duration="14129000" />
     </task>
+    <task id="LOCAL-00001" summary="clen up">
+      <option name="closed" value="true" />
+      <created>1776285635421</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1776285635421</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="clen up" />
+    <option name="LAST_COMMIT_MESSAGE" value="clen up" />
   </component>
 </project>
