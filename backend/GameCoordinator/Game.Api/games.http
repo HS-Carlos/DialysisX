@@ -1,0 +1,63 @@
+fetch the available games
+######
+GET http://localhost:5151/lobby
+
+
+
+###
+fetch a specific game by id
+###
+GET http://localhost:5151/lobby/1
+
+###
+Create a new game
+just need the video id and the owner user id, the rest will be handled by the api
+###
+POST http://localhost:5151/lobby
+Content-Type: application/json
+
+{
+    "VideoId": 1,
+    "OwnerUserId": 2
+}
+
+###
+Join a game as a player.
+###
+POST http://localhost:5151/lobby/join
+Content-Type: application/json
+
+{
+    "GameId": 1,
+    "UserId": 1
+}
+###
+Start a game, for now only the owner can start the game.
+and the coordinator etc needs to be done.
+###
+POST http://localhost:5151/lobby/start
+Content-Type: application/json
+
+{
+    "GameId": 1,
+    "UserId": 2
+}
+###
+fetch videos
+###
+GET http://localhost:5151/lobby/videos
+###
+
+###
+Add a new video
+###
+POST http://localhost:5151/lobby/videos
+Content-Type: application/json
+
+{
+    "Title": "New Video",
+    "ThumbnailUrl": "yesbaby",
+    "Url": "Blabla",
+    "Length": "20000"
+}
+###

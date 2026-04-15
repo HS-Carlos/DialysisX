@@ -9,10 +9,8 @@ const MainLayout = ({ children }) => {
   return (
     <>
       <Navigation />
-      <main>
-        <div className={styles.card}>
-          {children}
-        </div>
+      <main className={styles.main}>
+        {children}
       </main>
     </>
   );

@@ -1,4 +1,7 @@
-public interface IAuthService 
+using Interfaces;
+using Models;
+
+public interface IAuthService
 {
     Task<bool> SignUpAsync(AuthRequestDto request);
     Task<string> LoginAsync(AuthRequestDto request);

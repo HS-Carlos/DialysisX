@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import styles from './Home.module.css';
 
 const Home = () => {
@@ -9,6 +10,7 @@ const Home = () => {
         <p className={styles.bodyText}>
           DialysisX makes treatment less boring and lonely by turning physical therapy into a game. Ride through beautiful 4K virtual worlds alongside your fellow patients.
         </p>
+        <Link to="/login" className={styles.ctaButton}>Get Started</Link>
       </div>
       <div className={styles.featuresGrid}>
         <div className={styles.featureCard}>

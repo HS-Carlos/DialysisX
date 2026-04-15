@@ -1,0 +1,12 @@
+
+
+keep a list of current speeds of each user
+keep a list of player order in game( since it has to appear in the streams ) 
+asyncroniously listen to speed updates from users
+x = 4 seconds
+every x seconds
+    - check if video timestamps align with current order
+    - if they dont align:
+        realign the order to be correct
+    - update the stream playback speed with user playback speeds
+    - depending on server saturation adjust x with a min limit

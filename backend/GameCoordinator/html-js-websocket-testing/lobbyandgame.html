@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<meta charset="UTF-8">
+<title>Lobby and Game Test</title>
+</head>
+<body>
+</body>
+
+<script>
+const API = "http://localhost:5151/lobby";
+const HUB = "http://localhost:5151/gamehub";
+
+const users = [
+    { userId: 1, userName: "Alice" },
+    { userId: 2, userName: "Bob" }
+];
+
+let gameId = null;
+
+// ================= LOG HELPER =================
+function log(...args) {
+    console.log("[TEST]", ...args);
+}
+
+// ================= STEP 1: CREATE GAME =================
+async function createGame() {
+    log("Creating game...");
+
+    const res = await fetch(API + "/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            videoId: 1,       // make sure this exists in DB
+            ownerUserId: users[0].userId
+        })
+    });
+
+    const game = await res.json();
+    gameId = game.id;
+
+    log("Game created:", gameId);
+}
+
+// ================= STEP 2: JOIN USERS (HTTP) =================
+async function joinUsersHttp() {
+    for (let user of users) {
+        log(`HTTP join: ${user.userName}`);
+
+        const res = await fetch(API + "/join", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                gameId: gameId,
+                userId: user.userId
+            })
+        });
+
+        const text = await res.text();
+        log(`HTTP join response (${user.userName}):`, text);
+    }
+}
+
+// ================= SIGNALR CLIENT FACTORY =================
+function createClient(user, device) {
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl(HUB)
+        .withAutomaticReconnect()
+        .build();
+
+    connection.on("JoinedGame", (gid, uid, uname, connId) => {
+        log(`[${user.userName}-${device}] JoinedGame`, gid, connId);
+    });
+
+    connection.on("UserJoined", (uid, uname) => {
+        log(`[${user.userName}-${device}] UserJoined`, uid, uname);
+    });
+
+    connection.on("GameStarted", (gid) => {
+        log(`[${user.userName}-${device}] GameStarted`, gid);
+    });
+
+    connection.on("UpdatePlaybackSpeed", (speed) => {
+        log(`[${user.userName}-${device}] Speed update`, speed);
+    });
+
+    connection.on("UpdateTimestamps", (timestamps) => {
+        log(`[${user.userName}-${device}] Timestamps`, timestamps);
+    });
+
+    connection.on("GameFinished", () => {
+        log(`[${user.userName}-${device}] GameFinished`);
+    });
+
+    connection.on("UserKicked", (uid) => {
+        log(`[${user.userName}-${device}] UserKicked`, uid);
+    });
+
+    connection.on("Error", (msg) => {
+        log(`[${user.userName}-${device}] ERROR`, msg);
+    });
+
+    return connection;
+}
+
+// ================= STEP 3: CONNECT ALL CLIENTS =================
+async function connectAllClients() {
+    const clients = [];
+
+    for (let user of users) {
+        for (let device of ["browser", "mobile"]) {
+            const conn = createClient(user, device);
+
+            log(`Connecting ${user.userName} (${device})...`);
+            await conn.start();
+
+            log(`Invoking JoinGame → ${user.userName} (${device})`);
+            await conn.invoke(
+                "JoinGame",
+                gameId,
+                user.userId,
+                user.userName,
+                device
+            );
+
+            clients.push({ conn, user, device });
+        }
+    }
+
+    return clients;
+}
+
+// ================= STEP 4: START GAME =================
+async function startGame(ownerConn) {
+    log("Starting game...");
+    await ownerConn.invoke("StartGame", gameId, users[0].userId);
+}
+
+// ================= STEP 5: SIMULATE GAME =================
+function simulateGame(clients) {
+    log("Simulating gameplay...");
+
+    // browsers send timestamps
+    setInterval(() => {
+        clients
+            .filter(c => c.device === "browser")
+            .forEach(c => {
+                const timestamp = Math.floor(Math.random() * 100);
+
+                c.conn.invoke(
+                    "UpdateTimeStamp",
+                    gameId,
+                    c.user.userId,
+                    timestamp,
+                    "browser"
+                );
+
+                log(`[SIM] ${c.user.userName} browser timestamp`, timestamp);
+            });
+    }, 2000);
+
+    // mobiles send speed
+    setInterval(() => {
+        clients
+            .filter(c => c.device === "mobile")
+            .forEach(c => {
+                const speed = [0.5, 1, 1.5, 2][Math.floor(Math.random() * 4)];
+
+                c.conn.invoke(
+                    "UpdatePlaybackSpeed",
+                    gameId,
+                    c.user.userId,
+                    speed,
+                    "mobile"
+                );
+
+                log(`[SIM] ${c.user.userName} mobile speed`, speed);
+            });
+    }, 3000);
+}
+
+// ================= RUN EVERYTHING =================
+async function runTest() {
+    await createGame();
+    await joinUsersHttp();
+
+    const clients = await connectAllClients();
+
+    // pick first browser as owner
+    const owner = clients.find(c => c.user.userId === 1 && c.device === "browser");
+
+    await startGame(owner.conn);
+
+    simulateGame(clients);
+}
+
+runTest();
+</script>
+</html>
