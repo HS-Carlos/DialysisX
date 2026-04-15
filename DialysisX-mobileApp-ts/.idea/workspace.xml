@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/src/api/apiClient.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/authApi.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/mapHttpError.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/pedalApi.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/api/signalR/gameHub.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/components/ComponentsProps.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/components/customButtons/CustomButton.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/components/customButtons/CustomLoginButton.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/components/customButtons/SettingMenuButton.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/components/customButtons/SettingsButton.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/config/apiConfig.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/PedalInput.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/auth/AuthRequest.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/auth/LoginResponse.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/auth/MessageResponse.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/auth/QrAuthRequest.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/auth/QrSessionResponse.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/auth/QrStatus.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/auth/QrStatusResponse.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/result/AppError.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/models/result/Result.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/navigation/NavigationParamList.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/navigation/Navigator.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/screens/CameraScreen.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/screens/GameControlScreen.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/screens/LeaderboardScreen.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/screens/LibraryScreen.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/screens/LoginScreen.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/screens/ProfileScreen.tsx" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="11" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "Matthew170304"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/HS-Carlos/DialysisX.git",
+    "accountId": "5254f004-dff8-4cf2-b5a0-738a5a9a38c3"
+  }
+}]]></component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 1
+}]]></component>
+  <component name="ProjectId" id="3CP8qjwkceYuQUh6trhVaGYYp5w" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "main",
+    "javascript.preferred.runtime.type.id": "node",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "/Users/matus/Desktop/4th semester/Semestral_Project_DialysisX/DialysisX/DialysisX-mobileApp-ts",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "/Users/matus/Desktop/4th semester/Semestral_Project_DialysisX/DialysisX/DialysisX-mobileApp-ts/node_modules/typescript/lib",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/models/result" />
+      <recent name="$PROJECT_DIR$/src/api" />
+      <recent name="$PROJECT_DIR$/assets" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-9b0f141eb926-JavaScript-WS-253.31033.133" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="" />
+      <created>1776276037643</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1776276037643</updated>
+      <workItem from="1776276038657" duration="7906000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
