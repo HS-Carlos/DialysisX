@@ -7,32 +7,52 @@ namespace Controllers;
 [Route("api/routes")]
 public class RoutesController : ControllerBase
 {
-    //Reference to the service that accesses mongodb
-    private readonly VideoRouteService _service;
+    private readonly VideoRouteService _videoRouteService;
+    private readonly SelectedVideoService _selectedVideoService;
 
-    // Inject dependencies in the constructor, ASP.NET creates the service automatically and injects it here
-    public RoutesController(VideoRouteService service)
+    public RoutesController(VideoRouteService videoRouteService, SelectedVideoService selectedVideoService)
     {
-        _service = service;
+        _videoRouteService = videoRouteService;
+        _selectedVideoService = selectedVideoService;
     }
 
-    //Route to get all the videos' metadata in db
     [HttpGet]
     public async Task<IActionResult> GetRoutes()
     {
-        var routes = await _service.GetAllAsync();
+        var routes = await _videoRouteService.GetAllAsync();
         return Ok(routes);
     }
 
-    //Route to get a specific video using its id in the route, for example GET api/routes/12
     [HttpGet("{id}")]
     public async Task<IActionResult> GetRoute(string id)
     {
-        var route = await _service.GetByIdAsync(id);
+        var route = await _videoRouteService.GetByIdAsync(id);
 
         if (route == null)
             return NotFound();
 
         return Ok(route);
+    }
+
+    [HttpPost("select/{videoId}")]
+    public IActionResult SelectVideo(string videoId)
+    {
+        _selectedVideoService.SetSelectedVideo(videoId);
+        return Ok(new { message = "Video selected successfully." });
+    }
+
+    [HttpGet("selected")]
+    public IActionResult GetSelectedVideo()
+    {
+        var videoId = _selectedVideoService.SelectedVideoId;
+        if (string.IsNullOrEmpty(videoId))
+        {
+            return Ok(new { videoId = (string?)null });
+        }
+        
+        // Optionally clear the selection after retrieving it
+        // _selectedVideoService.ClearSelectedVideo();
+        
+        return Ok(new { videoId });
     }
 }
