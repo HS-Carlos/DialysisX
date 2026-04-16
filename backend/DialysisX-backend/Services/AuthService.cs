@@ -1,19 +1,28 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using System.Security.Cryptography;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using Interfaces;
 using Models;
 
 public interface IAuthService
 {
     Task<bool> SignUpAsync(AuthRequestDto request);
-    Task<string> LoginAsync(AuthRequestDto request);
+    Task<AuthResponseDto?> LoginAsync(AuthRequestDto request);
+    Task<AuthResponseDto?> RefreshTokenAsync(RefreshTokenRequestDto request);
 }
 
 public class AuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
+    private readonly JwtSettings _jwtSettings;
 
-    public AuthService(IUserRepository userRepository)
+    public AuthService(IUserRepository userRepository, IOptions<JwtSettings> jwtSettings)
     {
         _userRepository = userRepository;
+        _jwtSettings = jwtSettings.Value;
     }
 
     public async Task<bool> SignUpAsync(AuthRequestDto request)
@@ -39,7 +48,7 @@ public class AuthService : IAuthService
         return true;
     }
 
-    public async Task<string> LoginAsync(AuthRequestDto request)
+    public async Task<AuthResponseDto?> LoginAsync(AuthRequestDto request)
     {
         // 1. Get the user from the DB
         var user = await _userRepository.GetUserByUsernameAsync(request.Username);
@@ -55,8 +64,84 @@ public class AuthService : IAuthService
             return null; // Incorrect password
         }
 
-        // 3. Success! Return a dummy token for now. 
-        // Later, this should generate a real JWT.
-        return "placeholder_jwt_token";
+        //If there is no problems, we generate the real tokens
+        var accessToken = GenerateJwtToken(user);
+        var refreshToken = GenerateRefreshToken();
+
+        // We store the refresh token in the db for this user
+        user.RefreshToken = refreshToken;
+        user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7); // The refresh token lasts 7 days
+
+
+        await _userRepository.UpdateUserAsync(user);
+
+        // Real jwt token as a response now
+        return new AuthResponseDto
+        {
+            AccessToken = accessToken,
+            RefreshToken = refreshToken
+        };
+    }
+
+    private string GenerateJwtToken(User user)
+    {
+        // Usamos la clave secreta que pusimos en el appsettings.json
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        // Los "Claims" son la información pública que viaja dentro del token
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, user.Id), // El ID del usuario
+            new Claim(ClaimTypes.Name, user.Username),       // El nombre de usuario
+            new Claim(ClaimTypes.Role, "Patient")            // El rol (asumimos paciente por ahora)
+        };
+
+        // Construimos el token
+        var token = new JwtSecurityToken(
+            issuer: _jwtSettings.Issuer,
+            audience: _jwtSettings.Audience,
+            claims: claims,
+            expires: DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes), // Caduca en 15-120 min
+            signingCredentials: creds
+        );
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    private string GenerateRefreshToken()
+    {
+        var randomNumber = new byte[32];
+        using var rng = RandomNumberGenerator.Create();
+        rng.GetBytes(randomNumber);
+        return Convert.ToBase64String(randomNumber);
+    }
+
+    public async Task<AuthResponseDto?> RefreshTokenAsync(RefreshTokenRequestDto request)
+    {
+        var user = await _userRepository.GetUserByUsernameAsync(request.Username);
+
+        // Validamos que el usuario exista, que el token coincida y que no esté caducado
+        if (user == null || user.RefreshToken != request.RefreshToken || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
+        {
+            return null; // Token inválido o expirado
+        }
+
+        // Generamos un nuevo par de tokens
+        var newAccessToken = GenerateJwtToken(user);
+        var newRefreshToken = GenerateRefreshToken();
+
+        // Actualizamos el usuario en la BD con el nuevo Refresh Token
+        user.RefreshToken = newRefreshToken;
+        // Extendemos la vida del nuevo refresh token por otros 7 días
+        user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7); 
+        
+        await _userRepository.UpdateUserAsync(user);
+
+        return new AuthResponseDto
+        {
+            AccessToken = newAccessToken,
+            RefreshToken = newRefreshToken
+        };
     }
 }
