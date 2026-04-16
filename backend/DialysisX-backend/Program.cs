@@ -1,6 +1,9 @@
 using Interfaces;
 using Repositories;
-using Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +32,32 @@ builder.Services.AddSingleton<IQrSessionService, QrSessionService>();
 // Video routes (needs IMongoDatabase — comment out until MongoDB is wired up)
 // builder.Services.AddSingleton<VideoRouteService>();
 
+// Link the JwtSettings from appsettings.json to the class JwtSettings
+builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
+var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
+
+// JWT config
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtSettings!.Issuer,
+        ValidAudience = jwtSettings.Audience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Key))
+    };
+});
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -38,6 +67,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("DevPolicy");
+app.UseAuthentication(); // <- JWT Middleware
+app.UseAuthorization();  // <- Permission Middleware
 app.MapControllers();
 
 app.Run();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Services;
 
@@ -5,6 +6,7 @@ namespace Controllers;
 
 [ApiController]
 [Route("api/routes")]
+[Authorize]
 public class RoutesController : ControllerBase
 {
     //Reference to the service that accesses mongodb
