@@ -21,4 +21,10 @@ public class InMemoryUserRepository : IUserRepository
         _users[user.Username.ToLower()] = user;
         return Task.CompletedTask;
     }
+
+    public Task UpdateUserAsync(User user)
+    {
+        _users[user.Username.ToLower()] = user;
+        return Task.CompletedTask;
+    }
 }
