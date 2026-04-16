@@ -6,6 +6,7 @@ import {Background} from "../components/Background";
 import {CustomLoginButton} from "../components/customButtons/CustomLoginButton";
 import {login} from "../api/authApi";
 import {NavigationParamList} from "../navigation/NavigationParamList";
+import {memoryStore, secureAuthStore} from "../api/apiClient/apiClients";
 
 type LoginNavigation = NativeStackNavigationProp<NavigationParamList, 'Login'>;
 
@@ -39,9 +40,13 @@ export function LoginScreen() {
             return;
         }
 
+        memoryStore.setAccessToken(result.value.accessToken);
+        await secureAuthStore.setUsernameAsync(trimmedUsername);
+        await secureAuthStore.setRefreshTokenAsync(result.value.refreshToken);
+
         navigation.navigate('Library', {
             username: trimmedUsername,
-            token: result.value.token,
+            accessToken: result.value.accessToken,
         });
     }
 

@@ -1,32 +1,35 @@
-import { apiConfig } from '../config/apiConfig';
-import { AppError } from '../models/result/AppError';
-import { Result } from '../models/result/Result';
+import { AppError } from './models/AppError';
+import { Result } from './models/Result';
 import {AuthRequest} from "../models/auth/AuthRequest";
 import {LoginResponse} from "../models/auth/LoginResponse";
 import {MessageResponse} from "../models/auth/MessageResponse";
 import {QrAuthRequest} from "../models/auth/QrAuthRequest";
 import {QrSessionResponse} from "../models/auth/QrSessionResponse";
 import {QrStatusResponse} from "../models/auth/QrStatusResponse";
-import {getJson, postJson} from "./apiClient/apiClient";
-
-const baseUrl = `${apiConfig.dialysisApiBaseUrl}/api/Auth`;
+import {RefreshTokenRequest} from "../models/auth/RefreshTokenRequest";
+import {RefreshTokenResponse} from "../models/auth/RefreshTokenResponse";
+import {apiClient} from "./apiClient/apiClients";
 
 export function signup(request: AuthRequest): Promise<Result<MessageResponse, AppError>> {
-    return postJson<AuthRequest, MessageResponse>(`${baseUrl}/signup`, request);
+    return apiClient.postJson<AuthRequest, MessageResponse>('/api/Auth/signup', request);
 }
 
 export function login(request: AuthRequest): Promise<Result<LoginResponse, AppError>> {
-    return postJson<AuthRequest, LoginResponse>(`${baseUrl}/login`, request);
+    return apiClient.postJson<AuthRequest, LoginResponse>('/api/Auth/login', request);
+}
+
+export function refreshToken(request: RefreshTokenRequest): Promise<Result<RefreshTokenResponse, AppError>> {
+    return apiClient.postJson<RefreshTokenRequest, RefreshTokenResponse>('/api/Auth/refresh', request);
 }
 
 export function createQrSession(): Promise<Result<QrSessionResponse, AppError>> {
-    return postJson<undefined, QrSessionResponse>(`${baseUrl}/qr-session`, undefined);
+    return apiClient.postNoBody<QrSessionResponse>('/api/Auth/qr-session');
 }
 
 export function qrAuthenticate(request: QrAuthRequest): Promise<Result<MessageResponse, AppError>> {
-    return postJson<QrAuthRequest, MessageResponse>(`${baseUrl}/qr-authenticate`, request);
+    return apiClient.postJson<QrAuthRequest, MessageResponse>('/api/Auth/qr-authenticate', request);
 }
 
 export function getQrStatus(token: string): Promise<Result<QrStatusResponse, AppError>> {
-    return getJson<QrStatusResponse>(`${baseUrl}/qr-status/${encodeURIComponent(token)}`);
+    return apiClient.getJson<QrStatusResponse>(`/api/Auth/qr-status/${encodeURIComponent(token)}`);
 }

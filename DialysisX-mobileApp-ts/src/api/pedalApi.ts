@@ -1,9 +1,8 @@
-import { apiConfig } from '../config/apiConfig';
-import { AppError } from '../models/result/AppError';
-import { Result } from '../models/result/Result';
+import { AppError } from './models/AppError';
+import { Result } from './models/Result';
 import { PedalInput } from '../models/PedalInput';
-import { postEmpty } from './apiClient/apiClient';
+import {authenticatedApiClient} from "./apiClient/apiClients";
 
 export function sendPedalInput(input: PedalInput): Promise<Result<void, AppError>> {
-    return postEmpty<PedalInput>(`${apiConfig.dialysisApiBaseUrl}/api/pedals`, input);
+    return authenticatedApiClient.postEmpty<PedalInput>('/api/pedals', input);
 }
