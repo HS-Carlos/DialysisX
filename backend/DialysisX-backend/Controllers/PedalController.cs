@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Services;
 using Models;
 
@@ -6,6 +7,7 @@ namespace Controllers;
 
 [ApiController]
 [Route("api/pedals")]
+[Authorize]
 public class PedalController : ControllerBase
 {
     //Reference to the service that processes the pedal input (coming from the phone app)

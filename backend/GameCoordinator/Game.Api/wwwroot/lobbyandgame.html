@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<meta charset="UTF-8">
+<title>Lobby and Game Test</title>
+<style>
+    body { font-family: Arial, sans-serif; }
+    #log { white-space: pre-wrap; max-height: 80vh; overflow-y: scroll; border: 1px solid #ccc; padding: 10px; }
+    .highlight { color: blue; }
+</style>
+</head>
+<body>
+<h2>Game Simulation Logs</h2>
+<div id="log"></div>
+
+<script>
+const API = "http://localhost:5151/lobby";
+const HUB = "http://localhost:5151/gamehub";
+
+// ================= LOGGING =================
+function log(...args) {
+    const msg = args.join(" ");
+    console.log("[TEST]", ...args);
+
+    const logDiv = document.getElementById("log");
+    if (logDiv) {
+        const line = document.createElement("div");
+        line.textContent = msg;
+        logDiv.appendChild(line);
+        logDiv.scrollTop = logDiv.scrollHeight;
+    }
+}
+
+// ================= CLASSES =================
+class PlayerState {
+    constructor(userId, userName) {
+        this.userId = userId;
+        this.userName = userName;
+        this.otherUserIds = [];
+        this.Usernames = {};
+        this.leaderboard = [];
+        this.userTimestamps = {};
+        this.lastSpeed = 1;
+    }
+}
+
+class Video {
+    constructor(title = "", thumbnailUrl = "", url = "", length = 0, distance = 0) {
+        this.title = title;
+        this.thumbnailUrl = thumbnailUrl;
+        this.url = url;
+        this.length = length;
+        this.distance = distance;
+    }
+}
+
+class GameClient {
+    constructor(player, device, conn) {
+        this.player = player;
+        this.device = device;
+        this.conn = conn;
+    }
+}
+
+// ================= API FUNCTIONS =================
+async function getAllVideos() {
+    const res = await fetch(`${API}/videos`);
+    if (!res.ok) {return []};
+    const videos = await res.json();
+    log("Videos fetched:", JSON.stringify(videos));
+    return videos;
+}
+
+async function createVideo(title, thumbnailUrl, url, length = 0, distance = 0) {
+    const res = await fetch(`${API}/videos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, thumbnailUrl, url, length, distance })
+    });
+    if (!res.ok) {
+        log("Failed to create video:", await res.text());
+        return null;
+    }
+    const video = await res.json();
+    log("Video created:", video.title);
+    return video;
+}
+
+async function createGame(userId, videoId) {
+    const res = await fetch(`${API}/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ videoId, ownerUserId: userId })
+    });
+    const game = await res.json();
+    log("Game created:", game.id);
+    return game.id;
+}
+
+async function joinGameHttp(user) {
+    const res = await fetch(`${API}/join`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gameId, userId: user.userId })
+    });
+    const text = await res.text();
+    log(`HTTP join response (${user.userName}):`, text);
+}
+
+// ================= SIGNALR =================
+function createClient(player, device) {
+    const conn = new signalR.HubConnectionBuilder()
+        .withUrl(HUB)
+        .withAutomaticReconnect()
+        .build();
+
+    conn.on("JoinedGame", (gid, uid, uname, connId) => {
+        log(`[${player.userName}-${device}] JoinedGame`, gid);
+    });
+    conn.on("UserJoined", (uid, uname) => log(`[${player.userName}-${device}] UserJoined`, uid, uname));
+    conn.on("GameStarted", (gid) => log(`[${player.userName}-${device}] GameStarted`, gid));
+    conn.on("UpdatePlaybackSpeed", (speed) => log(`[${player.userName}-${device}] Speed update`, speed));
+    conn.on("UpdateVideoTimestamp", (timestamps) => log(`[${player.userName}-${device}] Timestamps`, timestamps));
+    conn.on("GameFinished", () => log(`[${player.userName}-${device}] GameFinished`));
+    conn.on("UserKicked", (uid) => log(`[${player.userName}-${device}] UserKicked`, uid));
+    conn.on("Error", (msg) => log(`[${player.userName}-${device}] ERROR`, msg));
+
+    return conn;
+}
+
+async function connectAllClients(users, gameId) {
+    const clients = [];
+    for (let player of users) {
+        for (let device of ["browser", "mobile"]) {
+            const conn = createClient(player, device);
+            await conn.start();
+            await conn.invoke("JoinGame", gameId, player.userId, player.userName, device);
+            clients.push(new GameClient(player, device, conn));
+        }
+    }
+    return clients;
+}
+
+async function startGame(ownerConn, ownerPlayer, gameId) {
+    log("Starting game...");
+    await ownerConn.invoke("StartGame", gameId, ownerPlayer.userId);
+}
+
+// Simulate a game, user mobile sending speeds, browsers sending timestamps etc
+function simulateGame(clients, video) {
+    log("Starting simulation...");
+
+    const browserTimestamps = {};
+    const mobileSpeeds = {};
+    let gameEnded = false;
+
+    // initialize browser timestamps to 0 and mobile speeds to 1
+    clients.forEach(c => {
+        if (c.device === "browser") browserTimestamps[c.player.userId] = 0;
+        if (c.device === "mobile") mobileSpeeds[c.player.userId] = 1;
+    });
+    
+    // Listen for server game finished event
+    clients.forEach(c => {
+        c.conn.on("GameFinished", () => {
+            log(`🎉 ${c.player.userName} received GameFinished from server`);
+            gameEnded = true;
+        });
+    });
+
+    // update browser timestamps based on current mobile speeds, 
+    // should be sent directly from videos dom timestamp property, here its just calculated for simulation sake
+    const browserInterval = setInterval(() => {
+        if (gameEnded) return clearInterval(browserInterval);
+
+        clients.filter(c => c.device === "browser").forEach(c => {
+            const speed = mobileSpeeds[c.player.userId] ?? 1;
+            let newTs = browserTimestamps[c.player.userId] + speed; // 1 second per tick
+            if (newTs > video.length) newTs = video.length;
+            browserTimestamps[c.player.userId] = newTs;
+
+            c.conn.invoke("UpdateVideoTimestamp", gameId, c.player.userId, Math.floor(newTs), "browser");
+
+            log(`⌛ ${c.player.userName} timestamp: ${Math.floor(newTs)} / ${video.length} (speed: ${speed}x)`);
+        });
+    }, 1000);
+
+    // Update mobile speeds randomly each each second, speed between 0.5 and 2
+    const mobileInterval = setInterval(() => {
+        if (gameEnded) return clearInterval(mobileInterval);
+
+        clients.filter(c => c.device === "mobile").forEach(c => {
+            const speed = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2][Math.floor(Math.random() * 7)];
+            mobileSpeeds[c.player.userId] = speed;
+            c.conn.invoke("UpdatePlaybackSpeed", gameId, c.player.userId, speed, "mobile");
+            log(`⚡ ${c.player.userName} mobile speed: ${speed}x`);
+        });
+    }, 1000);
+
+}
+
+async function runTest() {
+    const users = [
+        new PlayerState(1, "Alice"),
+        new PlayerState(2, "Bob")
+    ];
+
+    const videos = await getAllVideos();
+    const video = await createVideo("Test Video", "thumb.jpg", "video.mp4", 30, 5);
+
+    gameId = await createGame(users[0].userId, video.id);
+
+    await joinGameHttp(users[1]);
+
+    const clients = await connectAllClients(users, gameId);
+
+    const owner = clients.find(c => c.player.userId === users[0].userId && c.device === "browser");
+    await startGame(owner.conn, owner.player, gameId);
+
+    simulateGame(clients, video);
+
+    // Example: dynamically change speed after 5 seconds
+    setTimeout(() => {
+        log("Changing Bob's speed to 2x");
+        users[1].lastSpeed = 2;
+    }, 5000);
+}
+
+runTest();
+</script>
+</body>
+</html>

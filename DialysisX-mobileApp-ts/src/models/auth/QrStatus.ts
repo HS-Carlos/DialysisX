@@ -1,0 +1,1 @@
+export type QrStatus = 'pending' | 'authenticated' | 'expired';

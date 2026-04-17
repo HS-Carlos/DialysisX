@@ -1,3 +1,5 @@
+namespace Models;
+
 public class AuthRequestDto
 {
     public string Username { get; set; } = string.Empty;

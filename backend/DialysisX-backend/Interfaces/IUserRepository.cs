@@ -11,4 +11,6 @@ public interface IUserRepository
     
     // Saves a new user to the database.
     Task CreateUserAsync(User user);
+    //Updates user to db
+    Task UpdateUserAsync(User user);
 }

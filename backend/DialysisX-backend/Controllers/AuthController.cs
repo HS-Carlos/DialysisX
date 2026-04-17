@@ -1,19 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
 using Models;
-using System.Threading.Tasks;
+
+namespace Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController : ControllerBase
+public class AuthController(IAuthService authService, IQrSessionService qrSessionService) : ControllerBase
 {
-    private readonly IAuthService _authService;
-    private readonly IQrSessionService _qrSessionService;
-
-    public AuthController(IAuthService authService, IQrSessionService qrSessionService)
-    {
-        _authService = authService;
-        _qrSessionService = qrSessionService;
-    }
+    private readonly IAuthService _authService = authService;
+    private readonly IQrSessionService _qrSessionService = qrSessionService;
 
     [HttpPost("signup")]
     public async Task<IActionResult> SignUp([FromBody] AuthRequestDto request)
@@ -29,12 +24,12 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] AuthRequestDto request)
     {
-        var token = await _authService.LoginAsync(request);
+        var response = await _authService.LoginAsync(request);
 
-        if (token == null)
+        if (response == null)
             return Unauthorized(new { message = "Invalid username or password." });
 
-        return Ok(new { token = token });
+        return Ok(response);
     }
 
     // --- QR Login endpoints ---
@@ -47,11 +42,23 @@ public class AuthController : ControllerBase
         return Ok(new { token = session.Token, expiresAt = session.ExpiresAt });
     }
 
-    // 2. Mobile app calls this after scanning the QR code
+    // 2. Mobile app calls this after scanning the QR code (requires a valid JWT)
+    [Authorize]
     [HttpPost("qr-authenticate")]
     public IActionResult QrAuthenticate([FromBody] QrAuthRequestDto request)
     {
-        var success = _qrSessionService.AuthenticateSession(request.Token, "mobile-user", "mobile-user", "placeholder-token");
+        var username = User.Identity?.Name;
+        if (username is null)
+            return Unauthorized(new { message = "Could not identify user from token." });
+
+        var accessToken = Request.Headers.Authorization.ToString().Replace("Bearer ", "");
+
+        var success = _qrSessionService.AuthenticateSession(
+            request.Token,
+            username,
+            username,
+            accessToken
+        );
 
         if (!success)
             return BadRequest(new { message = "QR session is invalid or expired." });
@@ -74,5 +81,16 @@ public class AuthController : ControllerBase
             token = session.Status == QrSessionStatus.Authenticated ? session.JwtToken : null,
             username = session.Status == QrSessionStatus.Authenticated ? session.Username : null
         });
+    }
+
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequestDto request)
+    {
+        var response = await _authService.RefreshTokenAsync(request);
+
+        if (response == null)
+            return Unauthorized(new { message = "Invalid or expired refresh token." });
+
+        return Ok(response);
     }
 }
