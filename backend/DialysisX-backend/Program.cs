@@ -1,5 +1,6 @@
 using Interfaces;
 using Repositories;
+using Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -11,7 +12,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 // Service to get the videos' metadata
-builder.Services.AddSingleton<VideoRouteService>();
+// builder.Services.AddSingleton<VideoRouteService>(); // needs MongoDB — disabled until wired up
 builder.Services.AddSingleton<SelectedVideoService>();
 // CORS: allow the React dev server to call the API
 builder.Services.AddCors(options =>
