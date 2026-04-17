@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="7bdc71ee-04bd-45c4-8a65-6517a55ba106" name="Changes" comment="adding some content to LeaderboardScreen.js" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="39" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="JavaScript File" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="3AVGuEWyeDV7ZyJE4OEgB2vylHU" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Node.js.LeaderboardScreen.js.executor&quot;: &quot;Run&quot;,
+    &quot;Node.js.PrefixPickerModal.js.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/matus/Desktop/ReactNative/DialysisX&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Applications/WebStorm.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/assets/images" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-9b0f141eb926-JavaScript-WS-253.31033.133" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="7bdc71ee-04bd-45c4-8a65-6517a55ba106" name="Changes" comment="" />
+      <created>1772670545643</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1772670545643</updated>
+      <workItem from="1772670547104" duration="6361000" />
+      <workItem from="1773517028722" duration="547000" />
+      <workItem from="1773517806298" duration="43589000" />
+      <workItem from="1773999099536" duration="1467000" />
+      <workItem from="1774282202552" duration="1401000" />
+      <workItem from="1774599683079" duration="935000" />
+    </task>
+    <task id="LOCAL-00001" summary="app base">
+      <option name="closed" value="true" />
+      <created>1773542456721</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1773542456721</updated>
+    </task>
+    <task id="LOCAL-00002" summary="settings modal">
+      <option name="closed" value="true" />
+      <created>1773543638439</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1773543638439</updated>
+    </task>
+    <task id="LOCAL-00003" summary="settings buttons">
+      <option name="closed" value="true" />
+      <created>1773667147270</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1773667147270</updated>
+    </task>
+    <task id="LOCAL-00004" summary="profile page">
+      <option name="closed" value="true" />
+      <created>1773737720300</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1773737720300</updated>
+    </task>
+    <task id="LOCAL-00005" summary="prefix for phone number">
+      <option name="closed" value="true" />
+      <created>1773743383741</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1773743383741</updated>
+    </task>
+    <task id="LOCAL-00006" summary="buttons in Profile screen">
+      <option name="closed" value="true" />
+      <created>1773750692884</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1773750692884</updated>
+    </task>
+    <task id="LOCAL-00007" summary="adding LeaderboardScreen.js and camera">
+      <option name="closed" value="true" />
+      <created>1773751910182</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1773751910182</updated>
+    </task>
+    <task id="LOCAL-00008" summary="adding some content to LeaderboardScreen.js">
+      <option name="closed" value="true" />
+      <created>1773753068809</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1773753068809</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="app base" />
+    <MESSAGE value="settings modal" />
+    <MESSAGE value="modals" />
+    <MESSAGE value="settings buttons" />
+    <MESSAGE value="profile page" />
+    <MESSAGE value="prefix for phone number" />
+    <MESSAGE value="buttons in Profile screen" />
+    <MESSAGE value="adding LeaderboardScreen.js and camera" />
+    <MESSAGE value="adding some content to LeaderboardScreen.js" />
+    <option name="LAST_COMMIT_MESSAGE" value="adding some content to LeaderboardScreen.js" />
+  </component>
+</project>
