@@ -16,3 +16,13 @@ export type CustomLoginButtonProps = {
     disabled?: boolean;
     title?: string;
 }
+
+export type SettingsButtonProps = {
+    onPress?: () => void;
+}
+
+export type SettingMenuButtonProps = {
+    children: ReactNode;
+    icon?: ReactNode;
+    onPress?: () => void;
+}
