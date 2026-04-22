@@ -4,14 +4,14 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using System.Runtime.Serialization;
 namespace Game.Api.Tests;
 
-public class GameManagerTests
+public class GameRepositoryTests
 {
     [Fact]
     public void GameCreatesSuccessfully()
     {
-        var gm = new GameManager();
+        var gm = new GameRepository();
         // Arrange & Act
-        ActiveGame createdGame = gm.CreateActiveGame(1, 2, 1200.5);
+        ActiveGame createdGame = gm.CreateGame(1, 2, 1200.5);
 
         // Assert
         Assert.NotNull(createdGame);
@@ -23,7 +23,7 @@ public class GameManagerTests
         Assert.Equal(GameState.waiting, createdGame.State);
 
         // Make sure the game is retrievable
-        ActiveGame? fetchedGame = gm.GetActiveGame(createdGame.Id);
+        ActiveGame? fetchedGame = gm.GetGameById(createdGame.Id);
         Assert.NotNull(fetchedGame);
         Assert.Equal(createdGame.Id, fetchedGame!.Id);
     }
@@ -31,11 +31,11 @@ public class GameManagerTests
     [Fact]
     public void GetAllActiveGamesReturnsCorrectList()
     {
-        var gm = new GameManager();
+        var gm = new GameRepository();
 
         // Arrange
-        gm.CreateActiveGame(1, 10, 100);
-        gm.CreateActiveGame(2, 11, 200);
+        gm.CreateGame(1, 10, 100);
+        gm.CreateGame(2, 11, 200);
 
         // Act
         List<ActiveGame> allGames = gm.GetAllActiveGames();
@@ -49,14 +49,14 @@ public class GameManagerTests
     [Fact]
     public void DeleteGameRemovesGame()
     {
-        var gm = new GameManager();
+        var gm = new GameRepository();
 
         // Arrange
-        ActiveGame game = gm.CreateActiveGame(1, 20, 500);
+        ActiveGame game = gm.CreateGame(1, 20, 500);
 
         // Act
         gm.DeleteGame(game.Id);
-        ActiveGame? fetched = gm.GetActiveGame(game.Id);
+        ActiveGame? fetched = gm.GetGameById(game.Id);
 
         // Assert
         Assert.Null(fetched);
@@ -66,10 +66,10 @@ public class GameManagerTests
     [Fact]
     public void GetActiveGameReturnsNullForUnknownId()
     {
-        var gm = new GameManager();
+        var gm = new GameRepository();
 
         // Act
-        ActiveGame? game = gm.GetActiveGame(9999);
+        ActiveGame? game = gm.GetGameById(9999);
 
         // Assert
         Assert.Null(game);
@@ -78,11 +78,11 @@ public class GameManagerTests
     [Fact]
     public void NextGameIdIncrementsCorrectly()
     {
-        var gm = new GameManager();
+        var gm = new GameRepository();
 
         // Arrange
-        var game1 = gm.CreateActiveGame(1, 1, 100);
-        var game2 = gm.CreateActiveGame(2, 2, 200);
+        var game1 = gm.CreateGame(1, 1, 100);
+        var game2 = gm.CreateGame(2, 2, 200);
 
         // Assert
         Assert.True(game2.Id > game1.Id);
@@ -91,10 +91,10 @@ public class GameManagerTests
     [Fact]
     public void CreatingGameInitializesTimestampsCorrectly()
     {
-        var gm = new GameManager();
+        var gm = new GameRepository();
 
         // Act
-        ActiveGame game = gm.CreateActiveGame(5, 50, 1000);
+        ActiveGame game = gm.CreateGame(5, 50, 1000);
 
         // Assert
         Assert.Single(game.UserTimestamps);

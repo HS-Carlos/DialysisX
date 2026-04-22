@@ -1,0 +1,2 @@
+to run the tests, cd into the Game.Api.Tests folder.
+and run : dotnet test
