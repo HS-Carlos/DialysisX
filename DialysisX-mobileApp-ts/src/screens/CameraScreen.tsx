@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, TextInput } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Background } from '../components/Background';
-import { NavigationParamList } from '../navigation/NavigationParamList';
-import { qrAuthenticate } from '../api/authApi';
+import {useEffect, useState} from 'react';
+import {SafeAreaView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {CameraView, type BarcodeScanningResult, useCameraPermissions} from 'expo-camera';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {qrAuthenticate} from '../api/authApi';
+import {Background} from '../components/Background';
+import {CustomButton} from '../components/customButtons/CustomButton';
+import {NavigationParamList} from '../navigation/NavigationParamList';
 
 type CameraNavigation = NativeStackNavigationProp<NavigationParamList, 'Camera'>;
 type ScanStatus = 'scanning' | 'authenticating' | 'success' | 'error';
@@ -15,42 +16,80 @@ export function CameraScreen() {
     const [permission, requestPermission] = useCameraPermissions();
     const [scanned, setScanned] = useState(false);
     const [scanStatus, setScanStatus] = useState<ScanStatus>('scanning');
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [didAutoRequest, setDidAutoRequest] = useState(false);
     const [devToken, setDevToken] = useState('');
 
     useEffect(() => {
-        if (permission && !permission.granted && permission.canAskAgain) {
-            requestPermission();
+        if (!permission || permission.granted || didAutoRequest) {
+            return;
         }
-    }, [permission]);
 
-    async function handleBarcodeScanned({ data }: { data: string }) {
+        if (permission.canAskAgain) {
+            setDidAutoRequest(true);
+            void requestPermission();
+        }
+    }, [permission, didAutoRequest, requestPermission]);
+
+    function extractQrToken(rawValue: string): string {
+        const trimmedValue = rawValue.trim();
+
+        if (!trimmedValue) return '';
+        if (!trimmedValue.includes('://')) return trimmedValue;
+
+        try {
+            const url = new URL(trimmedValue);
+            const tokenFromQuery = url.searchParams.get('token');
+
+            if (tokenFromQuery) return tokenFromQuery.trim();
+
+            const pathSegments = url.pathname.split('/').filter(Boolean);
+            return pathSegments[pathSegments.length - 1]?.trim() ?? trimmedValue;
+        }
+        catch {
+            return trimmedValue;
+        }
+    }
+
+    async function handleBarcodeScanned({data}: BarcodeScanningResult): Promise<void> {
+        const token = extractQrToken(data);
+
+        if (!token) {
+            setError('Scanned QR code does not contain a valid session token.');
+            return;
+        }
+
         setScanned(true);
         setScanStatus('authenticating');
-        setErrorMessage(null);
+        setError(null);
 
-        const result = await qrAuthenticate({ token: data });
+        const result = await qrAuthenticate({token});
 
         if (!result.ok) {
             setScanStatus('error');
-            setErrorMessage(result.error.message);
+            setError(result.error.message);
             return;
         }
 
         setScanStatus('success');
     }
 
-    function handleScanAgain() {
+    function handleBack(): void {
+        navigation.goBack();
+    }
+
+    function handleScanAgain(): void {
         setScanned(false);
         setScanStatus('scanning');
-        setErrorMessage(null);
+        setError(null);
+        setDevToken('');
     }
 
     if (!permission) {
         return (
             <Background>
-                <View style={styles.centered}>
-                    <Text style={styles.text}>Loading camera...</Text>
+                <View style={styles.loadingContainer}>
+                    <Text style={styles.loadingText}>Loading camera...</Text>
                 </View>
             </Background>
         );
@@ -59,32 +98,40 @@ export function CameraScreen() {
     if (!permission.granted) {
         return (
             <Background>
-                <View style={styles.centered}>
-                    <Text style={styles.text}>Camera permission is required to scan QR codes.</Text>
-                    {permission.canAskAgain ? (
-                        <Pressable style={styles.button} onPress={requestPermission}>
-                            <Text style={styles.buttonText}>Allow Camera</Text>
-                        </Pressable>
-                    ) : (
-                        <Text style={styles.subText}>Enable camera access in system settings.</Text>
-                    )}
-                    <Pressable style={[styles.button, styles.buttonSecondary]} onPress={() => navigation.goBack()}>
-                        <Text style={styles.buttonText}>Back</Text>
-                    </Pressable>
-                </View>
+                <SafeAreaView style={styles.container}>
+                    <View style={[styles.cameraCard, styles.centered]}>
+                        <Text style={styles.permissionText}>
+                            Camera permission is required to scan QR codes.
+                        </Text>
+
+                        {permission.canAskAgain ? (
+                            <CustomButton textColor="#ffffff" onPress={() => void requestPermission()}>
+                                Allow Camera
+                            </CustomButton>
+                        ) : (
+                            <Text style={styles.permissionHelpText}>
+                                Permission denied. Enable camera access in system settings.
+                            </Text>
+                        )}
+
+                        <CustomButton border={false} color="transparent" onPress={handleBack}>
+                            Back
+                        </CustomButton>
+                    </View>
+                </SafeAreaView>
             </Background>
         );
     }
 
     return (
         <Background>
-            <View style={styles.container}>
+            <SafeAreaView style={styles.container}>
                 <View style={styles.cameraCard}>
                     <CameraView
                         style={StyleSheet.absoluteFill}
                         facing="back"
-                        barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-                        onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
+                        barcodeScannerSettings={{barcodeTypes: ['qr']}}
+                        onBarcodeScanned={scanned ? undefined : (result) => void handleBarcodeScanned(result)}
                     />
 
                     <View style={styles.overlay}>
@@ -95,9 +142,13 @@ export function CameraScreen() {
                             {scanStatus === 'error' && 'Authentication failed'}
                         </Text>
 
-                        {errorMessage && (
-                            <Text style={styles.errorText}>{errorMessage}</Text>
+                        {scanStatus === 'scanning' && (
+                            <Text style={styles.overlayHint}>
+                                Point the camera at the tablet QR session token.
+                            </Text>
                         )}
+
+                        {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
                         {__DEV__ && scanStatus === 'scanning' && (
                             <View style={styles.devContainer}>
@@ -110,52 +161,47 @@ export function CameraScreen() {
                                     onChangeText={setDevToken}
                                     autoCapitalize="none"
                                 />
-                                <Pressable
-                                    style={[styles.button, devToken.trim() === '' && styles.buttonDisabled]}
-                                    onPress={() => devToken.trim() && handleBarcodeScanned({ data: devToken.trim() })}
+                                <CustomButton
+                                    textColor="#000000"
+                                    onPress={() => {
+                                        if (devToken.trim()) {
+                                            void handleBarcodeScanned({data: devToken.trim()} as BarcodeScanningResult);
+                                        }
+                                    }}
                                 >
-                                    <Text style={styles.buttonText}>Authenticate</Text>
-                                </Pressable>
+                                    Use Token
+                                </CustomButton>
                             </View>
                         )}
 
                         <View style={styles.actions}>
                             {scanStatus === 'error' && (
-                                <Pressable style={styles.button} onPress={handleScanAgain}>
-                                    <Text style={styles.buttonText}>Try again</Text>
-                                </Pressable>
+                                <CustomButton onPress={handleScanAgain}>Scan Again</CustomButton>
                             )}
-                            <Pressable style={[styles.button, styles.buttonSecondary]} onPress={() => navigation.goBack()}>
-                                <Text style={styles.buttonText}>Back</Text>
-                            </Pressable>
+                            <CustomButton border={false} color="transparent" textColor="#ffffff" onPress={handleBack}>
+                                Back
+                            </CustomButton>
                         </View>
                     </View>
                 </View>
-            </View>
+            </SafeAreaView>
         </Background>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    centered: {
+    loadingContainer: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        gap: 16,
-        paddingHorizontal: 24,
     },
-    text: {
-        color: '#fff',
+    loadingText: {
         fontSize: 16,
-        textAlign: 'center',
+        fontWeight: '600',
+        color: '#111111',
     },
-    subText: {
-        color: '#aaa',
-        fontSize: 14,
-        textAlign: 'center',
+    container: {
+        flex: 1,
     },
     cameraCard: {
         flex: 1,
@@ -163,7 +209,25 @@ const styles = StyleSheet.create({
         marginVertical: 90,
         borderRadius: 20,
         overflow: 'hidden',
-        backgroundColor: '#000',
+        backgroundColor: '#000000',
+    },
+    centered: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 12,
+        paddingHorizontal: 20,
+    },
+    permissionText: {
+        textAlign: 'center',
+        color: '#ffffff',
+        fontSize: 16,
+        lineHeight: 22,
+    },
+    permissionHelpText: {
+        textAlign: 'center',
+        color: '#ffffff',
+        fontSize: 14,
+        lineHeight: 20,
     },
     overlay: {
         position: 'absolute',
@@ -172,43 +236,26 @@ const styles = StyleSheet.create({
         bottom: 24,
         backgroundColor: 'rgba(0,0,0,0.85)',
         borderRadius: 16,
-        padding: 16,
-        gap: 10,
+        padding: 14,
+        gap: 8,
     },
     overlayTitle: {
-        color: '#fff',
+        color: '#ffffff',
         fontSize: 18,
         fontWeight: '700',
         textAlign: 'center',
     },
-    errorText: {
-        color: '#ff6b6b',
-        fontSize: 14,
+    overlayHint: {
+        color: '#d0d7e2',
+        fontSize: 13,
         textAlign: 'center',
+        lineHeight: 18,
     },
-    actions: {
-        flexDirection: 'row',
-        justifyContent: 'space-around',
-        gap: 8,
-    },
-    button: {
-        backgroundColor: '#ffffff',
-        paddingVertical: 10,
-        paddingHorizontal: 20,
-        borderRadius: 8,
-    },
-    buttonSecondary: {
-        backgroundColor: 'transparent',
-        borderWidth: 1,
-        borderColor: '#ffffff',
-    },
-    buttonText: {
-        color: '#000',
-        fontWeight: '600',
-        fontSize: 14,
-    },
-    buttonDisabled: {
-        opacity: 0.4,
+    errorText: {
+        color: '#fca5a5',
+        fontSize: 13,
+        lineHeight: 18,
+        textAlign: 'center',
     },
     devContainer: {
         gap: 8,
@@ -232,5 +279,11 @@ const styles = StyleSheet.create({
         fontSize: 13,
         borderWidth: 1,
         borderColor: '#555',
+    },
+    actions: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        minHeight: 42,
     },
 });
