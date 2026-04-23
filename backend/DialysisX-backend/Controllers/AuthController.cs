@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Models;
 
@@ -42,24 +43,22 @@ public class AuthController(IAuthService authService, IQrSessionService qrSessio
         return Ok(new { token = session.Token, expiresAt = session.ExpiresAt });
     }
 
-    // 2. Mobile app calls this after scanning the QR and the user logs in
+    // 2. Mobile app calls this after scanning the QR code (requires a valid JWT)
+    [Authorize]
     [HttpPost("qr-authenticate")]
-    public async Task<IActionResult> QrAuthenticate([FromBody] QrAuthRequestDto request)
+    public IActionResult QrAuthenticate([FromBody] QrAuthRequestDto request)
     {
-        var authResponse = await _authService.LoginAsync(new AuthRequestDto
-        {
-            Username = request.Username,
-            Password = request.Password
-        });
+        var username = User.Identity?.Name;
+        if (username is null)
+            return Unauthorized(new { message = "Could not identify user from token." });
 
-        if (authResponse is null)
-            return Unauthorized(new { message = "Invalid username or password." });
+        var accessToken = Request.Headers.Authorization.ToString().Replace("Bearer ", "");
 
         var success = _qrSessionService.AuthenticateSession(
             request.Token,
-            request.Username,
-            request.Username,
-            authResponse.AccessToken
+            username,
+            username,
+            accessToken
         );
 
         if (!success)

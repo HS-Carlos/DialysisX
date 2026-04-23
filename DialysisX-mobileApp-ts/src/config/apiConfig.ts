@@ -1,14 +1,14 @@
 import {Platform} from 'react-native';
 
 const defaultDialysisApiBaseUrl = Platform.select({
-    android: 'http://10.0.2.2:5218',
-    default: 'http://localhost:5218',
-}) ?? 'http://localhost:5218';
+    android: 'http://10.0.2.2:5132',
+    default: 'http://localhost:5132',
+}) ?? 'http://localhost:5132';
 
 const defaultGameApiBaseUrl = Platform.select({
-    android: 'http://10.0.2.2:5151',
-    default: 'http://localhost:5151',
-}) ?? 'http://localhost:5151';
+    android: 'http://10.0.2.2:5132',
+    default: 'http://localhost:5132',
+}) ?? 'http://localhost:5132';
 
 function resolveBaseUrl(envValue: string | undefined, fallback: string): string {
     const trimmedValue = envValue?.trim();

@@ -4,25 +4,21 @@ import {CameraView, type BarcodeScanningResult, useCameraPermissions} from 'expo
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {qrAuthenticate} from '../api/authApi';
-import {secureAuthStore} from '../api/apiClient/apiClients';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
 import {NavigationParamList} from '../navigation/NavigationParamList';
 
 type CameraNavigation = NativeStackNavigationProp<NavigationParamList, 'Camera'>;
+type ScanStatus = 'scanning' | 'authenticating' | 'success' | 'error';
 
 export function CameraScreen() {
     const navigation = useNavigation<CameraNavigation>();
     const [permission, requestPermission] = useCameraPermissions();
     const [scanned, setScanned] = useState(false);
-    const [scannedValue, setScannedValue] = useState('');
-    const [qrToken, setQrToken] = useState('');
-    const [username, setUsername] = useState<string | null>(null);
-    const [password, setPassword] = useState('');
+    const [scanStatus, setScanStatus] = useState<ScanStatus>('scanning');
     const [error, setError] = useState<string | null>(null);
-    const [successMessage, setSuccessMessage] = useState<string | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
     const [didAutoRequest, setDidAutoRequest] = useState(false);
+    const [devToken, setDevToken] = useState('');
 
     useEffect(() => {
         if (!permission || permission.granted || didAutoRequest) {
@@ -35,42 +31,17 @@ export function CameraScreen() {
         }
     }, [permission, didAutoRequest, requestPermission]);
 
-    useEffect(() => {
-        let isMounted = true;
-
-        async function loadStoredUsername(): Promise<void> {
-            const storedUsername = await secureAuthStore.getUsernameAsync();
-
-            if (isMounted) {
-                setUsername(storedUsername);
-            }
-        }
-
-        void loadStoredUsername();
-
-        return () => {
-            isMounted = false;
-        };
-    }, []);
-
     function extractQrToken(rawValue: string): string {
         const trimmedValue = rawValue.trim();
 
-        if (!trimmedValue) {
-            return '';
-        }
-
-        if (!trimmedValue.includes('://')) {
-            return trimmedValue;
-        }
+        if (!trimmedValue) return '';
+        if (!trimmedValue.includes('://')) return trimmedValue;
 
         try {
             const url = new URL(trimmedValue);
             const tokenFromQuery = url.searchParams.get('token');
 
-            if (tokenFromQuery) {
-                return tokenFromQuery.trim();
-            }
+            if (tokenFromQuery) return tokenFromQuery.trim();
 
             const pathSegments = url.pathname.split('/').filter(Boolean);
             return pathSegments[pathSegments.length - 1]?.trim() ?? trimmedValue;
@@ -80,14 +51,27 @@ export function CameraScreen() {
         }
     }
 
-    function handleBarcodeScanned({data}: BarcodeScanningResult): void {
-        const parsedToken = extractQrToken(data);
+    async function handleBarcodeScanned({data}: BarcodeScanningResult): Promise<void> {
+        const token = extractQrToken(data);
+
+        if (!token) {
+            setError('Scanned QR code does not contain a valid session token.');
+            return;
+        }
 
         setScanned(true);
-        setScannedValue(data);
-        setQrToken(parsedToken);
-        setError(parsedToken ? null : 'Scanned QR code does not contain a valid session token.');
-        setSuccessMessage(null);
+        setScanStatus('authenticating');
+        setError(null);
+
+        const result = await qrAuthenticate({token});
+
+        if (!result.ok) {
+            setScanStatus('error');
+            setError(result.error.message);
+            return;
+        }
+
+        setScanStatus('success');
     }
 
     function handleBack(): void {
@@ -96,52 +80,9 @@ export function CameraScreen() {
 
     function handleScanAgain(): void {
         setScanned(false);
-        setScannedValue('');
-        setQrToken('');
-        setPassword('');
+        setScanStatus('scanning');
         setError(null);
-        setSuccessMessage(null);
-    }
-
-    async function handleAuthenticateQr(): Promise<void> {
-        const trimmedUsername = username?.trim() ?? '';
-        const trimmedPassword = password.trim();
-        const trimmedToken = qrToken.trim();
-
-        if (!trimmedUsername) {
-            setError('No saved username found. Log in again before using QR connect.');
-            return;
-        }
-
-        if (!trimmedToken) {
-            setError('Scan a valid QR session token first.');
-            return;
-        }
-
-        if (!trimmedPassword) {
-            setError('Password is required to authenticate the QR session.');
-            return;
-        }
-
-        setIsSubmitting(true);
-        setError(null);
-        setSuccessMessage(null);
-
-        const result = await qrAuthenticate({
-            token: trimmedToken,
-            username: trimmedUsername,
-            password: trimmedPassword,
-        });
-
-        setIsSubmitting(false);
-
-        if (!result.ok) {
-            setError(result.error.message);
-            return;
-        }
-
-        setSuccessMessage(result.value.message);
-        setPassword('');
+        setDevToken('');
     }
 
     if (!permission) {
@@ -190,56 +131,52 @@ export function CameraScreen() {
                         style={StyleSheet.absoluteFill}
                         facing="back"
                         barcodeScannerSettings={{barcodeTypes: ['qr']}}
-                        onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
+                        onBarcodeScanned={scanned ? undefined : (result) => void handleBarcodeScanned(result)}
                     />
 
                     <View style={styles.overlay}>
-                        <Text style={styles.overlayTitle}>Scan QR Code</Text>
-                        <Text style={styles.overlayHint}>
-                            Point the camera at the tablet QR session token.
+                        <Text style={styles.overlayTitle}>
+                            {scanStatus === 'scanning' && 'Scan QR Code'}
+                            {scanStatus === 'authenticating' && 'Authenticating...'}
+                            {scanStatus === 'success' && 'Session authenticated!'}
+                            {scanStatus === 'error' && 'Authentication failed'}
                         </Text>
 
-                        {scannedValue ? (
-                            <Text style={styles.resultText}>Result: {scannedValue}</Text>
-                        ) : (
-                            <Text style={styles.resultPlaceholder}>Waiting for QR code...</Text>
+                        {scanStatus === 'scanning' && (
+                            <Text style={styles.overlayHint}>
+                                Point the camera at the tablet QR session token.
+                            </Text>
                         )}
 
-                        {scanned ? (
-                            <View style={styles.formContainer}>
-                                <Text style={styles.formLabel}>
-                                    User: <Text style={styles.formValue}>{username ?? 'Not logged in'}</Text>
-                                </Text>
-                                <Text style={styles.formLabel}>Confirm your password to authenticate this session.</Text>
+                        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+                        {__DEV__ && scanStatus === 'scanning' && (
+                            <View style={styles.devContainer}>
+                                <Text style={styles.devLabel}>DEV — paste token</Text>
                                 <TextInput
-                                    value={password}
-                                    onChangeText={setPassword}
-                                    placeholder="Password"
-                                    placeholderTextColor="#6b7280"
-                                    secureTextEntry
+                                    style={styles.devInput}
+                                    placeholder="QR token..."
+                                    placeholderTextColor="#888"
+                                    value={devToken}
+                                    onChangeText={setDevToken}
                                     autoCapitalize="none"
-                                    autoCorrect={false}
-                                    style={styles.passwordInput}
                                 />
-                                {qrToken ? <Text style={styles.tokenText}>Session token: {qrToken}</Text> : null}
-                                {error ? <Text style={styles.errorText}>{error}</Text> : null}
-                                {successMessage ? <Text style={styles.successText}>{successMessage}</Text> : null}
                                 <CustomButton
+                                    textColor="#000000"
                                     onPress={() => {
-                                        void handleAuthenticateQr();
+                                        if (devToken.trim()) {
+                                            void handleBarcodeScanned({data: devToken.trim()} as BarcodeScanningResult);
+                                        }
                                     }}
-                                    textColor="#ffffff"
                                 >
-                                    {isSubmitting ? 'Authenticating...' : 'Authenticate Session'}
+                                    Use Token
                                 </CustomButton>
                             </View>
-                        ) : null}
+                        )}
 
                         <View style={styles.actions}>
-                            {scanned ? (
+                            {scanStatus === 'error' && (
                                 <CustomButton onPress={handleScanAgain}>Scan Again</CustomButton>
-                            ) : (
-                                <View />
                             )}
                             <CustomButton border={false} color="transparent" textColor="#ffffff" onPress={handleBack}>
                                 Back
@@ -314,50 +251,34 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         lineHeight: 18,
     },
-    resultText: {
-        color: '#ffffff',
-        fontSize: 14,
-        lineHeight: 20,
-    },
-    resultPlaceholder: {
-        color: '#d0d7e2',
-        fontSize: 14,
-        lineHeight: 20,
-    },
-    formContainer: {
-        gap: 10,
-        marginTop: 4,
-    },
-    formLabel: {
-        color: '#ffffff',
-        fontSize: 13,
-        lineHeight: 18,
-    },
-    formValue: {
-        fontWeight: '700',
-    },
-    passwordInput: {
-        minHeight: 44,
-        borderRadius: 12,
-        backgroundColor: '#ffffff',
-        paddingHorizontal: 14,
-        color: '#111111',
-        fontSize: 15,
-    },
-    tokenText: {
-        color: '#cbd5e1',
-        fontSize: 12,
-        lineHeight: 18,
-    },
     errorText: {
         color: '#fca5a5',
         fontSize: 13,
         lineHeight: 18,
+        textAlign: 'center',
     },
-    successText: {
-        color: '#86efac',
+    devContainer: {
+        gap: 8,
+        borderTopWidth: 1,
+        borderTopColor: '#444',
+        paddingTop: 10,
+    },
+    devLabel: {
+        color: '#f0a500',
+        fontSize: 11,
+        fontWeight: '700',
+        textTransform: 'uppercase',
+        letterSpacing: 1,
+    },
+    devInput: {
+        backgroundColor: '#1a1a1a',
+        color: '#fff',
+        borderRadius: 8,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
         fontSize: 13,
-        lineHeight: 18,
+        borderWidth: 1,
+        borderColor: '#555',
     },
     actions: {
         flexDirection: 'row',

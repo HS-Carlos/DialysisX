@@ -8,7 +8,7 @@ import {QrSessionResponse} from "../models/auth/QrSessionResponse";
 import {QrStatusResponse} from "../models/auth/QrStatusResponse";
 import {RefreshTokenRequest} from "../models/auth/RefreshTokenRequest";
 import {RefreshTokenResponse} from "../models/auth/RefreshTokenResponse";
-import {apiClient} from "./apiClient/apiClients";
+import {apiClient, authenticatedApiClient} from "./apiClient/apiClients";
 
 export function signup(request: AuthRequest): Promise<Result<MessageResponse, AppError>> {
     return apiClient.postJson<AuthRequest, MessageResponse>('/api/Auth/signup', request);
@@ -27,7 +27,7 @@ export function createQrSession(): Promise<Result<QrSessionResponse, AppError>> 
 }
 
 export function qrAuthenticate(request: QrAuthRequest): Promise<Result<MessageResponse, AppError>> {
-    return apiClient.postJson<QrAuthRequest, MessageResponse>('/api/Auth/qr-authenticate', request);
+    return authenticatedApiClient.postJson<QrAuthRequest, MessageResponse>('/api/Auth/qr-authenticate', request);
 }
 
 export function getQrStatus(token: string): Promise<Result<QrStatusResponse, AppError>> {

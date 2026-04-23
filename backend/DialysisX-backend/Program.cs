@@ -1,5 +1,6 @@
 using Interfaces;
 using Repositories;
+using Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -11,14 +12,14 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 // Service to get the videos' metadata
-builder.Services.AddSingleton<VideoRouteService>();
+// builder.Services.AddSingleton<VideoRouteService>(); // needs MongoDB — disabled until wired up
 builder.Services.AddSingleton<SelectedVideoService>();
 // CORS: allow the React dev server to call the API
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("DevPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")
+        policy.WithOrigins("http://localhost:5173", "http://localhost:8081")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -68,7 +69,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection(); // disabled in dev — breaks CORS preflight from HTTP origins
 app.UseCors("DevPolicy");
 app.UseAuthentication(); // <- JWT Middleware
 app.UseAuthorization();  // <- Permission Middleware
