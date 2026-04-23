@@ -4,27 +4,14 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="Login screen finished and working with api">
-      <change afterPath="$PROJECT_DIR$/src/api/apiClient/AuthenticatedApiClient.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/api/models/HttpMethod.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/api/store/MemoryStore.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/api/store/SecureAuthStore.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/api/store/interfaces/ISecureAuthStore.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/models/auth/RefreshTokenRequest.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/models/auth/RefreshTokenResponse.ts" afterDir="false" />
+    <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="bootstrap for app to get access token on startup">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app.json" beforeDir="false" afterPath="$PROJECT_DIR$/app.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/apiClient/apiClient.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/apiClient/ApiClient.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/apiClient/mapHttpError.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/apiClient/mapHttpError.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/authApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/authApi.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/pedalApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/pedalApi.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/auth/LoginResponse.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/auth/LoginResponse.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/result/AppError.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/models/AppError.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/result/Result.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/models/Result.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/navigation/NavigationParamList.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/NavigationParamList.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/screens/LoginScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LoginScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/ComponentsProps.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/ComponentsProps.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/customButtons/CustomButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/customButtons/CustomButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/customButtons/SettingMenuButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/customButtons/SettingMenuButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/customButtons/SettingsButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/customButtons/SettingsButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/CameraScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/CameraScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/LibraryScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LibraryScreen.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -127,7 +114,15 @@
       <option name="project" value="LOCAL" />
       <updated>1776294083383</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="bootstrap for app to get access token on startup">
+      <option name="closed" value="true" />
+      <created>1776887550475</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1776887550475</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -136,6 +131,7 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="clen up" />
     <MESSAGE value="Login screen finished and working with api" />
-    <option name="LAST_COMMIT_MESSAGE" value="Login screen finished and working with api" />
+    <MESSAGE value="bootstrap for app to get access token on startup" />
+    <option name="LAST_COMMIT_MESSAGE" value="bootstrap for app to get access token on startup" />
   </component>
 </project>
