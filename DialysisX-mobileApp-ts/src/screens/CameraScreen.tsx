@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, TextInput } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -16,6 +16,7 @@ export function CameraScreen() {
     const [scanned, setScanned] = useState(false);
     const [scanStatus, setScanStatus] = useState<ScanStatus>('scanning');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [devToken, setDevToken] = useState('');
 
     useEffect(() => {
         if (permission && !permission.granted && permission.canAskAgain) {
@@ -96,6 +97,26 @@ export function CameraScreen() {
 
                         {errorMessage && (
                             <Text style={styles.errorText}>{errorMessage}</Text>
+                        )}
+
+                        {__DEV__ && scanStatus === 'scanning' && (
+                            <View style={styles.devContainer}>
+                                <Text style={styles.devLabel}>DEV — paste token</Text>
+                                <TextInput
+                                    style={styles.devInput}
+                                    placeholder="QR token..."
+                                    placeholderTextColor="#888"
+                                    value={devToken}
+                                    onChangeText={setDevToken}
+                                    autoCapitalize="none"
+                                />
+                                <Pressable
+                                    style={[styles.button, devToken.trim() === '' && styles.buttonDisabled]}
+                                    onPress={() => devToken.trim() && handleBarcodeScanned({ data: devToken.trim() })}
+                                >
+                                    <Text style={styles.buttonText}>Authenticate</Text>
+                                </Pressable>
+                            </View>
                         )}
 
                         <View style={styles.actions}>
@@ -185,5 +206,31 @@ const styles = StyleSheet.create({
         color: '#000',
         fontWeight: '600',
         fontSize: 14,
+    },
+    buttonDisabled: {
+        opacity: 0.4,
+    },
+    devContainer: {
+        gap: 8,
+        borderTopWidth: 1,
+        borderTopColor: '#444',
+        paddingTop: 10,
+    },
+    devLabel: {
+        color: '#f0a500',
+        fontSize: 11,
+        fontWeight: '700',
+        textTransform: 'uppercase',
+        letterSpacing: 1,
+    },
+    devInput: {
+        backgroundColor: '#1a1a1a',
+        color: '#fff',
+        borderRadius: 8,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        fontSize: 13,
+        borderWidth: 1,
+        borderColor: '#555',
     },
 });
