@@ -11,12 +11,3 @@ public class GameHistory
     public DateTime StartedAt { get; set; }
     public DateTime EndedAt { get; set; }
 }
-
-public class LeaderboardEntry
-{
-    public int Id { get; set; }
-    public int GameId { get; set; }
-    public int UserId { get; set; }
-    public int Position { get; set; }
-    public double DistanceCovered { get; set; } 
-}
