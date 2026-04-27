@@ -14,29 +14,22 @@ public class GamePersistence : IGamePersistence
         this.db = db;
     }
     // gets a finished game and saves it to the database, including the leaderboard and the game history    
+    // Leader Board is saved independently now
     public async Task SaveGame(ActiveGame game)
     {
-        if (game == null){ return; }
-        // Save game history to the database
-        var leaderboard = game.UserIds.Select((userId, index) => new LeaderboardEntry
-        {
-            GameId = game.Id,
-            UserId = userId,
-            Position = index + 1
-        }).ToList();
+        if (game == null) { return; }
+
         var history = new GameHistory
         {
             VideoId = game.VideoId,
             UserIds = game.UserIds,
-            Leaderboard = leaderboard,
+            // We removed the old Leaderboard mapping here because the 
+            // GameStateService and LeaderboardController handle it now!
             CreatedAt = game.CreatedAt,
             StartedAt = game.StartedAt ?? DateTime.UtcNow,
             EndedAt = DateTime.UtcNow
         };
-        foreach (var entry in leaderboard)
-        {
-            db.LeaderboardEntries.Add(entry);
-        }
+
         db.GameHistories.Add(history);
         await db.SaveChangesAsync();
     }
@@ -51,7 +44,7 @@ public class GamePersistence : IGamePersistence
             Distance = dto.Distance
         };
         db.Videos.Add(video);
-        db.SaveChangesAsync();
+        db.SaveChanges();
         return video;
     }
     public List<Video> GetAllVideos()

@@ -16,6 +16,6 @@ public class PedalProcessingService
     {
         //TODO: Enhance the input to speed logic this is just a provisional one
         float speed = input.Cadence * 0.5f;
-        _gameState.UpdatePlayer(input.UserId, speed, input.Timestamp);
+        _gameState.UpdatePlayer(input.SessionId, input.UserId, speed, input.Timestamp);
     }
 }
