@@ -6,12 +6,38 @@
   <component name="ChangeListManager">
     <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="bootstrap for app to get access token on startup">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/ComponentsProps.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/ComponentsProps.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/customButtons/CustomButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/customButtons/CustomButton.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/customButtons/SettingMenuButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/customButtons/SettingMenuButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app.json" beforeDir="false" afterPath="$PROJECT_DIR$/app.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/apiClient/AuthenticatedApiClient.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/apiClient/AuthenticatedApiClient.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/apiClient/apiClients.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/apiClient/apiClients.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/authApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/authApi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/models/HttpMethod.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/signalR/gameHub.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/SettingsModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/SettingsModal.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/customButtons/CustomLoginButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/customButtons/CustomLoginButton.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/components/customButtons/SettingsButton.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/customButtons/SettingsButton.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/config/apiConfig.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/config/apiConfig.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/PedalInput.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/PedalInput.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/auth/QrSessionResponse.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/auth/QrStatus.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/auth/QrStatusResponse.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/navigation/NavigationParamList.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/NavigationParamList.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/navigation/Navigator.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/Navigator.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/screens/CameraScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/CameraScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/GameControlScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/GameControlScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/LeaderboardScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LeaderboardScreen.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/screens/LibraryScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LibraryScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/LoginScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LoginScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/ProfileScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/ProfileScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/AuthController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/AuthController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/GameCoordinatorController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/GameCoordinatorController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/PedalController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/PedalController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/RoutesController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/RoutesController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Program.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Services/QrSessionService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Services/QrSessionService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Services/VideoRouteService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Services/VideoRouteService.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

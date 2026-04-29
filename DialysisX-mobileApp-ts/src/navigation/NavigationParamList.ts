@@ -1,8 +1,11 @@
 export type NavigationParamList = {
     Login: undefined;
-    Library: { username?: string; accessToken?: string } | undefined;
+    Library: { username?: string } | undefined;
     Profile: undefined;
     Leaderboard: undefined;
     Camera: undefined;
-    GameControl: { gameId?: number; userId?: number } | undefined;
+    GameControl: {
+        sessionId?: string;
+        routeTitle?: string;
+    } | undefined;
 };

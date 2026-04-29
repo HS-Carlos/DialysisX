@@ -1,4 +1,4 @@
-import {StyleSheet, Pressable, Text, View} from 'react-native';
+import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {CustomLoginButtonProps} from "../ComponentsProps";
 
 export function CustomLoginButton({onPress, disabled = false, title = 'Login'}: CustomLoginButtonProps) {
@@ -14,7 +14,11 @@ export function CustomLoginButton({onPress, disabled = false, title = 'Login'}: 
                 ]}
                 onPress={onPress}
             >
-                <Text style={styles.buttonText}>{title}</Text>
+                {title === 'Login' ? (
+                    <Text style={styles.buttonText}>Login</Text>
+                ) : (
+                    <Text style={styles.buttonText}>{title}</Text>
+                )}
             </Pressable>
         </View>
     );
@@ -22,24 +26,23 @@ export function CustomLoginButton({onPress, disabled = false, title = 'Login'}: 
 
 const styles = StyleSheet.create({
     buttonOuterContainer: {
-        width: '80%',
-        alignSelf: 'center',
-        borderRadius: 18,
-        marginVertical: 12,
+        borderRadius: 28,
+        margin: 4,
         overflow: 'hidden',
-        backgroundColor: '#2a5fd5',
-        elevation: 4,
-        shadowColor: '#000000',
-        shadowOffset: {width: 0, height: 4},
-        shadowOpacity: 0.25,
-        shadowRadius: 6,
     },
     buttonInnerContainer: {
-        minHeight: 52,
-        paddingHorizontal: 24,
+        backgroundColor: '#2a5fd5',
+        width: 260,
+        height: 64,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#2a5fd5',
+        elevation: 4,
+    },
+    buttonImage: {
+        width: '100%',
+        height: '100%',
     },
     buttonText: {
         color: '#ffffff',

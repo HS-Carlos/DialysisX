@@ -6,9 +6,9 @@ const defaultDialysisApiBaseUrl = Platform.select({
 }) ?? 'http://localhost:5132';
 
 const defaultGameApiBaseUrl = Platform.select({
-    android: 'http://10.0.2.2:5132',
-    default: 'http://localhost:5132',
-}) ?? 'http://localhost:5132';
+    android: 'http://10.0.2.2:5151',
+    default: 'http://localhost:5151',
+}) ?? 'http://localhost:5151';
 
 function resolveBaseUrl(envValue: string | undefined, fallback: string): string {
     const trimmedValue = envValue?.trim();

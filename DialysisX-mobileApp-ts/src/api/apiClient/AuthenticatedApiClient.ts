@@ -27,6 +27,12 @@ export class AuthenticatedApiClient {
         );
     }
 
+    public async postNoBody<TResponse>(path: string): Promise<Result<TResponse, AppError>> {
+        return await this.withAuth<TResponse>((accessToken) =>
+            this.apiClient.postNoBody<TResponse>(path, accessToken)
+        );
+    }
+
     private async withAuth<TResponse>(request: (accessToken: string) => Promise<Result<TResponse, AppError>>): Promise<Result<TResponse, AppError>> {
         const currentAccessToken = this.memoryStore.getAccessToken();
 

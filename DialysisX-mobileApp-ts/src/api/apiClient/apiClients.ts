@@ -5,6 +5,7 @@ import {ApiClient} from './ApiClient';
 import {AuthenticatedApiClient} from './AuthenticatedApiClient';
 
 export const apiClient = new ApiClient(apiConfig.dialysisApiBaseUrl);
+export const gameApiClient = new ApiClient(apiConfig.gameApiBaseUrl);
 export const memoryStore = new MemoryStore();
 export const secureAuthStore = new SecureAuthStore();
 

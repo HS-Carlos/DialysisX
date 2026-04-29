@@ -25,8 +25,15 @@ public class PedalController : ControllerBase
     {
         if (input != null && !string.IsNullOrEmpty(input.UserId))
         {
-            _service.ProcessInput(input);
-            return Ok();
+            try
+            {
+                _service.ProcessInput(input);
+                return Ok();
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new { message = "Session not active." });
+            }
         }
         return BadRequest();
     }

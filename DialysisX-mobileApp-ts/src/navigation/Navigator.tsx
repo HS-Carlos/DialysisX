@@ -65,7 +65,7 @@ export function Navigator() {
 
     return (
         <NavigationContainer>
-            <Stack.Navigator initialRouteName={initialRouteName}>
+            <Stack.Navigator initialRouteName={initialRouteName} screenOptions={{headerShown: false}}>
                 <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
                 <Stack.Screen
                     name="Library"

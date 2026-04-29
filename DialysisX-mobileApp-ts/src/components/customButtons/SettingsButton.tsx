@@ -1,4 +1,5 @@
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
+import {Ionicons} from '@expo/vector-icons';
 import {SettingsButtonProps} from '../ComponentsProps';
 
 export function SettingsButton({onPress}: SettingsButtonProps) {
@@ -12,7 +13,7 @@ export function SettingsButton({onPress}: SettingsButtonProps) {
                 ]}
                 onPress={onPress}
             >
-                <Text style={styles.buttonLabel}>SET</Text>
+                <Ionicons name="settings-outline" size={24} color="#fff" />
             </Pressable>
         </View>
     );
@@ -37,12 +38,6 @@ const styles = StyleSheet.create({
         borderRadius: 100,
         margin: 4,
         overflow: 'hidden',
-    },
-    buttonLabel: {
-        color: '#ffffff',
-        fontSize: 14,
-        fontWeight: '800',
-        letterSpacing: 1,
     },
     pressed: {
         opacity: 0.75,

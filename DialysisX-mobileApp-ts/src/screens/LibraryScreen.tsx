@@ -1,117 +1,153 @@
-import {useMemo, useState} from 'react';
-import {FlatList, Pressable, SafeAreaView, StyleSheet, Text, View, useWindowDimensions} from 'react-native';
-import {useNavigation, useRoute} from '@react-navigation/native';
+import {useEffect, useState} from 'react';
+import {Dimensions, FlatList, Pressable, SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
+import {CreateLobbyModal} from '../components/CreateLobbyModal';
+import {LibraryVideo} from '../components/LibraryVideo';
 import {SettingsButton} from '../components/customButtons/SettingsButton';
 import {SettingsModal} from '../components/SettingsModal';
+import {VideoModal} from '../components/VideoModal';
+import {getRoutes, selectRoute} from '../api/routesApi';
+import {getWebSessionStatus} from '../api/authApi';
 import {memoryStore, secureAuthStore} from '../api/apiClient/apiClients';
 import {NavigationParamList} from '../navigation/NavigationParamList';
+import {VideoRoute} from '../models/VideoRoute';
 
 type LibraryNavigation = NativeStackNavigationProp<NavigationParamList, 'Library'>;
 
-type LibraryTile = {
-    id: string;
-    title: string;
-    subtitle: string;
-    accentColor: string;
-    onPress: () => void;
-};
-
 export function LibraryScreen() {
     const navigation = useNavigation<LibraryNavigation>();
-    const route = useRoute();
-    const {width} = useWindowDimensions();
     const [isSettingOpened, setIsSettingOpened] = useState(false);
+    const [isCreateLobbyOpened, setIsCreateLobbyOpened] = useState(false);
+    const [isVideoModalOpened, setIsVideoModalOpened] = useState(false);
+    const [routes, setRoutes] = useState<VideoRoute[]>([]);
+    const [selectedRoute, setSelectedRoute] = useState<VideoRoute | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isJoining, setIsJoining] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-    const routeParams = route.params as NavigationParamList['Library'];
-    const username = routeParams?.username?.trim() || 'Patient';
+    useEffect(() => {
+        void loadRoutes();
+    }, []);
 
-    async function handleLogout(): Promise<void> {
+    async function loadRoutes(): Promise<void> {
+        setIsLoading(true);
+        setError(null);
+
+        const result = await getRoutes();
+
+        setIsLoading(false);
+
+        if (!result.ok) {
+            setError(result.error.message);
+            return;
+        }
+
+        setRoutes(result.value);
+    }
+
+    function openRouteModal(routeItem: VideoRoute): void {
+        if (!routeItem.id) {
+            setError('Route is missing an identifier.');
+            return;
+        }
+
+        setError(null);
+        setSelectedRoute(routeItem);
+        setIsVideoModalOpened(true);
+    }
+
+    async function joinRoute(): Promise<void> {
+        if (!selectedRoute?.id) {
+            setError('Selected route is missing an identifier.');
+            return;
+        }
+
+        setIsJoining(true);
+        setError(null);
+
+        const webSessionResult = await getWebSessionStatus();
+
+        if (!webSessionResult.ok) {
+            setIsJoining(false);
+            setError(webSessionResult.error.message);
+            return;
+        }
+
+        if (!webSessionResult.value.isAuthenticated) {
+            setIsJoining(false);
+            setError('Scan the QR code on the web before joining a lobby.');
+            return;
+        }
+
+        const result = await selectRoute(selectedRoute.id);
+
+        setIsJoining(false);
+
+        if (!result.ok) {
+            setError(result.error.message);
+            return;
+        }
+
+        setIsVideoModalOpened(false);
+        navigation.navigate('GameControl', {
+            sessionId: selectedRoute.id,
+            routeTitle: selectedRoute.city || selectedRoute.routeName || 'Route',
+        });
+    }
+
+    async function logout(): Promise<void> {
         memoryStore.clearAccessToken();
         await secureAuthStore.clearUsernameAsync();
         await secureAuthStore.clearRefreshTokenAsync();
+
         navigation.reset({
             index: 0,
             routes: [{name: 'Login'}],
         });
     }
 
-    const tiles = useMemo<LibraryTile[]>(() => [
-        {
-            id: 'scan-qr',
-            title: 'QR Connect',
-            subtitle: 'Scan a tablet QR session and authenticate the ride.',
-            accentColor: '#2a5fd5',
-            onPress: () => navigation.navigate('Camera'),
-        },
-        {
-            id: 'pedals',
-            title: 'Pedal Input',
-            subtitle: 'Open the control screen and send cadence to the API.',
-            accentColor: '#138a72',
-            onPress: () => navigation.navigate('GameControl'),
-        },
-        {
-            id: 'profile',
-            title: 'Profile',
-            subtitle: 'Review the patient profile UI and local details.',
-            accentColor: '#d97706',
-            onPress: () => navigation.navigate('Profile'),
-        },
-        {
-            id: 'leaderboard',
-            title: 'Leaderboard',
-            subtitle: 'Open the leaderboard screen placeholder for later API work.',
-            accentColor: '#9333ea',
-            onPress: () => navigation.navigate('Leaderboard'),
-        },
-    ], [navigation]);
-
-    const horizontalPadding = 20;
-    const columnGap = 14;
-    const cardWidth = Math.max(140, (width - (horizontalPadding * 2) - columnGap) / 2);
+    function getEmptyText(): string {
+        if (isLoading) return 'Loading routes...';
+        if (error) return error;
+        return 'No routes available.';
+    }
 
     return (
         <Background>
             <SafeAreaView style={styles.rootContainer}>
                 <View style={styles.topContainer}>
-                    <View>
-                        <Text style={styles.heading}>Library:</Text>
-                        <Text style={styles.subheading}>Welcome back, {username}</Text>
+                    <Text style={styles.text}>Library:</Text>
+                    <View style={styles.topButtons}>
+                        <Pressable
+                            android_ripple={{color: '#1749aa'}}
+                            style={({pressed}) => [styles.iconButton, pressed && styles.pressed]}
+                            onPress={() => setIsCreateLobbyOpened(true)}
+                        >
+                            <Ionicons name="add" size={32} color="#fff" />
+                        </Pressable>
+                        <SettingsButton onPress={() => setIsSettingOpened(true)} />
                     </View>
-                    <SettingsButton onPress={() => setIsSettingOpened(true)} />
                 </View>
 
                 <FlatList
-                    data={tiles}
-                    keyExtractor={(item) => item.id}
-                    numColumns={2}
+                    data={routes}
+                    keyExtractor={(item, index) => item.id ?? `${item.routeName ?? 'route'}-${index}`}
+                    numColumns={3}
                     contentContainerStyle={styles.listContent}
                     columnWrapperStyle={styles.columnWrapper}
-                    renderItem={({item}) => (
-                        <Pressable
-                            style={({pressed}) => [
-                                styles.gridItem,
-                                {width: cardWidth, borderTopColor: item.accentColor},
-                                pressed && styles.gridItemPressed,
-                            ]}
-                            onPress={item.onPress}
-                        >
-                            <View style={[styles.badge, {backgroundColor: item.accentColor}]} />
-                            <Text style={styles.cardTitle}>{item.title}</Text>
-                            <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
-                        </Pressable>
-                    )}
-                    ListHeaderComponent={
-                        <View style={styles.heroCard}>
-                            <Text style={styles.heroEyebrow}>DialysisX mobile</Text>
-                            <Text style={styles.heroTitle}>Choose what you want to control next.</Text>
-                            <Text style={styles.heroDescription}>
-                                This replaces the old mock video library with the real mobile feature entry points.
-                            </Text>
+                    ListEmptyComponent={
+                        <View style={styles.emptyContainer}>
+                            <Text style={styles.emptyText}>{getEmptyText()}</Text>
                         </View>
                     }
+                    renderItem={({item}) => (
+                        <View style={styles.gridItem}>
+                            <LibraryVideo route={item} onPress={openRouteModal} />
+                        </View>
+                    )}
                 />
 
                 <SettingsModal
@@ -121,8 +157,22 @@ export function LibraryScreen() {
                     onLeaderBoardPress={() => navigation.navigate('Leaderboard')}
                     onScanQrPress={() => navigation.navigate('Camera')}
                     onLogoutPress={() => {
-                        void handleLogout();
+                        void logout();
                     }}
+                />
+
+                <CreateLobbyModal
+                    isVisible={isCreateLobbyOpened}
+                    setIsVisible={setIsCreateLobbyOpened}
+                />
+
+                <VideoModal
+                    isVisible={isVideoModalOpened}
+                    setIsVisible={setIsVideoModalOpened}
+                    route={selectedRoute}
+                    onJoinPress={() => void joinRoute()}
+                    isJoining={isJoining}
+                    error={error}
                 />
             </SafeAreaView>
         </Background>
@@ -133,89 +183,58 @@ const styles = StyleSheet.create({
     rootContainer: {
         flex: 1,
         margin: 12,
+        flexDirection: 'column',
         gap: 20,
     },
     topContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: 8,
-        paddingTop: 6,
     },
-    heading: {
+    text: {
         fontSize: 32,
         fontWeight: 'bold',
-        marginLeft: 12,
-        color: '#111111',
+        marginLeft: 20,
     },
-    subheading: {
-        marginTop: 4,
-        marginLeft: 12,
-        fontSize: 15,
-        color: '#394150',
-        fontWeight: '500',
+    topButtons: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    iconButton: {
+        backgroundColor: '#2a5fd5',
+        width: 64,
+        height: 64,
+        justifyContent: 'center',
+        alignItems: 'center',
+        elevation: 4,
+        shadowColor: '#000000',
+        shadowOffset: {width: 0, height: 2},
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        borderRadius: 100,
+        margin: 4,
+    },
+    pressed: {
+        opacity: 0.75,
     },
     listContent: {
         paddingHorizontal: 10,
-        paddingBottom: 16,
-        gap: 14,
+        paddingBottom: 12,
     },
     columnWrapper: {
-        gap: 14,
-        marginBottom: 14,
-    },
-    heroCard: {
-        backgroundColor: 'rgba(255,255,255,0.82)',
-        borderRadius: 24,
-        padding: 20,
-        marginBottom: 8,
-    },
-    heroEyebrow: {
-        fontSize: 13,
-        fontWeight: '700',
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-        color: '#2a5fd5',
-        marginBottom: 10,
-    },
-    heroTitle: {
-        fontSize: 28,
-        fontWeight: '800',
-        lineHeight: 34,
-        color: '#111111',
-    },
-    heroDescription: {
-        marginTop: 10,
-        fontSize: 15,
-        lineHeight: 22,
-        color: '#394150',
+        gap: 10,
+        marginBottom: 20,
     },
     gridItem: {
-        minHeight: 172,
-        backgroundColor: 'rgba(255,255,255,0.82)',
-        borderRadius: 22,
-        padding: 18,
-        borderTopWidth: 6,
-        justifyContent: 'flex-start',
+        width: (Dimensions.get('window').width - (12 * 3) - (8 * 3)) / 3,
     },
-    gridItemPressed: {
-        opacity: 0.8,
+    emptyContainer: {
+        padding: 20,
     },
-    badge: {
-        width: 38,
-        height: 7,
-        borderRadius: 99,
-        marginBottom: 16,
-    },
-    cardTitle: {
-        fontSize: 20,
-        fontWeight: '800',
-        color: '#111111',
-        marginBottom: 10,
-    },
-    cardSubtitle: {
-        fontSize: 14,
-        lineHeight: 20,
-        color: '#475467',
+    emptyText: {
+        fontSize: 16,
+        fontWeight: '600',
+        textAlign: 'center',
     },
 });
