@@ -7,11 +7,16 @@ using System.Text;
 using Models;
 using Hubs;
 using Networking;
+using Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+
+//PostgreSql Config:
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Service to get the videos' metadata
 // builder.Services.AddSingleton<VideoRouteService>(); // needs MongoDB — disabled until wired up
@@ -35,6 +40,11 @@ builder.Services.AddCors(options =>
 // TODO: replace InMemoryUserRepository with the real MongoDB implementation
 builder.Services.AddSingleton<IUserRepository, InMemoryUserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+//This is the real repos, not MongoDB but Postgres, I'm still not deleting the InMemory repos
+// yet bc it may break some stuff, but I will do
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IGameHistoryRepository, GameHistoryRepository>();
 
 // QR session (in-memory, singleton so all requests share the same store)
 builder.Services.AddSingleton<IQrSessionService, QrSessionService>();
