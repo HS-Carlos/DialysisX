@@ -45,4 +45,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapReverseProxy();
 
+app.MapGet("/health", () => Results.Ok("Healthy"));
+
 app.Run();

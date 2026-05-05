@@ -15,7 +15,7 @@ namespace Game.Api.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.5");
+            modelBuilder.HasAnnotation("ProductVersion", "9.0.0");
 
             modelBuilder.Entity("Game.Api.Models.GameHistory", b =>
                 {
@@ -46,30 +46,64 @@ namespace Game.Api.Data.Migrations
 
             modelBuilder.Entity("Game.Api.Models.LeaderboardEntry", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                        .HasColumnType("TEXT");
 
-                    b.Property<double>("DistanceCovered")
-                        .HasColumnType("REAL");
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<int?>("GameHistoryId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("GameId")
+                    b.Property<bool>("HasFinished")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Position")
+                    b.Property<Guid>("LeaderboardResultId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<float>("Position")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("Rank")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("INTEGER");
+                    b.Property<float>("Speed")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("TotalTime")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("GameHistoryId");
 
+                    b.HasIndex("LeaderboardResultId");
+
                     b.ToTable("LeaderboardEntries");
+                });
+
+            modelBuilder.Entity("Game.Api.Models.LeaderboardResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SessionId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LeaderboardResults");
                 });
 
             modelBuilder.Entity("Game.Api.Models.Video", b =>
@@ -106,11 +140,22 @@ namespace Game.Api.Data.Migrations
                     b.HasOne("Game.Api.Models.GameHistory", null)
                         .WithMany("Leaderboard")
                         .HasForeignKey("GameHistoryId");
+
+                    b.HasOne("Game.Api.Models.LeaderboardResult", null)
+                        .WithMany("Entries")
+                        .HasForeignKey("LeaderboardResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Game.Api.Models.GameHistory", b =>
                 {
                     b.Navigation("Leaderboard");
+                });
+
+            modelBuilder.Entity("Game.Api.Models.LeaderboardResult", b =>
+                {
+                    b.Navigation("Entries");
                 });
 #pragma warning restore 612, 618
         }

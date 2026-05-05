@@ -92,4 +92,6 @@ app.UseAuthorization();  // <- Permission Middleware
 app.MapControllers();
 app.MapHub<GameHub>("/gamehub");
 
+app.MapGet("/health", () => Results.Ok("Healthy"));
+
 app.Run();
