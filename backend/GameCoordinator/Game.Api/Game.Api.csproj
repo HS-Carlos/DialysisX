@@ -23,6 +23,11 @@
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.0" />
   </ItemGroup>
+
+  <ItemGroup>
+  <Content Update="appsettings.json" CopyToPublishDirectory="Never" />
+  <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+</ItemGroup>
   
   <PropertyGroup>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>

@@ -10,7 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 // gamemanager should be a singleton, because it holds the state of the active games in memory
 // and we want to make sure that all requests and the hub use the same instance of the gamemanager
 
-var connString = "Data Source=Game.db";
+var connString = builder.Configuration.GetConnectionString("DefaultConnection")
+                 ?? "Data Source=/app/data/Game.db";
 // Services:
 
 
@@ -21,16 +22,19 @@ builder.Services.AddDbContext<GameContext>(options =>
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserConnectionManager, UserConnectionManager>();
 builder.Services.AddSingleton<IGameRepository, GameRepository>();
-builder.Services.AddScoped<IGamePersistence,GamePersistence>();
-builder.Services.AddScoped<IGameService ,GameService>();
+builder.Services.AddScoped<IGamePersistence, GamePersistence>();
+builder.Services.AddScoped<IGameService, GameService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5151")
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials(); 
+        policy.WithOrigins(
+                "http://localhost:5173",
+                "http://localhost:8080"
+            )
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials();
     });
 });
 
@@ -47,5 +51,7 @@ app.UseStaticFiles();
 app.MapLobbyEndpoints();
 app.MapHub<GameHub>("/gameHub");
 app.MigrateDb();
+
+app.MapGet("/health", () => Results.Ok("Healthy"));
 
 app.Run();
