@@ -1,23 +1,81 @@
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { NavigationParamList } from './NavigationParamList';
-import { LoginScreen } from '../screens/LoginScreen';
-import { LibraryScreen } from '../screens/LibraryScreen';
-import { CameraScreen } from '../screens/CameraScreen';
-import { ProfileScreen } from '../screens/ProfileScreen';
-import { LeaderboardScreen } from '../screens/LeaderboardScreen';
-import { GameControlScreen } from '../screens/GameControlScreen';
-
-
+import {useEffect, useState} from 'react';
+import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
+import {NavigationContainer} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {Background} from '../components/Background';
+import {bootstrapSession} from '../api/bootstrapSession';
+import {NavigationParamList} from './NavigationParamList';
+import {LoginScreen} from '../screens/LoginScreen';
+import {LibraryScreen} from '../screens/LibraryScreen';
+import {CameraScreen} from '../screens/CameraScreen';
+import {ProfileScreen} from '../screens/ProfileScreen';
+import {LeaderboardScreen} from '../screens/LeaderboardScreen';
+import {GameControlScreen} from '../screens/GameControlScreen';
 
 const Stack = createNativeStackNavigator<NavigationParamList>();
 
+type NavigatorBootstrapState =
+    | {status: 'loading'}
+    | {status: 'unauthenticated'}
+    | {status: 'authenticated'; username: string};
+
 export function Navigator() {
+    const [bootstrapState, setBootstrapState] = useState<NavigatorBootstrapState>({status: 'loading'});
+
+    useEffect(() => {
+        let isMounted = true;
+
+        async function restoreSession(): Promise<void> {
+            const result = await bootstrapSession();
+
+            if (!isMounted) {
+                return;
+            }
+
+            if (result.isAuthenticated) {
+                setBootstrapState({
+                    status: 'authenticated',
+                    username: result.username,
+                });
+                return;
+            }
+
+            setBootstrapState({status: 'unauthenticated'});
+        }
+
+        void restoreSession();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    if (bootstrapState.status === 'loading') {
+        return (
+            <Background>
+                <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" color="#2a5fd5" />
+                    <Text style={styles.loadingText}>Restoring session...</Text>
+                </View>
+            </Background>
+        );
+    }
+
+    const initialRouteName = bootstrapState.status === 'authenticated' ? 'Library' : 'Login';
+
     return (
         <NavigationContainer>
-            <Stack.Navigator initialRouteName="Login">
+            <Stack.Navigator initialRouteName={initialRouteName}>
                 <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-                <Stack.Screen name="Library" component={LibraryScreen} />
+                <Stack.Screen
+                    name="Library"
+                    component={LibraryScreen}
+                    initialParams={
+                        bootstrapState.status === 'authenticated'
+                            ? {username: bootstrapState.username}
+                            : undefined
+                    }
+                />
                 <Stack.Screen name="Camera" component={CameraScreen} />
                 <Stack.Screen name="Profile" component={ProfileScreen} />
                 <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
@@ -26,3 +84,18 @@ export function Navigator() {
         </NavigationContainer>
     );
 }
+
+const styles = StyleSheet.create({
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 16,
+        paddingHorizontal: 24,
+    },
+    loadingText: {
+        fontSize: 16,
+        fontWeight: '600',
+        color: '#111111',
+    },
+});

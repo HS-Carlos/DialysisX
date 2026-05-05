@@ -44,7 +44,7 @@ export function LoginScreen() {
         await secureAuthStore.setUsernameAsync(trimmedUsername);
         await secureAuthStore.setRefreshTokenAsync(result.value.refreshToken);
 
-        navigation.navigate('Library', {
+        navigation.replace('Library', {
             username: trimmedUsername,
             accessToken: result.value.accessToken,
         });
