@@ -1,18 +1,18 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Models;
 
-//This model is the c# object for the metada of the routes
 public class VideoRoute
 {
-    public string? Id { get; set; }
+    [Key] // Tells the db that this is the Primary Key
+    public string Id { get; set; } = Guid.NewGuid().ToString(); // Can no longer be null
 
     public string? RouteName { get; set; }
-
     public string? City { get; set; }
-
     public string? PlaybackId { get; set; }
-
     public string? Thumbnail { get; set; }
-
     public int Duration { get; set; }
-}
 
+    // Tells the db that a video can be played in many games (1-M relationship)
+    public ICollection<GameHistory> GameHistories { get; set; } = new List<GameHistory>();
+}

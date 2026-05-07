@@ -1,7 +1,7 @@
 using Models;
-using Game.Api.Models;
 using System.Collections.Concurrent;
 using Networking;
+using Game.Api.Models;
 
 namespace Services;
 

@@ -92,4 +92,19 @@ app.UseAuthorization();  // <- Permission Middleware
 app.MapControllers();
 app.MapHub<GameHub>("/gamehub");
 
+// test db temporal endpoint
+app.MapGet("/api/test-db", async (ApplicationDbContext context) =>
+{
+    try
+    {
+        bool isConnected = await context.Database.CanConnectAsync();
+        if (isConnected) return Results.Ok("Succesful db connection!");
+        return Results.Problem("Error: Unable to connect to db.");
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem($"Something exploded: {ex.Message}");
+    }
+});
+
 app.Run();

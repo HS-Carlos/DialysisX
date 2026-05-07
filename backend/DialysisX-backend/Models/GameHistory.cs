@@ -1,28 +1,45 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema; 
+
 namespace Models;
+
 public class GameHistory
 {
+    [Key] // PK
     public string Id { get; set; } = Guid.NewGuid().ToString();
-    public string VideoId { get; set; } = string.Empty;
+    
+    // FK pointing to VideoRoute
+    public string VideoRouteId { get; set; } = string.Empty; // Changed from VideoId to VideoRouteId to be more precise
+    
+    [ForeignKey("VideoRouteId")]
+    public VideoRoute? VideoRoute { get; set; } // Navigation Property
+    
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
-    public List<GameResult> Results { get; set; } = [];
     public double Kilometers { get; set; }
     public int Duration { get; set; }
 
-    // public DateTime PlayedAt; (This is in the DB, but isn't it the same as StartTime?)
-
+    // 2. Relationship with the results
+    public ICollection<GameResult> Results { get; set; } = new List<GameResult>();
 }
 
 public class GameResult 
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString(); // PK
+    [Key]
+    public string Id { get; set; } = Guid.NewGuid().ToString(); // Primary Key
     
-    // Foreign Key pointing at the game
+    // FK pointing to the game (GameHistory)
     public string GameHistoryId { get; set; } = string.Empty;
-    public GameHistory? GameHistory { get; set; } // Navigation Property to get kms of routes easier
     
-    // UserId that played
+    [ForeignKey("GameHistoryId")]
+    public GameHistory? GameHistory { get; set; } // Navigation Property
+    
+    // FK pointing to the player (User)
     public string UserId { get; set; } = string.Empty;
+    
+    [ForeignKey("UserId")]
+    public User? User { get; set; } // Navigation property
+    
     public int Position { get; set; }
     public int Time { get; set; }
 }
