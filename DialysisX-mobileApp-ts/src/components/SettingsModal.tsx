@@ -1,4 +1,7 @@
 import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import {SettingMenuButton} from './customButtons/SettingMenuButton';
 
 type SettingsModalProps = {
@@ -36,28 +39,28 @@ export function SettingsModal({
 
                     <View style={styles.buttonContainer}>
                         <SettingMenuButton
-                            icon={<Text style={styles.iconLabel}>QR</Text>}
+                            icon={<MaterialCommunityIcons name="qrcode-scan" size={24} color="black" />}
                             onPress={() => closeAndRun(onScanQrPress)}
                         >
                             Scan QR code
                         </SettingMenuButton>
 
                         <SettingMenuButton
-                            icon={<Text style={styles.iconLabel}>PR</Text>}
+                            icon={<Ionicons name="person-circle-outline" size={24} color="black" />}
                             onPress={() => closeAndRun(onProfilePress)}
                         >
                             Profile
                         </SettingMenuButton>
 
                         <SettingMenuButton
-                            icon={<Text style={styles.iconLabel}>LB</Text>}
+                            icon={<MaterialIcons name="leaderboard" size={24} color="black" />}
                             onPress={() => closeAndRun(onLeaderBoardPress)}
                         >
-                            Leaderboard
+                            Live results
                         </SettingMenuButton>
 
                         <SettingMenuButton
-                            icon={<Text style={styles.iconLabel}>OUT</Text>}
+                            icon={<MaterialIcons name="logout" size={24} color="black" />}
                             onPress={() => closeAndRun(onLogoutPress)}
                         >
                             Log out
@@ -107,11 +110,5 @@ const styles = StyleSheet.create({
     buttonText: {
         color: '#ffffff',
         fontWeight: '600',
-    },
-    iconLabel: {
-        minWidth: 28,
-        color: '#2a5fd5',
-        fontSize: 12,
-        fontWeight: '800',
     },
 });

@@ -84,6 +84,17 @@ public class AuthController(IAuthService authService, IQrSessionService qrSessio
         });
     }
 
+    [Authorize]
+    [HttpGet("web-session-status")]
+    public IActionResult GetWebSessionStatus()
+    {
+        var username = User.Identity?.Name;
+        if (username is null)
+            return Unauthorized(new { message = "Could not identify user from token." });
+
+        return Ok(new { isAuthenticated = _qrSessionService.HasAuthenticatedSession(username) });
+    }
+
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequestDto request)
     {

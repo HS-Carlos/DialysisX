@@ -11,11 +11,13 @@ public class RoutesController : ControllerBase
 {
     private readonly VideoRouteService _videoRouteService;
     private readonly SelectedVideoService _selectedVideoService;
+    private readonly GameStateService _gameStateService;
 
-    public RoutesController(VideoRouteService videoRouteService, SelectedVideoService selectedVideoService)
+    public RoutesController(VideoRouteService videoRouteService, SelectedVideoService selectedVideoService, GameStateService gameStateService)
     {
         _videoRouteService = videoRouteService;
         _selectedVideoService = selectedVideoService;
+        _gameStateService = gameStateService;
     }
 
     [HttpGet]
@@ -39,7 +41,9 @@ public class RoutesController : ControllerBase
     [HttpPost("select/{videoId}")]
     public IActionResult SelectVideo(string videoId)
     {
+        var username = User.Identity?.Name ?? "UnknownPlayer";
         _selectedVideoService.SetSelectedVideo(videoId);
+        _gameStateService.AddPlayerToSession(videoId, username);
         return Ok(new { message = "Video selected successfully." });
     }
 

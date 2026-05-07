@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.Authorization;
 using Hubs;
 using Services;
 using Models;
@@ -8,6 +9,7 @@ namespace Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class GameCoordinatorController : ControllerBase
 {
     private readonly GameStateService _stateService;

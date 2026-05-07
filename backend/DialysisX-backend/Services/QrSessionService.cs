@@ -6,6 +6,7 @@ public interface IQrSessionService
     QrSession CreateSession();
     QrSession? GetSession(string token);
     bool AuthenticateSession(string token, string userId, string username, string jwtToken);
+    bool HasAuthenticatedSession(string username);
 }
 
 public class QrSessionService : IQrSessionService
@@ -53,5 +54,13 @@ public class QrSessionService : IQrSessionService
         session.Username = username;
         session.JwtToken = jwtToken;
         return true;
+    }
+
+    public bool HasAuthenticatedSession(string username)
+    {
+        return _sessions.Values.Any(session =>
+            session.Username == username &&
+            session.Status == QrSessionStatus.Authenticated &&
+            session.ExpiresAt >= DateTime.UtcNow);
     }
 }

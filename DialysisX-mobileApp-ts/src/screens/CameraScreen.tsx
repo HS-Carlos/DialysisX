@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {SafeAreaView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {CameraView, type BarcodeScanningResult, useCameraPermissions} from 'expo-camera';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -18,7 +18,6 @@ export function CameraScreen() {
     const [scanStatus, setScanStatus] = useState<ScanStatus>('scanning');
     const [error, setError] = useState<string | null>(null);
     const [didAutoRequest, setDidAutoRequest] = useState(false);
-    const [devToken, setDevToken] = useState('');
 
     useEffect(() => {
         if (!permission || permission.granted || didAutoRequest) {
@@ -82,7 +81,6 @@ export function CameraScreen() {
         setScanned(false);
         setScanStatus('scanning');
         setError(null);
-        setDevToken('');
     }
 
     if (!permission) {
@@ -148,34 +146,16 @@ export function CameraScreen() {
                             </Text>
                         )}
 
-                        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-                        {__DEV__ && scanStatus === 'scanning' && (
-                            <View style={styles.devContainer}>
-                                <Text style={styles.devLabel}>DEV — paste token</Text>
-                                <TextInput
-                                    style={styles.devInput}
-                                    placeholder="QR token..."
-                                    placeholderTextColor="#888"
-                                    value={devToken}
-                                    onChangeText={setDevToken}
-                                    autoCapitalize="none"
-                                />
-                                <CustomButton
-                                    textColor="#000000"
-                                    onPress={() => {
-                                        if (devToken.trim()) {
-                                            void handleBarcodeScanned({data: devToken.trim()} as BarcodeScanningResult);
-                                        }
-                                    }}
-                                >
-                                    Use Token
-                                </CustomButton>
-                            </View>
+                        {scanStatus === 'success' && (
+                            <Text style={styles.overlayHint}>
+                                The login request was sent automatically.
+                            </Text>
                         )}
 
+                        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
                         <View style={styles.actions}>
-                            {scanStatus === 'error' && (
+                            {(scanStatus === 'error' || scanStatus === 'success') && (
                                 <CustomButton onPress={handleScanAgain}>Scan Again</CustomButton>
                             )}
                             <CustomButton border={false} color="transparent" textColor="#ffffff" onPress={handleBack}>
@@ -256,29 +236,6 @@ const styles = StyleSheet.create({
         fontSize: 13,
         lineHeight: 18,
         textAlign: 'center',
-    },
-    devContainer: {
-        gap: 8,
-        borderTopWidth: 1,
-        borderTopColor: '#444',
-        paddingTop: 10,
-    },
-    devLabel: {
-        color: '#f0a500',
-        fontSize: 11,
-        fontWeight: '700',
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-    },
-    devInput: {
-        backgroundColor: '#1a1a1a',
-        color: '#fff',
-        borderRadius: 8,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        fontSize: 13,
-        borderWidth: 1,
-        borderColor: '#555',
     },
     actions: {
         flexDirection: 'row',

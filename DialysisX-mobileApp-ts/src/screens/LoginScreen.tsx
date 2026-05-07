@@ -1,9 +1,10 @@
-import {Text, TextInput, StyleSheet, View} from "react-native";
+import {StyleSheet, Text, TextInput, View} from "react-native";
 import {useState} from "react";
 import {useNavigation} from "@react-navigation/native";
 import {NativeStackNavigationProp} from "@react-navigation/native-stack";
 import {Background} from "../components/Background";
 import {CustomLoginButton} from "../components/customButtons/CustomLoginButton";
+import {CustomButton} from "../components/customButtons/CustomButton";
 import {login} from "../api/authApi";
 import {NavigationParamList} from "../navigation/NavigationParamList";
 import {memoryStore, secureAuthStore} from "../api/apiClient/apiClients";
@@ -46,16 +47,15 @@ export function LoginScreen() {
 
         navigation.replace('Library', {
             username: trimmedUsername,
-            accessToken: result.value.accessToken,
         });
     }
 
     return (
         <Background>
-            <View style={styles.screen}>
-                <Text style={styles.title}>Login</Text>
-
-                <View style={styles.inputContainer}>
+            <View style={styles.container}>
+                <Text style={styles.title}>DialysisX</Text>
+                <View style={styles.innerContainer}>
+                    <Text style={styles.loginLabel}>Login with MitID:</Text>
                     <TextInput
                         value={username}
                         onChangeText={setUsername}
@@ -77,34 +77,36 @@ export function LoginScreen() {
 
                     {error && <Text style={styles.errorText}>{error}</Text>}
 
-                    <CustomLoginButton
-                        title={isLoading ? 'Logging in...' : 'Login'}
-                        disabled={isLoading}
-                        onPress={handleLogin}
-                    />
+                    <CustomLoginButton disabled={isLoading} title="Login" onPress={handleLogin} />
+
+                    {isLoading ? <Text style={styles.loadingText}>Logging in...</Text> : null}
+
+                    {__DEV__ && (
+                        <CustomButton textColor="#fff" onPress={() => navigation.replace('Library', {username: 'Demo'})}>Demo</CustomButton>
+                    )}
                 </View>
             </View>
         </Background>
-    )
+    );
 }
 
 const styles = StyleSheet.create({
-    screen: {
+    container: {
         flex: 1,
-        justifyContent: 'center',
         alignItems: 'center',
-        paddingHorizontal: '10%',
-        paddingBottom: '30%',
+        marginTop: 100,
+        flexDirection: 'column',
+        gap: 35,
     },
     title: {
-        marginBottom: 32,
-        color: '#000000',
-        fontSize: 36,
-        fontWeight: '800',
+        fontSize: 40,
+        fontWeight: 'bold',
     },
-    inputContainer: {
-        width: '100%',
-        gap: 20,
+    innerContainer: {
+        alignItems: 'center',
+        flexDirection: 'column',
+        gap: 10,
+        width: '82%',
     },
     input: {
         height: 48,
@@ -115,11 +117,20 @@ const styles = StyleSheet.create({
         backgroundColor: '#ffffff',
         fontSize: 16,
         opacity: 0.75,
+        width: '100%',
+    },
+    loginLabel: {
+        fontSize: 20,
+        fontWeight: '600',
     },
     errorText: {
         color: '#b00020',
         fontSize: 14,
         fontWeight: '600',
         textAlign: 'center',
+    },
+    loadingText: {
+        fontSize: 14,
+        fontWeight: '600',
     },
 });
