@@ -107,4 +107,6 @@ app.MapGet("/api/test-db", async (ApplicationDbContext context) =>
     }
 });
 
+app.MapGet("/health", () => Results.Ok("Healthy"));
+
 app.Run();
