@@ -5,6 +5,7 @@ class Users {
   +String name
   +String username
   +String email
+  +String phonenumber
 }
 
 ' UserAuth collection
@@ -31,6 +32,7 @@ class GameHistory {
   +List<Result> results
   +Date startTime
   +Date endTime
+  +double kilometers
   +int duration
   +Date playedAt
 }
