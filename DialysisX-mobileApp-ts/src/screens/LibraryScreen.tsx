@@ -92,9 +92,10 @@ export function LibraryScreen() {
         }
 
         setIsVideoModalOpened(false);
-        navigation.navigate('GameControl', {
+        navigation.navigate('Lobby', {
+            mode: 'joined',
             sessionId: selectedRoute.id,
-            routeTitle: selectedRoute.city || selectedRoute.routeName || 'Route',
+            title: selectedRoute.city || selectedRoute.routeName || 'Route',
         });
     }
 
@@ -154,7 +155,7 @@ export function LibraryScreen() {
                     isVisible={isSettingOpened}
                     setIsVisible={setIsSettingOpened}
                     onProfilePress={() => navigation.navigate('Profile')}
-                    onLeaderBoardPress={() => navigation.navigate('Leaderboard')}
+                    onLeaderBoardPress={() => navigation.navigate('LiveResults')}
                     onScanQrPress={() => navigation.navigate('Camera')}
                     onLogoutPress={() => {
                         void logout();
@@ -164,6 +165,13 @@ export function LibraryScreen() {
                 <CreateLobbyModal
                     isVisible={isCreateLobbyOpened}
                     setIsVisible={setIsCreateLobbyOpened}
+                    onLobbyCreated={(lobbyId, title) => {
+                        navigation.navigate('Lobby', {
+                            mode: 'created',
+                            lobbyId,
+                            title,
+                        });
+                    }}
                 />
 
                 <VideoModal

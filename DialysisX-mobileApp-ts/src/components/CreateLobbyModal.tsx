@@ -7,6 +7,7 @@ import {GameVideo} from '../models/GameVideo';
 type CreateLobbyModalProps = {
     isVisible: boolean;
     setIsVisible: (isVisible: boolean) => void;
+    onLobbyCreated: (lobbyId: number, title: string) => void;
 };
 
 function formatLength(length: number): string {
@@ -17,7 +18,7 @@ function formatLength(length: number): string {
     return `${Math.round(length)} sec`;
 }
 
-export function CreateLobbyModal({isVisible, setIsVisible}: CreateLobbyModalProps) {
+export function CreateLobbyModal({isVisible, setIsVisible, onLobbyCreated}: CreateLobbyModalProps) {
     const [videos, setVideos] = useState<GameVideo[]>([]);
     const [message, setMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -46,7 +47,8 @@ export function CreateLobbyModal({isVisible, setIsVisible}: CreateLobbyModalProp
         setMessage(result.value.length > 0 ? 'Choose video for lobby.' : 'No videos available.');
     }
 
-    async function createLobbyHandler(videoId: number): Promise<void> {
+    async function createLobbyHandler(video: GameVideo): Promise<void> {
+        const videoId = video.id;
         setCreatingVideoId(videoId);
         setMessage('Creating lobby...');
 
@@ -60,6 +62,8 @@ export function CreateLobbyModal({isVisible, setIsVisible}: CreateLobbyModalProp
         }
 
         setMessage(`Lobby created: #${result.value.id}`);
+        setIsVisible(false);
+        onLobbyCreated(result.value.id, video.title);
     }
 
     function renderVideo({item}: {item: GameVideo}) {
@@ -84,7 +88,7 @@ export function CreateLobbyModal({isVisible, setIsVisible}: CreateLobbyModalProp
                 </View>
                 <Pressable
                     style={styles.createButton}
-                    onPress={() => void createLobbyHandler(item.id)}
+                    onPress={() => void createLobbyHandler(item)}
                     disabled={creatingVideoId !== null}
                 >
                     <Text style={styles.createButtonText}>

@@ -7,7 +7,7 @@ import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
 import {PrefixPickerModal, PHONE_PREFIX_OPTIONS} from '../components/PrefixPickerModal';
-import {secureAuthStore} from '../api/apiClient/apiClients';
+import {getProfile, updateProfile} from '../api/profileApi';
 import {NavigationParamList} from '../navigation/NavigationParamList';
 
 type ProfileNavigation = NativeStackNavigationProp<NavigationParamList, 'Profile'>;
@@ -18,16 +18,27 @@ export function ProfileScreen() {
     const [prefix, setPrefix] = useState('+45');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [isPrefixPickerOpen, setIsPrefixPickerOpen] = useState(false);
+    const [message, setMessage] = useState('Loading profile...');
+    const [isSaving, setIsSaving] = useState(false);
 
     useEffect(() => {
         let isMounted = true;
 
         async function loadProfile(): Promise<void> {
-            const storedUsername = await secureAuthStore.getUsernameAsync();
+            const result = await getProfile();
 
-            if (isMounted && storedUsername) {
-                setUsername(storedUsername);
+            if (!isMounted) {
+                return;
             }
+
+            if (!result.ok) {
+                setMessage(result.error.message);
+                return;
+            }
+
+            setUsername(result.value.username || 'Patient');
+            applyPhoneNumber(result.value.phoneNumber);
+            setMessage('');
         }
 
         void loadProfile();
@@ -36,6 +47,39 @@ export function ProfileScreen() {
             isMounted = false;
         };
     }, []);
+
+    function applyPhoneNumber(value: string): void {
+        const trimmedValue = value.trim();
+        const matchedPrefix = PHONE_PREFIX_OPTIONS.find((option) => trimmedValue.startsWith(option.value));
+
+        if (!matchedPrefix) {
+            setPhoneNumber(trimmedValue);
+            return;
+        }
+
+        setPrefix(matchedPrefix.value);
+        setPhoneNumber(trimmedValue.slice(matchedPrefix.value.length).trim());
+    }
+
+    async function saveProfile(): Promise<void> {
+        setIsSaving(true);
+        setMessage('Saving profile...');
+
+        const result = await updateProfile({
+            phoneNumber: `${prefix}${phoneNumber.trim()}`,
+        });
+
+        setIsSaving(false);
+
+        if (!result.ok) {
+            setMessage(result.error.message);
+            return;
+        }
+
+        setUsername(result.value.username || username);
+        applyPhoneNumber(result.value.phoneNumber);
+        setMessage('Profile saved.');
+    }
 
     return (
         <Background>
@@ -99,10 +143,14 @@ export function ProfileScreen() {
                                 />
                             </View>
                         </View>
+
+                        {message ? <Text style={styles.message}>{message}</Text> : null}
                     </View>
 
                     <View style={styles.buttonContainer}>
-                        <CustomButton textColor="#fff">Save</CustomButton>
+                        <CustomButton textColor="#fff" onPress={() => void saveProfile()}>
+                            {isSaving ? 'Saving...' : 'Save'}
+                        </CustomButton>
                         <CustomButton border={false} onPress={() => navigation.goBack()} color="transparent">Cancel</CustomButton>
                     </View>
                 </View>
@@ -207,6 +255,11 @@ const styles = StyleSheet.create({
     numberInput: {
         fontSize: 20,
         fontWeight: '300',
+    },
+    message: {
+        fontSize: 14,
+        fontWeight: '500',
+        color: '#394150',
     },
     title: {
         fontSize: 40,

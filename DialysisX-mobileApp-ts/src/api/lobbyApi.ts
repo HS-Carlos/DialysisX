@@ -19,3 +19,7 @@ export function createLobby(videoId: number): Promise<Result<LobbyGame, AppError
 
     return gameApiClient.postJson<CreateLobbyRequest, LobbyGame>('/lobby', request);
 }
+
+export function getLobbyById(lobbyId: number): Promise<Result<LobbyGame, AppError>> {
+    return gameApiClient.getJson<LobbyGame>(`/lobby/${lobbyId}`);
+}

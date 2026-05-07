@@ -9,8 +9,9 @@ import {LoginScreen} from '../screens/LoginScreen';
 import {LibraryScreen} from '../screens/LibraryScreen';
 import {CameraScreen} from '../screens/CameraScreen';
 import {ProfileScreen} from '../screens/ProfileScreen';
-import {LeaderboardScreen} from '../screens/LeaderboardScreen';
+import {LiveResultsScreen} from '../screens/LeaderboardScreen';
 import {GameControlScreen} from '../screens/GameControlScreen';
+import {LobbyScreen} from '../screens/LobbyScreen';
 
 const Stack = createNativeStackNavigator<NavigationParamList>();
 
@@ -78,7 +79,8 @@ export function Navigator() {
                 />
                 <Stack.Screen name="Camera" component={CameraScreen} />
                 <Stack.Screen name="Profile" component={ProfileScreen} />
-                <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
+                <Stack.Screen name="LiveResults" component={LiveResultsScreen} />
+                <Stack.Screen name="Lobby" component={LobbyScreen} />
                 <Stack.Screen name="GameControl" component={GameControlScreen} />
             </Stack.Navigator>
         </NavigationContainer>

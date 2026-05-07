@@ -5,26 +5,26 @@ import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
-import {getLeaderboard} from '../api/leaderboardApi';
+import {getLiveResults} from '../api/leaderboardApi';
 import {getSelectedRoute} from '../api/routesApi';
-import {LeaderboardEntry} from '../models/LeaderboardResult';
+import {LiveResultEntry} from '../models/LeaderboardResult';
 import {NavigationParamList} from '../navigation/NavigationParamList';
 
-type LeaderboardNavigation = NativeStackNavigationProp<NavigationParamList, 'Leaderboard'>;
+type LiveResultsNavigation = NativeStackNavigationProp<NavigationParamList, 'LiveResults'>;
 
-export function LeaderboardScreen() {
-    const navigation = useNavigation<LeaderboardNavigation>();
-    const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-    const [message, setMessage] = useState('Loading leaderboard...');
+export function LiveResultsScreen() {
+    const navigation = useNavigation<LiveResultsNavigation>();
+    const [entries, setEntries] = useState<LiveResultEntry[]>([]);
+    const [message, setMessage] = useState('Loading live results...');
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
-        void loadLeaderboard();
+        void loadLiveResults();
     }, []);
 
-    async function loadLeaderboard(): Promise<void> {
+    async function loadLiveResults(): Promise<void> {
         setIsLoading(true);
-        setMessage('Loading leaderboard...');
+        setMessage('Loading live results...');
 
         const selectedRouteResult = await getSelectedRoute();
 
@@ -43,20 +43,20 @@ export function LeaderboardScreen() {
             return;
         }
 
-        const leaderboardResult = await getLeaderboard(sessionId);
+        const liveResultsResult = await getLiveResults(sessionId);
 
         setIsLoading(false);
 
-        if (!leaderboardResult.ok) {
-            setMessage(leaderboardResult.error.message);
+        if (!liveResultsResult.ok) {
+            setMessage(liveResultsResult.error.message);
             return;
         }
 
-        setEntries(leaderboardResult.value.entries ?? []);
-        setMessage((leaderboardResult.value.entries?.length ?? 0) > 0 ? 'Live results' : 'No results yet.');
+        setEntries(liveResultsResult.value.entries ?? []);
+        setMessage((liveResultsResult.value.entries?.length ?? 0) > 0 ? 'Live results' : 'No results yet.');
     }
 
-    function renderEntry({item}: {item: LeaderboardEntry}) {
+    function renderEntry({item}: {item: LiveResultEntry}) {
         return (
             <View style={styles.entryRow}>
                 <Text style={styles.rank}>#{item.rank}</Text>
@@ -74,7 +74,7 @@ export function LeaderboardScreen() {
         <Background>
             <SafeAreaView style={styles.container}>
                 <View style={styles.headerRow}>
-                    <Text style={styles.title}>Leaderboard:</Text>
+                    <Text style={styles.title}>Live Results:</Text>
                     <CustomButton border={false} onPress={() => navigation.goBack()} color="transparent">
                         <AntDesign name="rollback" size={24} color="black" />
                     </CustomButton>
@@ -83,7 +83,7 @@ export function LeaderboardScreen() {
                 <View style={styles.card}>
                     <View style={styles.actions}>
                         <Text style={styles.status}>{message}</Text>
-                        <CustomButton textColor="#fff" onPress={() => void loadLeaderboard()}>
+                        <CustomButton textColor="#fff" onPress={() => void loadLiveResults()}>
                             {isLoading ? 'Loading...' : 'Refresh'}
                         </CustomButton>
                     </View>
@@ -94,7 +94,7 @@ export function LeaderboardScreen() {
                         contentContainerStyle={styles.listContent}
                         renderItem={renderEntry}
                         ListEmptyComponent={
-                            <Text style={styles.emptyText}>No leaderboard data to show.</Text>
+                            <Text style={styles.emptyText}>No live results to show.</Text>
                         }
                     />
                 </View>

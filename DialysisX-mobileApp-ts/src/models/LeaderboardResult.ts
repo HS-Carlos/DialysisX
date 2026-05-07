@@ -1,4 +1,4 @@
-export type LeaderboardEntry = {
+export type LiveResultEntry = {
     id?: string;
     leaderboardResultId?: string;
     userId: string;
@@ -10,9 +10,9 @@ export type LeaderboardEntry = {
     rank: number;
 };
 
-export type LeaderboardResult = {
+export type LiveResults = {
     id?: string;
     sessionId: string;
     createdAt?: string;
-    entries: LeaderboardEntry[];
+    entries: LiveResultEntry[];
 };
