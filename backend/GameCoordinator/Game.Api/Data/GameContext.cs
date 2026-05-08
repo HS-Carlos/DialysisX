@@ -9,5 +9,14 @@ public class GameContext(DbContextOptions<GameContext> options) : DbContext(opti
     public DbSet<Video> Videos => Set<Video>();
     public DbSet<LeaderboardEntry> LeaderboardEntries => Set<LeaderboardEntry>();
     public DbSet<LeaderboardResult> LeaderboardResults => Set<LeaderboardResult>();
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // ENFORCE DATABASE-LEVEL DOUBLE-START PROTECTION
+        modelBuilder.Entity<GameHistory>()
+            .HasIndex(g => g.LobbyId)
+            .IsUnique();
+    }
 }
 

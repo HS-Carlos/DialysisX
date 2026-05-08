@@ -11,7 +11,9 @@ var builder = WebApplication.CreateBuilder(args);
 // and we want to make sure that all requests and the hub use the same instance of the gamemanager
 
 var connString = builder.Configuration.GetConnectionString("DefaultConnection")
-                 ?? "Data Source=/app/data/Game.db";
+                 ?? (builder.Environment.IsDevelopment()
+                     ? "Data Source=Data/Game.db"
+                     : "Data Source=/app/data/Game.db");
 // Services:
 
 
