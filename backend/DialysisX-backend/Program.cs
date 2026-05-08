@@ -38,13 +38,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Auth
-// TODO: replace InMemoryUserRepository with the real MongoDB implementation
-builder.Services.AddSingleton<IUserRepository, InMemoryUserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-
-//This is the real repos, not MongoDB but Postgres, I'm still not deleting the InMemory repos
-// yet bc it may break some stuff, but I will do
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IGameHistoryRepository, GameHistoryRepository>();
 
