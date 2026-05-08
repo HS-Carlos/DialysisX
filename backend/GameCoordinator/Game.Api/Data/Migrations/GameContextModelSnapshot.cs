@@ -29,6 +29,9 @@ namespace Game.Api.Data.Migrations
                     b.Property<DateTime>("EndedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("LobbyId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("TEXT");
 
@@ -41,7 +44,36 @@ namespace Game.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LobbyId")
+                        .IsUnique();
+
                     b.ToTable("GameHistories");
+                });
+
+            modelBuilder.Entity("Game.Api.Models.GameResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("GameHistoryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Time")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameHistoryId");
+
+                    b.ToTable("GameResult");
                 });
 
             modelBuilder.Entity("Game.Api.Models.LeaderboardEntry", b =>
@@ -135,6 +167,15 @@ namespace Game.Api.Data.Migrations
                     b.ToTable("Videos");
                 });
 
+            modelBuilder.Entity("Game.Api.Models.GameResult", b =>
+                {
+                    b.HasOne("Game.Api.Models.GameHistory", null)
+                        .WithMany("Results")
+                        .HasForeignKey("GameHistoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Game.Api.Models.LeaderboardEntry", b =>
                 {
                     b.HasOne("Game.Api.Models.GameHistory", null)
@@ -151,6 +192,8 @@ namespace Game.Api.Data.Migrations
             modelBuilder.Entity("Game.Api.Models.GameHistory", b =>
                 {
                     b.Navigation("Leaderboard");
+
+                    b.Navigation("Results");
                 });
 
             modelBuilder.Entity("Game.Api.Models.LeaderboardResult", b =>

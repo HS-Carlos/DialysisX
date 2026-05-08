@@ -8,5 +8,6 @@ public interface IGameService
     StartGameResultDto StartGame(int gameId, int UserId);
     UpdateTimestampResultDto UpdateTimestamp(int gameId, int userId, int timestamp);
     UpdatePlaybackSpeedResultDto UpdatePlaybackSpeed(int gameId, int userId, double speed);
+    Task<LobbyStartResponseDto> StartLobbySessionAsync(int lobbyId, int currentUserId);
     bool CloseGame(int gameId);
 }
