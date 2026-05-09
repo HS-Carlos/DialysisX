@@ -4,6 +4,7 @@ using System.Security.Claims;
 using Interfaces;
 using Models;
 using Services;
+using Repositories;
 
 namespace Controllers;
 
@@ -34,5 +35,30 @@ public class ProfileController : ControllerBase
             return NotFound("User not found");
 
         return Ok(profile);
+    }
+
+    [HttpPatch("update")]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileDto request)
+    {
+        // Format validation
+        if (!ModelState.IsValid) return BadRequest(ModelState);
+
+        var userIdClaim = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+        if (string.IsNullOrEmpty(userIdClaim)) 
+            return Unauthorized(new { message = "Invalid token" });
+
+        // Run the service
+        var errorMessage = await _profileService.UpdateProfileAsync(userIdClaim, request);
+
+        // Error handling
+        if (errorMessage != null) 
+        {
+            if (errorMessage.Contains("found")) 
+                return NotFound(new { message = errorMessage });
+                
+            return Conflict(new { message = errorMessage });
+        }
+
+        return Ok(new { message = "Profile updated successfully" });
     }
 }

@@ -10,5 +10,7 @@ public interface IUserRepository
     Task<bool> UserExistsAsync(string email, string username, string phoneNumber);
     Task CreateUserAsync(User user);
     Task<User?> GetUserByUsernameAsync(string username);
+    Task<User?> GetUserByIdAsync(string id);
+    Task<bool> IsEmailOrPhoneTakenByAnotherUserAsync(string excludeUserId, string? email, string? phoneNumber);
     Task UpdateUserAsync(User user);
 }
