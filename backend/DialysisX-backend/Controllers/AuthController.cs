@@ -12,14 +12,21 @@ public class AuthController(IAuthService authService, IQrSessionService qrSessio
     private readonly IQrSessionService _qrSessionService = qrSessionService;
 
     [HttpPost("signup")]
-    public async Task<IActionResult> SignUp([FromBody] AuthRequestDto request)
+    [AllowAnonymous] // Importante para que cualquiera pueda registrarse
+    public async Task<IActionResult> SignUp([FromBody] RegisterRequestDto request)
     {
-        var success = await _authService.SignUpAsync(request);
+        // Validate format (DataAnnotations from the DTO)
+        if (!ModelState.IsValid) 
+            return BadRequest(ModelState);
 
-        if (!success)
-            return BadRequest(new { message = "Username already exists." });
+        // Try to register
+        var errorMessage = await _authService.SignUpAsync(request);
 
-        return Ok(new { message = "User registered successfully." });
+        // Manage db collisions
+        if (errorMessage != null)
+            return Conflict(new { message = errorMessage });
+
+        return Ok(new { message = "User registered successfully" });
     }
 
     [HttpPost("login")]

@@ -9,7 +9,7 @@ using Models;
 
 public interface IAuthService
 {
-    Task<bool> SignUpAsync(AuthRequestDto request);
+    Task<string?> SignUpAsync(RegisterRequestDto request);
     Task<AuthResponseDto?> LoginAsync(AuthRequestDto request);
     Task<AuthResponseDto?> RefreshTokenAsync(RefreshTokenRequestDto request);
 }
@@ -25,27 +25,28 @@ public class AuthService : IAuthService
         _jwtSettings = jwtSettings.Value;
     }
 
-    public async Task<bool> SignUpAsync(AuthRequestDto request)
+    public async Task<string?> SignUpAsync(RegisterRequestDto request)
     {
-        // 1. Ask the DB if the user already exists
-        var existingUser = await _userRepository.GetUserByUsernameAsync(request.Username);
-        if (existingUser != null)
+        // Use the repository to check everything we need (username, email and phone)
+        bool exists = await _userRepository.UserExistsAsync(request.Email, request.Username, request.PhoneNumber);
+        if (exists)
         {
-            return false; // User already exists
+            return "Email, Phone or Username already in use";
         }
 
-        // 2. Hash the password
-        string passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
-
-        // 3. Pass the new user to the DB to save
+        // Create user mapping all fields
         var newUser = new User 
         {
             Username = request.Username,
-            PasswordHash = passwordHash
+            Email = request.Email,
+            PhoneNumber = request.PhoneNumber,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password)
         };
 
+        // Persist in DB
         await _userRepository.CreateUserAsync(newUser);
-        return true;
+        
+        return null; // Null means no errors
     }
 
     public async Task<AuthResponseDto?> LoginAsync(AuthRequestDto request)
@@ -92,7 +93,7 @@ public class AuthService : IAuthService
         // Los "Claims" son la información pública que viaja dentro del token
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id), // El ID del usuario
+            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()), // El ID del usuario
             new Claim(ClaimTypes.Name, user.Username),       // El nombre de usuario
             new Claim(ClaimTypes.Role, "Patient")            // El rol (asumimos paciente por ahora)
         };

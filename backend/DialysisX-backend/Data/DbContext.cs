@@ -19,9 +19,10 @@ public class ApplicationDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // UNIQUE CONSTRAINTS (No repeated emails or usernames)
+        // UNIQUE CONSTRAINTS (No repeated emails, usernames or phones)
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
         modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
+        modelBuilder.Entity<User>().HasIndex(u => u.PhoneNumber).IsUnique();
 
         // RELATIONS
         // 1 game (GameHistory) has N results (GameResults)

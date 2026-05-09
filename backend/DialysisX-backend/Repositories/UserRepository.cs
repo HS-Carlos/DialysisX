@@ -32,4 +32,12 @@ public class UserRepository : IUserRepository
         _context.Users.Update(user);
         await _context.SaveChangesAsync();
     }
+
+    public async Task<bool> UserExistsAsync(string email, string username, string phoneNumber) 
+    {
+        return await _context.Users.AnyAsync(u => 
+            u.Email == email || 
+            u.Username == username || 
+            u.PhoneNumber == phoneNumber);
+    }
 }
