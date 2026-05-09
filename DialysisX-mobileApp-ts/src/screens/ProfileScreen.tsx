@@ -2,18 +2,13 @@ import {useEffect, useState} from 'react';
 import {Platform, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import AntDesign from '@expo/vector-icons/AntDesign';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
 import {PrefixPickerModal, PHONE_PREFIX_OPTIONS} from '../components/PrefixPickerModal';
-import {getProfile, updateProfile} from '../api/profileApi';
-import {NavigationParamList} from '../navigation/NavigationParamList';
+import {ProfileScreenProps} from './screenTypes';
+import {getProfileUseCase, updateProfileUseCase} from '../useCases/profile/profileUseCases';
 
-type ProfileNavigation = NativeStackNavigationProp<NavigationParamList, 'Profile'>;
-
-export function ProfileScreen() {
-    const navigation = useNavigation<ProfileNavigation>();
+export function ProfileScreen({navigation}: ProfileScreenProps) {
     const [username, setUsername] = useState('Patient');
     const [prefix, setPrefix] = useState('+45');
     const [phoneNumber, setPhoneNumber] = useState('');
@@ -25,7 +20,7 @@ export function ProfileScreen() {
         let isMounted = true;
 
         async function loadProfile(): Promise<void> {
-            const result = await getProfile();
+            const result = await getProfileUseCase();
 
             if (!isMounted) {
                 return;
@@ -65,7 +60,7 @@ export function ProfileScreen() {
         setIsSaving(true);
         setMessage('Saving profile...');
 
-        const result = await updateProfile({
+        const result = await updateProfileUseCase({
             phoneNumber: `${prefix}${phoneNumber.trim()}`,
         });
 

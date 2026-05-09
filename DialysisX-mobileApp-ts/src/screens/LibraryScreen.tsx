@@ -1,28 +1,18 @@
 import {useEffect, useState} from 'react';
 import {Dimensions, FlatList, Pressable, SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
 import {CreateLobbyModal} from '../components/CreateLobbyModal';
 import {LibraryVideo} from '../components/LibraryVideo';
 import {SettingsButton} from '../components/customButtons/SettingsButton';
 import {SettingsModal} from '../components/SettingsModal';
 import {VideoModal} from '../components/VideoModal';
-import {getRoutes, selectRoute} from '../api/routesApi';
-import {getWebSessionStatus} from '../api/authApi';
-import {memoryStore, secureAuthStore} from '../api/apiClient/apiClients';
-import {NavigationParamList} from '../navigation/NavigationParamList';
 import {VideoRoute} from '../models/VideoRoute';
+import {LibraryScreenProps} from './screenTypes';
+import {getWebSessionStatusUseCase, logoutUseCase} from '../useCases/auth/authUseCases';
+import {getRoutesUseCase, selectRouteUseCase} from '../useCases/routes/routeUseCases';
 
-type LibraryNavigation = NativeStackNavigationProp<NavigationParamList, 'Library'>;
-
-type LibraryScreenProps = {
-    onLogoutSuccess: () => void;
-};
-
-export function LibraryScreen({onLogoutSuccess}: LibraryScreenProps) {
-    const navigation = useNavigation<LibraryNavigation>();
+export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps) {
     const [isSettingOpened, setIsSettingOpened] = useState(false);
     const [isCreateLobbyOpened, setIsCreateLobbyOpened] = useState(false);
     const [isVideoModalOpened, setIsVideoModalOpened] = useState(false);
@@ -40,7 +30,7 @@ export function LibraryScreen({onLogoutSuccess}: LibraryScreenProps) {
         setIsLoading(true);
         setError(null);
 
-        const result = await getRoutes();
+        const result = await getRoutesUseCase();
 
         setIsLoading(false);
 
@@ -72,7 +62,7 @@ export function LibraryScreen({onLogoutSuccess}: LibraryScreenProps) {
         setIsJoining(true);
         setError(null);
 
-        const webSessionResult = await getWebSessionStatus();
+        const webSessionResult = await getWebSessionStatusUseCase();
 
         if (!webSessionResult.ok) {
             setIsJoining(false);
@@ -86,7 +76,7 @@ export function LibraryScreen({onLogoutSuccess}: LibraryScreenProps) {
             return;
         }
 
-        const result = await selectRoute(selectedRoute.id);
+        const result = await selectRouteUseCase(selectedRoute.id);
 
         setIsJoining(false);
 
@@ -104,10 +94,7 @@ export function LibraryScreen({onLogoutSuccess}: LibraryScreenProps) {
     }
 
     async function logout(): Promise<void> {
-        memoryStore.clearAccessToken();
-        await secureAuthStore.clearUsernameAsync();
-        await secureAuthStore.clearRefreshTokenAsync();
-
+        await logoutUseCase();
         onLogoutSuccess();
     }
 

@@ -1,25 +1,19 @@
 import {useEffect, useRef, useState} from 'react';
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import AntDesign from '@expo/vector-icons/AntDesign';
-import {useNavigation, useRoute} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
-import {sendPedalInput} from '../api/pedalApi';
-import {updateSpeed} from '../api/gameCoordinatorApi';
-import {secureAuthStore} from '../api/apiClient/apiClients';
-import {NavigationParamList} from '../navigation/NavigationParamList';
+import {GameControlScreenProps} from './screenTypes';
+import {getStoredUsernameUseCase} from '../useCases/auth/authUseCases';
+import {sendPedalInputUseCase, updateSpeedUseCase} from '../useCases/game/gameUseCases';
 
-type GameNavigation = NativeStackNavigationProp<NavigationParamList, 'GameControl'>;
 type SpeedValues = {
     speed: number;
     cadence: number;
 };
 
-export function GameControlScreen() {
-    const navigation = useNavigation<GameNavigation>();
-    const route = useRoute();
-    const params = route.params as NavigationParamList['GameControl'] | undefined;
+export function GameControlScreen({navigation, route}: GameControlScreenProps) {
+    const params = route.params;
     const sessionId = params?.sessionId ?? '';
     const routeTitle = params?.routeTitle ?? 'Game';
 
@@ -32,7 +26,7 @@ export function GameControlScreen() {
         let isMounted = true;
 
         async function loadUsername(): Promise<void> {
-            const storedUsername = await secureAuthStore.getUsernameAsync();
+            const storedUsername = await getStoredUsernameUseCase();
 
             if (isMounted && storedUsername) {
                 setUsername(storedUsername);
@@ -79,7 +73,7 @@ export function GameControlScreen() {
         const currentSpeed = latestValues.current.speed;
         const currentCadence = latestValues.current.cadence;
 
-        const pedalResult = await sendPedalInput({
+        const pedalResult = await sendPedalInputUseCase({
             userId: username,
             cadence: currentCadence,
             timestamp,
@@ -91,7 +85,7 @@ export function GameControlScreen() {
             return;
         }
 
-        const speedResult = await updateSpeed({
+        const speedResult = await updateSpeedUseCase({
             sessionId,
             speed: currentSpeed,
             timestamp,

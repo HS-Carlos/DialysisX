@@ -2,14 +2,11 @@ import {StyleSheet, Text, TextInput, View} from "react-native";
 import {useState} from "react";
 import {Background} from "../components/Background";
 import {CustomLoginButton} from "../components/customButtons/CustomLoginButton";
-import {login} from "../api/authApi";
-import {memoryStore, secureAuthStore} from "../api/apiClient/apiClients";
+import {LoginScreenProps} from './screenTypes';
+import {CustomSignupButton} from "../components/customButtons/CustomSignupButton";
+import {loginUseCase} from '../useCases/auth/authUseCases';
 
-type LoginScreenProps = {
-    onLoginSuccess: (username: string) => void;
-};
-
-export function LoginScreen({onLoginSuccess}: LoginScreenProps) {
+export function LoginScreen({onLoginSuccess, navigation}: LoginScreenProps) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -26,7 +23,7 @@ export function LoginScreen({onLoginSuccess}: LoginScreenProps) {
         setIsLoading(true);
         setError(null);
 
-        const result = await login({
+        const result = await loginUseCase({
             username: trimmedUsername,
             password,
         });
@@ -38,11 +35,11 @@ export function LoginScreen({onLoginSuccess}: LoginScreenProps) {
             return;
         }
 
-        memoryStore.setAccessToken(result.value.accessToken);
-        await secureAuthStore.setUsernameAsync(trimmedUsername);
-        await secureAuthStore.setRefreshTokenAsync(result.value.refreshToken);
-
         onLoginSuccess(trimmedUsername);
+    }
+
+    function handleSignup() {
+        navigation.navigate('Signup');
     }
 
     return (
@@ -50,7 +47,7 @@ export function LoginScreen({onLoginSuccess}: LoginScreenProps) {
             <View style={styles.container}>
                 <Text style={styles.title}>DialysisX</Text>
                 <View style={styles.innerContainer}>
-                    <Text style={styles.loginLabel}>Login with MitID:</Text>
+                    <Text style={styles.loginLabel}>Login with your credentials:</Text>
                     <TextInput
                         value={username}
                         onChangeText={setUsername}
@@ -73,6 +70,7 @@ export function LoginScreen({onLoginSuccess}: LoginScreenProps) {
                     {error && <Text style={styles.errorText}>{error}</Text>}
 
                     <CustomLoginButton disabled={isLoading} title="Login" onPress={handleLogin} />
+                    <CustomSignupButton onPress={handleSignup} text={'Sign up'}/>
 
                     {isLoading ? <Text style={styles.loadingText}>Logging in...</Text> : null}
                 </View>

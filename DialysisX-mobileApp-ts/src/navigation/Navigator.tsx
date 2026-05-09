@@ -3,7 +3,7 @@ import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
-import {bootstrapSession} from '../api/bootstrapSession';
+import {bootstrapSessionUseCase} from '../useCases/auth/authUseCases';
 import {NavigationParamList} from './NavigationParamList';
 import {LoginScreen} from '../screens/LoginScreen';
 import {LibraryScreen} from '../screens/LibraryScreen';
@@ -12,6 +12,7 @@ import {ProfileScreen} from '../screens/ProfileScreen';
 import {LiveResultsScreen} from '../screens/LeaderboardScreen';
 import {GameControlScreen} from '../screens/GameControlScreen';
 import {LobbyScreen} from '../screens/LobbyScreen';
+import {SignUpScreen} from "../screens/signupScreen";
 
 const Stack = createNativeStackNavigator<NavigationParamList>();
 
@@ -27,7 +28,7 @@ export function Navigator() {
         let isMounted = true;
 
         async function restoreSession(): Promise<void> {
-            const result = await bootstrapSession();
+            const result = await bootstrapSessionUseCase();
 
             if (!isMounted) {
                 return;
@@ -67,8 +68,9 @@ export function Navigator() {
             {bootstrapState.status === 'authenticated' ? (
                 <Stack.Navigator screenOptions={{headerShown: false}}>
                     <Stack.Screen name="Library">
-                        {() => (
+                        {(props) => (
                             <LibraryScreen
+                                {...props}
                                 onLogoutSuccess={() => setBootstrapState({status: 'unauthenticated'})}
                             />
                         )}
@@ -82,8 +84,9 @@ export function Navigator() {
             ) : (
                 <Stack.Navigator screenOptions={{headerShown: false}}>
                     <Stack.Screen name="Login">
-                        {() => (
+                        {(props) => (
                             <LoginScreen
+                                {...props}
                                 onLoginSuccess={(username) => setBootstrapState({
                                     status: 'authenticated',
                                     username,
@@ -91,6 +94,7 @@ export function Navigator() {
                             />
                         )}
                     </Stack.Screen>
+                    <Stack.Screen name="Signup" component={SignUpScreen}/>
                 </Stack.Navigator>
             )}
         </NavigationContainer>

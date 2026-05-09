@@ -1,19 +1,13 @@
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import {useNavigation, useRoute} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
-import {NavigationParamList} from '../navigation/NavigationParamList';
-import {getLobbyById} from "../api/lobbyApi";
 import {useEffect, useState} from "react";
 import {LobbyGame} from "../models/LobbyGame";
+import {LobbyScreenProps} from './screenTypes';
+import {getLobbyByIdUseCase} from '../useCases/lobby/lobbyUseCases';
 
-type LobbyNavigation = NativeStackNavigationProp<NavigationParamList, 'Lobby'>;
-
-export function LobbyScreen() {
-    const navigation = useNavigation<LobbyNavigation>();
-    const route = useRoute();
-    const params = route.params as NavigationParamList['Lobby'];
+export function LobbyScreen({navigation, route}: LobbyScreenProps) {
+    const params = route.params;
 
     const [lobby, setLobby] = useState<LobbyGame | null>(null);
 
@@ -21,7 +15,7 @@ export function LobbyScreen() {
         if (!params.lobbyId) return;
 
         async function fetchLobby(): Promise<void> {
-            const result = await getLobbyById(params.lobbyId!);
+            const result = await getLobbyByIdUseCase(params.lobbyId!);
 
             if (result.ok) {
                 setLobby(result.value);

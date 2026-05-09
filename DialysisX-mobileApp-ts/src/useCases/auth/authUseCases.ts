@@ -8,6 +8,7 @@ import {
     signup,
 } from '../../api/authApi';
 import {memoryStore, secureAuthStore} from '../../api/apiClient/apiClients';
+import {bootstrapSession} from '../../api/bootstrapSession';
 import {AuthRequest, RegisterRequest} from '../../models/auth/AuthRequest';
 import {QrAuthRequest} from '../../models/auth/QrAuthRequest';
 import {RefreshTokenRequest} from '../../models/auth/RefreshTokenRequest';
@@ -28,6 +29,10 @@ export async function loginUseCase(request: AuthRequest) {
     return result;
 }
 
+export async function bootstrapSessionUseCase() {
+    return await bootstrapSession();
+}
+
 export async function refreshTokenUseCase(request: RefreshTokenRequest) {
     return await refreshToken(request);
 }
@@ -46,6 +51,10 @@ export async function getQrStatusUseCase(token: string) {
 
 export async function getWebSessionStatusUseCase() {
     return await getWebSessionStatus();
+}
+
+export async function getStoredUsernameUseCase(): Promise<string | null> {
+    return await secureAuthStore.getUsernameAsync();
 }
 
 export async function logoutUseCase(): Promise<void> {

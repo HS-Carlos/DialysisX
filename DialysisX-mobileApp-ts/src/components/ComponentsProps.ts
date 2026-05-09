@@ -26,3 +26,8 @@ export type SettingMenuButtonProps = {
     icon?: ReactNode;
     onPress?: () => void;
 }
+
+export type CustomSignupButtonProps = {
+    onPress: () => void;
+    text: string;
+}
