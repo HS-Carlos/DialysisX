@@ -38,7 +38,10 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Auth
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+//Real repositories now
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IGameHistoryRepository, GameHistoryRepository>();
 
@@ -80,8 +83,8 @@ if (app.Environment.IsDevelopment())
 
 // app.UseHttpsRedirection(); // disabled in dev — breaks CORS preflight from HTTP origins
 app.UseCors("DevPolicy");
-app.UseAuthentication(); // <- JWT Middleware
-app.UseAuthorization();  // <- Permission Middleware
+app.UseAuthentication(); // JWT Middleware
+app.UseAuthorization();  // Permission Middleware
 app.MapControllers();
 app.MapHub<GameHub>("/gamehub");
 
