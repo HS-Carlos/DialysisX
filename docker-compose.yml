@@ -16,7 +16,7 @@ services:
       context: ./backend
       dockerfile: GameCoordinator/Dockerfile
     ports:
-      - "5000:5000"
+      - "5050:5000"
     volumes:
       - dialysis_db:/app/data
     environment:
@@ -32,6 +32,7 @@ services:
       - "9000:9000/udp"
     environment:
       - ASPNETCORE_URLS=http://+:7000
+      - ConnectionStrings__DefaultConnection=${POSTGRES_CONNECTION_STRING}
 
   web-app:
     build:
