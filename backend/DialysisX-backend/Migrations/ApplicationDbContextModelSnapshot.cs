@@ -110,6 +110,9 @@ namespace DialysisX_backend.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("PhoneNumber")
+                        .IsUnique();
+
                     b.HasIndex("Username")
                         .IsUnique();
 

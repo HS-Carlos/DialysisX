@@ -4,13 +4,11 @@ namespace Interfaces;
 
 // The one working on DB should implement this interface.
 // The AuthService will call these methods to interact with the DB.
+ 
 public interface IUserRepository
 {
-    // Fetches a user by their username. Returns null if they don't exist.
-    Task<User?> GetUserByUsernameAsync(string username);
-    
-    // Saves a new user to the database.
+    Task<bool> UserExistsAsync(string email, string username, string phoneNumber);
     Task CreateUserAsync(User user);
-    //Updates user to db
+    Task<User?> GetUserByUsernameAsync(string username);
     Task UpdateUserAsync(User user);
 }
