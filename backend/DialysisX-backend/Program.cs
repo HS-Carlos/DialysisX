@@ -39,8 +39,6 @@ builder.Services.AddCors(options =>
 });
 
 // Auth
-// TODO: replace InMemoryUserRepository with the real MongoDB implementation
-builder.Services.AddSingleton<IUserRepository, InMemoryUserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 //This is the real repos, not MongoDB but Postgres, I'm still not deleting the InMemory repos
@@ -86,8 +84,8 @@ if (app.Environment.IsDevelopment())
 
 // app.UseHttpsRedirection(); // disabled in dev — breaks CORS preflight from HTTP origins
 app.UseCors("DevPolicy");
-app.UseAuthentication(); // <- JWT Middleware
-app.UseAuthorization();  // <- Permission Middleware
+app.UseAuthentication(); // JWT Middleware
+app.UseAuthorization();  // Permission Middleware
 app.MapControllers();
 app.MapHub<GameHub>("/gamehub");
 
