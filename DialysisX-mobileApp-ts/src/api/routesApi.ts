@@ -12,6 +12,10 @@ export function getRoutes(): Promise<Result<VideoRoute[], AppError>> {
     return authenticatedApiClient.getJson<VideoRoute[]>('/api/routes');
 }
 
+export function getRouteById(routeId: string): Promise<Result<VideoRoute, AppError>> {
+    return authenticatedApiClient.getJson<VideoRoute>(`/api/routes/${encodeURIComponent(routeId)}`);
+}
+
 export function selectRoute(videoId: string): Promise<Result<MessageResponse, AppError>> {
     return authenticatedApiClient.postNoBody<MessageResponse>(`/api/routes/select/${encodeURIComponent(videoId)}`);
 }

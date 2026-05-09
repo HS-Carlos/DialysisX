@@ -10,3 +10,4 @@ export const memoryStore = new MemoryStore();
 export const secureAuthStore = new SecureAuthStore();
 
 export const authenticatedApiClient = new AuthenticatedApiClient(apiClient, memoryStore, secureAuthStore,);
+export const authenticatedGameApiClient = new AuthenticatedApiClient(gameApiClient, memoryStore, secureAuthStore,);

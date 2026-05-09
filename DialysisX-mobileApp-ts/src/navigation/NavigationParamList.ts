@@ -1,6 +1,6 @@
 export type NavigationParamList = {
     Login: undefined;
-    Library: { username?: string } | undefined;
+    Library: undefined;
     Profile: undefined;
     LiveResults: undefined;
     Camera: undefined;

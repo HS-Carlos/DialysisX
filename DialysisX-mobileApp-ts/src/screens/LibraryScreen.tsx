@@ -17,7 +17,11 @@ import {VideoRoute} from '../models/VideoRoute';
 
 type LibraryNavigation = NativeStackNavigationProp<NavigationParamList, 'Library'>;
 
-export function LibraryScreen() {
+type LibraryScreenProps = {
+    onLogoutSuccess: () => void;
+};
+
+export function LibraryScreen({onLogoutSuccess}: LibraryScreenProps) {
     const navigation = useNavigation<LibraryNavigation>();
     const [isSettingOpened, setIsSettingOpened] = useState(false);
     const [isCreateLobbyOpened, setIsCreateLobbyOpened] = useState(false);
@@ -104,10 +108,7 @@ export function LibraryScreen() {
         await secureAuthStore.clearUsernameAsync();
         await secureAuthStore.clearRefreshTokenAsync();
 
-        navigation.reset({
-            index: 0,
-            routes: [{name: 'Login'}],
-        });
+        onLogoutSuccess();
     }
 
     function getEmptyText(): string {

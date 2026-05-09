@@ -1,18 +1,15 @@
 import {StyleSheet, Text, TextInput, View} from "react-native";
 import {useState} from "react";
-import {useNavigation} from "@react-navigation/native";
-import {NativeStackNavigationProp} from "@react-navigation/native-stack";
 import {Background} from "../components/Background";
 import {CustomLoginButton} from "../components/customButtons/CustomLoginButton";
-import {CustomButton} from "../components/customButtons/CustomButton";
 import {login} from "../api/authApi";
-import {NavigationParamList} from "../navigation/NavigationParamList";
 import {memoryStore, secureAuthStore} from "../api/apiClient/apiClients";
 
-type LoginNavigation = NativeStackNavigationProp<NavigationParamList, 'Login'>;
+type LoginScreenProps = {
+    onLoginSuccess: (username: string) => void;
+};
 
-export function LoginScreen() {
-    const navigation = useNavigation<LoginNavigation>();
+export function LoginScreen({onLoginSuccess}: LoginScreenProps) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -45,9 +42,7 @@ export function LoginScreen() {
         await secureAuthStore.setUsernameAsync(trimmedUsername);
         await secureAuthStore.setRefreshTokenAsync(result.value.refreshToken);
 
-        navigation.replace('Library', {
-            username: trimmedUsername,
-        });
+        onLoginSuccess(trimmedUsername);
     }
 
     return (
@@ -80,10 +75,6 @@ export function LoginScreen() {
                     <CustomLoginButton disabled={isLoading} title="Login" onPress={handleLogin} />
 
                     {isLoading ? <Text style={styles.loadingText}>Logging in...</Text> : null}
-
-                    {__DEV__ && (
-                        <CustomButton textColor="#fff" onPress={() => navigation.replace('Library', {username: 'Demo'})}>Demo</CustomButton>
-                    )}
                 </View>
             </View>
         </Background>

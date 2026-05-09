@@ -62,27 +62,37 @@ export function Navigator() {
         );
     }
 
-    const initialRouteName = bootstrapState.status === 'authenticated' ? 'Library' : 'Login';
-
     return (
         <NavigationContainer>
-            <Stack.Navigator initialRouteName={initialRouteName} screenOptions={{headerShown: false}}>
-                <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-                <Stack.Screen
-                    name="Library"
-                    component={LibraryScreen}
-                    initialParams={
-                        bootstrapState.status === 'authenticated'
-                            ? {username: bootstrapState.username}
-                            : undefined
-                    }
-                />
-                <Stack.Screen name="Camera" component={CameraScreen} />
-                <Stack.Screen name="Profile" component={ProfileScreen} />
-                <Stack.Screen name="LiveResults" component={LiveResultsScreen} />
-                <Stack.Screen name="Lobby" component={LobbyScreen} />
-                <Stack.Screen name="GameControl" component={GameControlScreen} />
-            </Stack.Navigator>
+            {bootstrapState.status === 'authenticated' ? (
+                <Stack.Navigator screenOptions={{headerShown: false}}>
+                    <Stack.Screen name="Library">
+                        {() => (
+                            <LibraryScreen
+                                onLogoutSuccess={() => setBootstrapState({status: 'unauthenticated'})}
+                            />
+                        )}
+                    </Stack.Screen>
+                    <Stack.Screen name="Camera" component={CameraScreen} />
+                    <Stack.Screen name="Profile" component={ProfileScreen} />
+                    <Stack.Screen name="LiveResults" component={LiveResultsScreen} />
+                    <Stack.Screen name="Lobby" component={LobbyScreen} />
+                    <Stack.Screen name="GameControl" component={GameControlScreen} />
+                </Stack.Navigator>
+            ) : (
+                <Stack.Navigator screenOptions={{headerShown: false}}>
+                    <Stack.Screen name="Login">
+                        {() => (
+                            <LoginScreen
+                                onLoginSuccess={(username) => setBootstrapState({
+                                    status: 'authenticated',
+                                    username,
+                                })}
+                            />
+                        )}
+                    </Stack.Screen>
+                </Stack.Navigator>
+            )}
         </NavigationContainer>
     );
 }
