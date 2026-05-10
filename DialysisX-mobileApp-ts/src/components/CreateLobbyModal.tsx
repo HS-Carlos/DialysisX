@@ -122,9 +122,6 @@ export function CreateLobbyModal({isVisible, setIsVisible, onLobbyCreated}: Crea
                     />
 
                     <View style={styles.actions}>
-                        <Pressable onPress={() => void loadVideos()} style={styles.button}>
-                            <Text style={styles.buttonText}>Refresh</Text>
-                        </Pressable>
                         <Pressable onPress={() => setIsVisible(false)} style={styles.button}>
                             <Text style={styles.buttonText}>Close</Text>
                         </Pressable>

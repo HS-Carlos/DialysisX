@@ -1,5 +1,35 @@
 import {AppError} from "../models/AppError";
 
+function getErrorMessage(fallbackMessage?: string, errorDetails?: unknown): string {
+    if (fallbackMessage) {
+        return fallbackMessage;
+    }
+
+    if (typeof errorDetails === 'string') {
+        return errorDetails;
+    }
+
+    if (!errorDetails || typeof errorDetails !== 'object') {
+        return 'Something went wrong';
+    }
+
+    const details = errorDetails as {
+        title?: string;
+        detail?: string;
+        errors?: Record<string, string[]>;
+    };
+
+    const validationMessages = details.errors
+        ? Object.values(details.errors).flat()
+        : [];
+
+    if (validationMessages.length > 0) {
+        return validationMessages.join('\n');
+    }
+
+    return details.detail ?? details.title ?? 'Something went wrong';
+}
+
 export function mapHttpError(status: number | 'FETCH_ERROR' | 'TIMEOUT_ERROR' | 'PARSING_ERROR', fallbackMessage?: string, errorDetails?: unknown): AppError {
     let errorType: AppError['type'];
 
@@ -37,7 +67,7 @@ export function mapHttpError(status: number | 'FETCH_ERROR' | 'TIMEOUT_ERROR' | 
 
     const error: AppError = {
         type: errorType,
-        message: fallbackMessage ?? 'Something went wrong',
+        message: getErrorMessage(fallbackMessage, errorDetails),
         statusCode: typeof status === 'number' ? status : undefined,
         details: errorDetails,
     }

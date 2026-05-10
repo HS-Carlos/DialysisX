@@ -7,5 +7,10 @@ export type Profile = {
 };
 
 export type UpdateProfileRequest = {
-    phoneNumber: string;
+    email?: string;
+    phoneNumber?: string;
+};
+
+export type UpdateProfileResponse = {
+    message: string;
 };

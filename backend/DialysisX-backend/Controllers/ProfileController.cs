@@ -43,7 +43,8 @@ public class ProfileController : ControllerBase
         // Format validation
         if (!ModelState.IsValid) return BadRequest(ModelState);
 
-        var userIdClaim = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+        var userIdClaim = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value
+            ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(userIdClaim)) 
             return Unauthorized(new { message = "Invalid token" });
 

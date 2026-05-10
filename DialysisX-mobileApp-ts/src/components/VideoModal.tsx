@@ -1,33 +1,41 @@
 import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import {VideoRoute} from '../models/VideoRoute';
+import {GameVideo} from '../models/GameVideo';
+import {LobbyGame} from '../models/LobbyGame';
 
 type VideoModalProps = {
     isVisible: boolean;
     setIsVisible: (isVisible: boolean) => void;
-    route: VideoRoute | null;
+    lobby: LobbyGame | null;
+    video: GameVideo | null;
     onJoinPress: () => void;
     isJoining?: boolean;
     error?: string | null;
 };
 
-function formatDuration(duration: number): string {
-    if (!duration || duration <= 0) {
+function formatDuration(seconds: number): string {
+    if (!seconds || seconds <= 0) {
         return 'Unknown';
     }
 
-    const hours = Math.floor(duration / 60);
-    const minutes = duration % 60;
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.round(seconds % 60);
 
-    if (hours <= 0) {
-        return `${minutes} min`;
+    if (minutes <= 0) {
+        return `${remainingSeconds} sec`;
     }
 
-    return `${hours}h ${minutes}m`;
+    return `${minutes} min ${remainingSeconds} sec`;
 }
 
-export function VideoModal({isVisible, setIsVisible, route, onJoinPress, isJoining = false, error = null}: VideoModalProps) {
-    if (route === null) {
+function getLobbyStateText(lobby: LobbyGame): string {
+    if (lobby.state === 0 || lobby.state === 'waiting') return 'Waiting';
+    if (lobby.state === 1 || lobby.state === 'started') return 'Started';
+    return 'Finished';
+}
+
+export function VideoModal({isVisible, setIsVisible, lobby, video, onJoinPress, isJoining = false, error = null}: VideoModalProps) {
+    if (lobby === null) {
         return (
             <Modal
                 visible={isVisible}
@@ -56,18 +64,30 @@ export function VideoModal({isVisible, setIsVisible, route, onJoinPress, isJoini
         >
             <View style={styles.backdrop}>
                 <View style={styles.modalCard}>
-                    <Text style={styles.title}>{route.routeName || route.city || 'Route'}</Text>
+                    <Text style={styles.title}>{video?.title ?? `Lobby #${lobby.id}`}</Text>
                     <View style={styles.infoContainer}>
                         <Ionicons name="map-outline" size={24} color="white" />
-                        <Text style={styles.infoText}>00km</Text>
+                        <Text style={styles.infoText}>{video ? `${video.distance} km` : 'Route data missing'}</Text>
                     </View>
                     <View style={styles.infoContainer}>
                         <Ionicons name="time-outline" size={24} color="white" />
-                        <Text style={styles.infoText}>{formatDuration(route.duration)}</Text>
+                        <Text style={styles.infoText}>{video ? formatDuration(video.length) : 'Unknown'}</Text>
+                    </View>
+                    <View style={styles.infoContainer}>
+                        <Ionicons name="people-outline" size={24} color="white" />
+                        <Text style={styles.infoText}>{lobby.userIds.length}/4 players</Text>
+                    </View>
+                    <View style={styles.infoContainer}>
+                        <Ionicons name="flag-outline" size={24} color="white" />
+                        <Text style={styles.infoText}>{getLobbyStateText(lobby)}</Text>
                     </View>
                     {error ? <Text style={styles.errorText}>{error}</Text> : null}
                     <View style={styles.actionRow}>
-                        <Pressable onPress={onJoinPress} style={[styles.button, styles.joinButton]}>
+                        <Pressable
+                            onPress={onJoinPress}
+                            disabled={isJoining}
+                            style={[styles.button, styles.joinButton, isJoining && styles.disabledButton]}
+                        >
                             <Text style={[styles.buttonText, styles.joinText]}>{isJoining ? 'Joining...' : 'Join'}</Text>
                         </Pressable>
                         <Pressable onPress={() => setIsVisible(false)} style={styles.button}>
@@ -123,6 +143,9 @@ const styles = StyleSheet.create({
     },
     joinButton: {
         backgroundColor: '#2a5fd5',
+    },
+    disabledButton: {
+        opacity: 0.55,
     },
     buttonText: {
         color: '#000000',

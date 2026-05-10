@@ -4,12 +4,14 @@ import {CustomButton} from '../components/customButtons/CustomButton';
 import {useEffect, useState} from "react";
 import {LobbyGame} from "../models/LobbyGame";
 import {LobbyScreenProps} from './screenTypes';
-import {getLobbyByIdUseCase} from '../useCases/lobby/lobbyUseCases';
+import {getLobbyByIdUseCase, startLobbyUseCase} from '../useCases/lobby/lobbyUseCases';
 
 export function LobbyScreen({navigation, route}: LobbyScreenProps) {
     const params = route.params;
 
     const [lobby, setLobby] = useState<LobbyGame | null>(null);
+    const [isStarting, setIsStarting] = useState(false);
+    const [message, setMessage] = useState<string | null>(null);
 
     useEffect(() => {
         if (!params.lobbyId) return;
@@ -31,6 +33,30 @@ export function LobbyScreen({navigation, route}: LobbyScreenProps) {
         return () => clearInterval(intervalId);
     }, [params.lobbyId]);
 
+    async function startGame(): Promise<void> {
+        if (!params.lobbyId) {
+            setMessage('Lobby id is missing.');
+            return;
+        }
+
+        setIsStarting(true);
+        setMessage(null);
+
+        const result = await startLobbyUseCase(params.lobbyId);
+
+        setIsStarting(false);
+
+        if (!result.ok) {
+            setMessage(result.error.message);
+            return;
+        }
+
+        navigation.navigate('GameControl', {
+            sessionId: result.value.gameHistoryId.toString(),
+            routeTitle: params.title,
+        });
+    }
+
     return (
         <Background>
             <SafeAreaView style={styles.safeArea}>
@@ -46,13 +72,11 @@ export function LobbyScreen({navigation, route}: LobbyScreenProps) {
                     <Text style={styles.placeholder}>
                         Players in the lobby: {lobby?.userIds.length ?? 0}
                     </Text>
+                    {message ? <Text style={styles.errorText}>{message}</Text> : null}
 
                     <View style={styles.actions}>
-                        <CustomButton textColor="#ffffff" onPress={() => navigation.navigate('GameControl', {
-                            sessionId: params.sessionId,
-                            routeTitle: params.title,
-                        })}>
-                            Start Game
+                        <CustomButton textColor="#ffffff" onPress={() => void startGame()}>
+                            {isStarting ? 'Starting...' : 'Start Game'}
                         </CustomButton>
                         <CustomButton border={false} color="transparent" onPress={() => navigation.goBack()}>
                             Leave
@@ -92,6 +116,11 @@ const styles = StyleSheet.create({
         fontSize: 15,
         lineHeight: 22,
         color: '#394150',
+    },
+    errorText: {
+        color: '#b00020',
+        fontSize: 14,
+        fontWeight: '600',
     },
     actions: {
         marginTop: 16,

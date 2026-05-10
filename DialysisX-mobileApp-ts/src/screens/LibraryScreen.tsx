@@ -7,55 +7,75 @@ import {LibraryVideo} from '../components/LibraryVideo';
 import {SettingsButton} from '../components/customButtons/SettingsButton';
 import {SettingsModal} from '../components/SettingsModal';
 import {VideoModal} from '../components/VideoModal';
-import {VideoRoute} from '../models/VideoRoute';
 import {LibraryScreenProps} from './screenTypes';
 import {getWebSessionStatusUseCase, logoutUseCase} from '../useCases/auth/authUseCases';
-import {getRoutesUseCase, selectRouteUseCase} from '../useCases/routes/routeUseCases';
+import {getLobbiesUseCase, getLobbyVideosUseCase, joinLobbyUseCase} from "../useCases/lobby/lobbyUseCases";
+import {LobbyGame} from "../models/LobbyGame";
+import {GameVideo} from "../models/GameVideo";
+
+type LobbyListItem = {
+    lobby: LobbyGame;
+    video: GameVideo | null;
+};
 
 export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps) {
     const [isSettingOpened, setIsSettingOpened] = useState(false);
     const [isCreateLobbyOpened, setIsCreateLobbyOpened] = useState(false);
     const [isVideoModalOpened, setIsVideoModalOpened] = useState(false);
-    const [routes, setRoutes] = useState<VideoRoute[]>([]);
-    const [selectedRoute, setSelectedRoute] = useState<VideoRoute | null>(null);
+    const [lobbyItems, setLobbyItems] = useState<LobbyListItem[]>([]);
+    const [selectedLobby, setSelectedLobby] = useState<LobbyListItem | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isJoining, setIsJoining] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        void loadRoutes();
+        void loadLobbies();
     }, []);
 
-    async function loadRoutes(): Promise<void> {
+    async function loadLobbies() {
         setIsLoading(true);
         setError(null);
 
-        const result = await getRoutesUseCase();
+        const [lobbiesResult, videosResult] = await Promise.all([
+            getLobbiesUseCase(),
+            getLobbyVideosUseCase(),
+        ]);
 
         setIsLoading(false);
 
-        if (!result.ok) {
-            setError(result.error.message);
+        if (!lobbiesResult.ok) {
+            setError(lobbiesResult.error.message);
             return;
         }
 
-        setRoutes(result.value);
+        if (!videosResult.ok) {
+            setError(videosResult.error.message);
+            return;
+        }
+
+        const videoById = new Map(videosResult.value.map((video) => [video.id, video]));
+        const mappedLobbyItems = lobbiesResult.value.map((lobby) => ({
+            lobby,
+            video: videoById.get(lobby.videoId) ?? null,
+        }));
+
+        setLobbyItems(mappedLobbyItems);
     }
 
-    function openRouteModal(routeItem: VideoRoute): void {
-        if (!routeItem.id) {
-            setError('Route is missing an identifier.');
+    function openLobbyModal(item: LobbyListItem): void {
+        if (!item.lobby.id) {
+            setError('Lobby is missing an identifier.');
             return;
         }
 
         setError(null);
-        setSelectedRoute(routeItem);
+        setSelectedLobby(item);
         setIsVideoModalOpened(true);
     }
 
     async function joinRoute(): Promise<void> {
-        if (!selectedRoute?.id) {
-            setError('Selected route is missing an identifier.');
+        if (!selectedLobby) {
+            setError('Choose a lobby first.');
             return;
         }
 
@@ -76,7 +96,10 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
             return;
         }
 
-        const result = await selectRouteUseCase(selectedRoute.id);
+        const result = await joinLobbyUseCase({
+            gameId: selectedLobby.lobby.id,
+            userId: 1,
+        });
 
         setIsJoining(false);
 
@@ -88,8 +111,9 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
         setIsVideoModalOpened(false);
         navigation.navigate('Lobby', {
             mode: 'joined',
-            sessionId: selectedRoute.id,
-            title: selectedRoute.city || selectedRoute.routeName || 'Route',
+            lobbyId: result.value.id,
+            sessionId: result.value.id.toString(),
+            title: selectedLobby.video?.title ?? `Lobby #${result.value.id}`,
         });
     }
 
@@ -99,9 +123,9 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
     }
 
     function getEmptyText(): string {
-        if (isLoading) return 'Loading routes...';
+        if (isLoading) return 'Loading lobbies...';
         if (error) return error;
-        return 'No routes available.';
+        return 'No active lobbies available.';
     }
 
     return (
@@ -122,8 +146,8 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
                 </View>
 
                 <FlatList
-                    data={routes}
-                    keyExtractor={(item, index) => item.id ?? `${item.routeName ?? 'route'}-${index}`}
+                    data={lobbyItems}
+                    keyExtractor={(item) => item.lobby.id.toString()}
                     numColumns={3}
                     contentContainerStyle={styles.listContent}
                     columnWrapperStyle={styles.columnWrapper}
@@ -134,7 +158,11 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
                     }
                     renderItem={({item}) => (
                         <View style={styles.gridItem}>
-                            <LibraryVideo route={item} onPress={openRouteModal} />
+                            <LibraryVideo
+                                lobby={item.lobby}
+                                video={item.video}
+                                onPress={() => openLobbyModal(item)}
+                            />
                         </View>
                     )}
                 />
@@ -164,8 +192,9 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
 
                 <VideoModal
                     isVisible={isVideoModalOpened}
-                    setIsVisible={setIsVideoModalOpened}
-                    route={selectedRoute}
+                    setIsVisible={() => setIsVideoModalOpened(false)}
+                    lobby={selectedLobby?.lobby ?? null}
+                    video={selectedLobby?.video ?? null}
                     onJoinPress={() => void joinRoute()}
                     isJoining={isJoining}
                     error={error}
