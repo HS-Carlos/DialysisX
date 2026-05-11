@@ -4,43 +4,47 @@ import * as signalR from '@microsoft/signalr'
 import MuxPlayer from '@mux/mux-player-react'
 import useVideoSelection from '../hooks/useVideoSelection'
 
-const BASE_SPEED_KMH = 15
+function getUserIdFromToken(token) {
+    try {
+        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+        const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4))
+        return JSON.parse(atob(base64 + pad)).sub ?? ''
+    } catch {
+        return ''
+    }
+}
 
 function Stream() {
-    const playbackId = useVideoSelection()
+    const session = useVideoSelection()
     const playerRef = useRef(null)
     const navigate = useNavigate()
 
     useEffect(() => {
-        if (!playbackId) return
+        if (!session) return
 
-        const token = sessionStorage.getItem('token')
-        const username = sessionStorage.getItem('username')
+        const token = sessionStorage.getItem('token') ?? ''
+        const username = sessionStorage.getItem('username') ?? ''
+        const userId = getUserIdFromToken(token)
 
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl('/gamehub', { accessTokenFactory: () => token ?? '' })
+            .withUrl('/gamehub', { accessTokenFactory: () => token })
             .withAutomaticReconnect()
             .build()
 
-        connection.on('ReceiveSessionState', (playerStates) => {
-            const me = playerStates.find(p => p.userId === username)
-            if (me && playerRef.current) {
-                const rate = Math.max(0.25, Math.min(2.0, me.speed / BASE_SPEED_KMH))
-                playerRef.current.playbackRate = rate
+        connection.on('UpdatePlaybackSpeed', (speed) => {
+            if (playerRef.current) {
+                playerRef.current.playbackRate = Math.max(0.25, Math.min(2.0, speed))
             }
         })
 
         connection.start()
-            .then(() => connection.invoke('JoinSession', playbackId))
+            .then(() => connection.invoke('JoinGame', session.gameId, userId, username, 'browser'))
             .catch(console.error)
 
-        return () => {
-            connection.invoke('LeaveSession', playbackId).catch(() => {})
-            connection.stop()
-        }
-    }, [playbackId])
+        return () => { connection.stop() }
+    }, [session?.gameId])
 
-    if (!playbackId) {
+    if (!session) {
         return (
             <section>
                 <h2>Stream</h2>
@@ -54,7 +58,7 @@ function Stream() {
             <h2>Stream</h2>
             <MuxPlayer
                 ref={playerRef}
-                playbackId={playbackId}
+                playbackId={session.playbackId}
                 streamType="on-demand"
                 autoPlay
                 muted
@@ -62,7 +66,7 @@ function Stream() {
                 style={{ width: '100%', maxWidth: 960, aspectRatio: '16 / 9' }}
             />
             <button
-                onClick={() => navigate(`/leaderboard?sessionId=${encodeURIComponent(playbackId)}`)}
+                onClick={() => navigate(`/leaderboard?sessionId=${encodeURIComponent(session.playbackId)}`)}
                 style={{ marginTop: '1rem', padding: '0.5rem 1.2rem', cursor: 'pointer' }}
             >
                 View Leaderboard
