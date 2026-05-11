@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
 import {FlatList, ImageBackground, Modal, Pressable, StyleSheet, Text, View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import {createLobby, getLobbyVideos} from '../api/lobbyApi';
 import {GameVideo} from '../models/GameVideo';
+import {createLobbyUseCase, getLobbyVideosUseCase} from '../useCases/lobby/lobbyUseCases';
 
 type CreateLobbyModalProps = {
     isVisible: boolean;
@@ -34,7 +34,7 @@ export function CreateLobbyModal({isVisible, setIsVisible, onLobbyCreated}: Crea
         setIsLoading(true);
         setMessage('Loading videos...');
 
-        const result = await getLobbyVideos();
+        const result = await getLobbyVideosUseCase();
 
         setIsLoading(false);
 
@@ -52,7 +52,7 @@ export function CreateLobbyModal({isVisible, setIsVisible, onLobbyCreated}: Crea
         setCreatingVideoId(videoId);
         setMessage('Creating lobby...');
 
-        const result = await createLobby(videoId);
+        const result = await createLobbyUseCase(videoId);
 
         setCreatingVideoId(null);
 
@@ -122,9 +122,6 @@ export function CreateLobbyModal({isVisible, setIsVisible, onLobbyCreated}: Crea
                     />
 
                     <View style={styles.actions}>
-                        <Pressable onPress={() => void loadVideos()} style={styles.button}>
-                            <Text style={styles.buttonText}>Refresh</Text>
-                        </Pressable>
                         <Pressable onPress={() => setIsVisible(false)} style={styles.button}>
                             <Text style={styles.buttonText}>Close</Text>
                         </Pressable>

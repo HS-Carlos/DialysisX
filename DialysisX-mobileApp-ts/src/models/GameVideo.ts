@@ -6,3 +6,11 @@ export type GameVideo = {
     length: number;
     distance: number;
 };
+
+export type CreateLobbyVideoRequest = {
+    title: string;
+    thumbnailUrl: string;
+    url: string;
+    length: number;
+    distance: number;
+};

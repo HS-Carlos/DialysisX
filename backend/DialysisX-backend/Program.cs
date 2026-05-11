@@ -38,6 +38,7 @@ builder.Services.AddCors(options =>
 
 // Auth
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IProfileService, ProfileService>();
 
 //Real repositories now
 builder.Services.AddScoped<IUserRepository, UserRepository>();

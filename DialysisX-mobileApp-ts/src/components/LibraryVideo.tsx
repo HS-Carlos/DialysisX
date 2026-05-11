@@ -1,29 +1,40 @@
 import {ImageBackground, Pressable, StyleSheet, Text, View} from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import {VideoRoute} from '../models/VideoRoute';
+import {GameVideo} from '../models/GameVideo';
+import {LobbyGame} from '../models/LobbyGame';
 
 type LibraryVideoProps = {
-    route: VideoRoute;
-    onPress: (route: VideoRoute) => void;
+    lobby: LobbyGame;
+    video: GameVideo | null;
+    onPress: () => void;
 };
 
-function formatLength(route: VideoRoute): string {
-    return '00';
+function getLobbyStateText(lobby: LobbyGame): string {
+    if (lobby.state === 0 || lobby.state === 'waiting') return 'Waiting';
+    if (lobby.state === 1 || lobby.state === 'started') return 'Started';
+    return 'Finished';
 }
 
-export function LibraryVideo({route, onPress}: LibraryVideoProps) {
+export function LibraryVideo({lobby, video, onPress}: LibraryVideoProps) {
     return (
-        <Pressable onPress={() => onPress(route)}>
+        <Pressable onPress={onPress}>
             <ImageBackground
-                source={route.thumbnail ? {uri: route.thumbnail} : require('../../assets/images/login-bg.jpg')}
+                source={video?.thumbnailUrl ? {uri: video.thumbnailUrl} : require('../../assets/images/login-bg.jpg')}
                 style={styles.rootContainer}
                 imageStyle={styles.image}
                 resizeMode="cover"
             >
-                <Text style={styles.title}>{route.city || route.routeName || 'Route'}</Text>
+                <Text style={styles.title}>{video?.title ?? `Lobby #${lobby.id}`}</Text>
                 <View style={styles.mapContainer}>
                     <Ionicons name="map-outline" size={24} color="white" />
-                    <Text style={styles.lengthText}>{formatLength(route)}km</Text>
+                    <Text style={styles.lengthText}>{video ? `${video.distance} km` : 'Route missing'}</Text>
+                </View>
+                <View style={styles.mapContainer}>
+                    <Ionicons name="people-outline" size={22} color="white" />
+                    <Text style={styles.lengthText}>{lobby.userIds.length}/4</Text>
+                </View>
+                <View style={styles.statusBadge}>
+                    <Text style={styles.statusText}>{getLobbyStateText(lobby)}</Text>
                 </View>
             </ImageBackground>
         </Pressable>
@@ -41,6 +52,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'black',
         flexDirection: 'column',
         gap: 5,
+        paddingHorizontal: 8,
     },
     image: {
         borderRadius: 18,
@@ -62,5 +74,17 @@ const styles = StyleSheet.create({
         color: 'white',
         fontSize: 20,
         fontWeight: '500',
+    },
+    statusBadge: {
+        backgroundColor: 'rgba(0,0,0,0.65)',
+        borderRadius: 8,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        marginTop: 4,
+    },
+    statusText: {
+        color: 'white',
+        fontSize: 13,
+        fontWeight: '700',
     },
 });

@@ -1,27 +1,23 @@
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import {useNavigation, useRoute} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
-import {NavigationParamList} from '../navigation/NavigationParamList';
-import {getLobbyById} from "../api/lobbyApi";
 import {useEffect, useState} from "react";
 import {LobbyGame} from "../models/LobbyGame";
+import {LobbyScreenProps} from './screenTypes';
+import {getLobbyByIdUseCase, startLobbyUseCase} from '../useCases/lobby/lobbyUseCases';
 
-type LobbyNavigation = NativeStackNavigationProp<NavigationParamList, 'Lobby'>;
-
-export function LobbyScreen() {
-    const navigation = useNavigation<LobbyNavigation>();
-    const route = useRoute();
-    const params = route.params as NavigationParamList['Lobby'];
+export function LobbyScreen({navigation, route}: LobbyScreenProps) {
+    const params = route.params;
 
     const [lobby, setLobby] = useState<LobbyGame | null>(null);
+    const [isStarting, setIsStarting] = useState(false);
+    const [message, setMessage] = useState<string | null>(null);
 
     useEffect(() => {
         if (!params.lobbyId) return;
 
         async function fetchLobby(): Promise<void> {
-            const result = await getLobbyById(params.lobbyId!);
+            const result = await getLobbyByIdUseCase(params.lobbyId!);
 
             if (result.ok) {
                 setLobby(result.value);
@@ -36,6 +32,30 @@ export function LobbyScreen() {
 
         return () => clearInterval(intervalId);
     }, [params.lobbyId]);
+
+    async function startGame(): Promise<void> {
+        if (!params.lobbyId) {
+            setMessage('Lobby id is missing.');
+            return;
+        }
+
+        setIsStarting(true);
+        setMessage(null);
+
+        const result = await startLobbyUseCase(params.lobbyId);
+
+        setIsStarting(false);
+
+        if (!result.ok) {
+            setMessage(result.error.message);
+            return;
+        }
+
+        navigation.navigate('GameControl', {
+            sessionId: result.value.gameHistoryId.toString(),
+            routeTitle: params.title,
+        });
+    }
 
     return (
         <Background>
@@ -52,13 +72,11 @@ export function LobbyScreen() {
                     <Text style={styles.placeholder}>
                         Players in the lobby: {lobby?.userIds.length ?? 0}
                     </Text>
+                    {message ? <Text style={styles.errorText}>{message}</Text> : null}
 
                     <View style={styles.actions}>
-                        <CustomButton textColor="#ffffff" onPress={() => navigation.navigate('GameControl', {
-                            sessionId: params.sessionId,
-                            routeTitle: params.title,
-                        })}>
-                            Start Game
+                        <CustomButton textColor="#ffffff" onPress={() => void startGame()}>
+                            {isStarting ? 'Starting...' : 'Start Game'}
                         </CustomButton>
                         <CustomButton border={false} color="transparent" onPress={() => navigation.goBack()}>
                             Leave
@@ -98,6 +116,11 @@ const styles = StyleSheet.create({
         fontSize: 15,
         lineHeight: 22,
         color: '#394150',
+    },
+    errorText: {
+        color: '#b00020',
+        fontSize: 14,
+        fontWeight: '600',
     },
     actions: {
         marginTop: 16,

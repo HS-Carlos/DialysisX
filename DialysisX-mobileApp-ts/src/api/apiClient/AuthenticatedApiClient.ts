@@ -21,6 +21,12 @@ export class AuthenticatedApiClient {
         );
     }
 
+    public async patchJson<TRequest, TResponse>(path: string, body: TRequest): Promise<Result<TResponse, AppError>> {
+        return await this.withAuth<TResponse>((accessToken) =>
+            this.apiClient.patchJson<TRequest, TResponse>(path, body, accessToken)
+        );
+    }
+
     public async postEmpty<TRequest>(path: string, body: TRequest): Promise<Result<void, AppError>> {
         return await this.withAuth<void>((accessToken) =>
             this.apiClient.postEmpty<TRequest>(path, body, accessToken)

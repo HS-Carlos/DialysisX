@@ -34,6 +34,21 @@ export class ApiClient {
         }
     }
 
+    public async patchJson<TRequest, TResponse>(path: string, body: TRequest, accessToken?: string): Promise<Result<TResponse, AppError>> {
+        try {
+            const response = await fetch(`${this.baseUrl}${path}`, {
+                method: 'PATCH',
+                headers: this.createHeaders(true, accessToken),
+                body: JSON.stringify(body),
+            });
+
+            return await this.handleJsonResponse<TResponse>(response);
+        }
+        catch (e) {
+            return this.createNetworkError(e);
+        }
+    }
+
     public async postEmpty<TRequest>(path: string, body: TRequest, accessToken?: string): Promise<Result<void, AppError>> {
         try {
             const response = await fetch(`${this.baseUrl}${path}`, {

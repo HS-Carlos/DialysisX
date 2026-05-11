@@ -2,21 +2,19 @@ import {useEffect, useState} from 'react';
 import {Platform, Pressable, SafeAreaView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import AntDesign from '@expo/vector-icons/AntDesign';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
 import {PrefixPickerModal, PHONE_PREFIX_OPTIONS} from '../components/PrefixPickerModal';
-import {getProfile, updateProfile} from '../api/profileApi';
-import {NavigationParamList} from '../navigation/NavigationParamList';
+import {ProfileScreenProps} from './screenTypes';
+import {getProfileUseCase, updateProfileUseCase} from '../useCases/profile/profileUseCases';
 
-type ProfileNavigation = NativeStackNavigationProp<NavigationParamList, 'Profile'>;
-
-export function ProfileScreen() {
-    const navigation = useNavigation<ProfileNavigation>();
+export function ProfileScreen({navigation}: ProfileScreenProps) {
     const [username, setUsername] = useState('Patient');
+    const [email, setEmail] = useState('');
     const [prefix, setPrefix] = useState('+45');
     const [phoneNumber, setPhoneNumber] = useState('');
+    const [totalKilometers, setTotalKilometers] = useState(0);
+    const [sessionsPlayed, setSessionsPlayed] = useState(0);
     const [isPrefixPickerOpen, setIsPrefixPickerOpen] = useState(false);
     const [message, setMessage] = useState('Loading profile...');
     const [isSaving, setIsSaving] = useState(false);
@@ -25,7 +23,7 @@ export function ProfileScreen() {
         let isMounted = true;
 
         async function loadProfile(): Promise<void> {
-            const result = await getProfile();
+            const result = await getProfileUseCase();
 
             if (!isMounted) {
                 return;
@@ -37,7 +35,10 @@ export function ProfileScreen() {
             }
 
             setUsername(result.value.username || 'Patient');
+            setEmail(result.value.email);
             applyPhoneNumber(result.value.phoneNumber);
+            setTotalKilometers(result.value.totalKilometers);
+            setSessionsPlayed(result.value.sessionsPlayed);
             setMessage('');
         }
 
@@ -62,11 +63,31 @@ export function ProfileScreen() {
     }
 
     async function saveProfile(): Promise<void> {
+        const trimmedEmail = email.trim();
+        const trimmedPhoneNumber = phoneNumber.trim();
+        const fullPhoneNumber = `${prefix}${trimmedPhoneNumber}`;
+
+        if (!trimmedEmail || !trimmedPhoneNumber) {
+            setMessage('Email and phone number are required.');
+            return;
+        }
+
+        if (!isValidEmail(trimmedEmail)) {
+            setMessage('Email must be valid.');
+            return;
+        }
+
+        if (!isValidPhoneNumber(fullPhoneNumber)) {
+            setMessage('Phone number must be valid.');
+            return;
+        }
+
         setIsSaving(true);
         setMessage('Saving profile...');
 
-        const result = await updateProfile({
-            phoneNumber: `${prefix}${phoneNumber.trim()}`,
+        const result = await updateProfileUseCase({
+            email: trimmedEmail,
+            phoneNumber: fullPhoneNumber,
         });
 
         setIsSaving(false);
@@ -76,9 +97,31 @@ export function ProfileScreen() {
             return;
         }
 
+        await reloadProfileAfterSave();
+    }
+
+    async function reloadProfileAfterSave(): Promise<void> {
+        const result = await getProfileUseCase();
+
+        if (!result.ok) {
+            setMessage('Profile saved, but refresh failed.');
+            return;
+        }
+
         setUsername(result.value.username || username);
+        setEmail(result.value.email);
         applyPhoneNumber(result.value.phoneNumber);
+        setTotalKilometers(result.value.totalKilometers);
+        setSessionsPlayed(result.value.sessionsPlayed);
         setMessage('Profile saved.');
+    }
+
+    function isValidEmail(value: string): boolean {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    function isValidPhoneNumber(value: string): boolean {
+        return /^\+\d{6,15}$/.test(value);
     }
 
     return (
@@ -94,16 +137,25 @@ export function ProfileScreen() {
                         </View>
 
                         <View style={styles.rowContainer}>
-                            <Text style={styles.rowName}>Name:</Text>
+                            <Text style={styles.rowName}>Username:</Text>
                             <View style={styles.infoContainer}>
                                 <Text style={styles.info}>{username}</Text>
                             </View>
                         </View>
 
                         <View style={styles.rowContainer}>
-                            <Text style={styles.rowName}>Birthdate:</Text>
-                            <View style={styles.infoContainer}>
-                                <Text style={styles.info}>17.03.2004</Text>
+                            <Text style={styles.rowName}>Email:</Text>
+                            <View style={styles.wideInfoContainer}>
+                                <TextInput
+                                    style={styles.input}
+                                    keyboardType="email-address"
+                                    textContentType="emailAddress"
+                                    autoCorrect={false}
+                                    autoCapitalize="none"
+                                    placeholder="email@example.com"
+                                    value={email}
+                                    onChangeText={setEmail}
+                                />
                             </View>
                         </View>
 
@@ -130,9 +182,9 @@ export function ProfileScreen() {
                                     </Picker>
                                 </View>
                             )}
-                            <View style={styles.infoContainer}>
+                            <View style={styles.phoneInputContainer}>
                                 <TextInput
-                                    style={styles.numberInput}
+                                    style={styles.input}
                                     maxLength={12}
                                     keyboardType="number-pad"
                                     autoCorrect={false}
@@ -141,6 +193,20 @@ export function ProfileScreen() {
                                     value={phoneNumber}
                                     onChangeText={setPhoneNumber}
                                 />
+                            </View>
+                        </View>
+
+                        <View style={styles.rowContainer}>
+                            <Text style={styles.rowName}>Total km:</Text>
+                            <View style={styles.infoContainer}>
+                                <Text style={styles.info}>{totalKilometers.toFixed(1)}</Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.rowContainer}>
+                            <Text style={styles.rowName}>Sessions:</Text>
+                            <View style={styles.infoContainer}>
+                                <Text style={styles.info}>{sessionsPlayed}</Text>
                             </View>
                         </View>
 
@@ -219,6 +285,16 @@ const styles = StyleSheet.create({
         width: '34%',
         alignItems: 'center',
     },
+    wideInfoContainer: {
+        overflow: 'hidden',
+        borderBottomWidth: 1,
+        flex: 1,
+    },
+    phoneInputContainer: {
+        overflow: 'hidden',
+        borderBottomWidth: 1,
+        flex: 1,
+    },
     pickerContainer: {
         borderWidth: 1,
         borderColor: '#c9c9c9',
@@ -255,6 +331,11 @@ const styles = StyleSheet.create({
     numberInput: {
         fontSize: 20,
         fontWeight: '300',
+    },
+    input: {
+        fontSize: 20,
+        fontWeight: '300',
+        paddingVertical: 2,
     },
     message: {
         fontSize: 14,

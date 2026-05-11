@@ -1,19 +1,14 @@
 import {useEffect, useState} from 'react';
 import {FlatList, SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import AntDesign from '@expo/vector-icons/AntDesign';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
-import {getLiveResults} from '../api/leaderboardApi';
-import {getSelectedRoute} from '../api/routesApi';
 import {LiveResultEntry} from '../models/LeaderboardResult';
-import {NavigationParamList} from '../navigation/NavigationParamList';
+import {LiveResultsScreenProps} from './screenTypes';
+import {getLiveResultsUseCase} from '../useCases/liveResults/liveResultsUseCases';
+import {getSelectedRouteUseCase} from '../useCases/routes/routeUseCases';
 
-type LiveResultsNavigation = NativeStackNavigationProp<NavigationParamList, 'LiveResults'>;
-
-export function LiveResultsScreen() {
-    const navigation = useNavigation<LiveResultsNavigation>();
+export function LiveResultsScreen({navigation}: LiveResultsScreenProps) {
     const [entries, setEntries] = useState<LiveResultEntry[]>([]);
     const [message, setMessage] = useState('Loading live results...');
     const [isLoading, setIsLoading] = useState(false);
@@ -26,7 +21,7 @@ export function LiveResultsScreen() {
         setIsLoading(true);
         setMessage('Loading live results...');
 
-        const selectedRouteResult = await getSelectedRoute();
+        const selectedRouteResult = await getSelectedRouteUseCase();
 
         if (!selectedRouteResult.ok) {
             setIsLoading(false);
@@ -43,7 +38,7 @@ export function LiveResultsScreen() {
             return;
         }
 
-        const liveResultsResult = await getLiveResults(sessionId);
+        const liveResultsResult = await getLiveResultsUseCase(sessionId);
 
         setIsLoading(false);
 

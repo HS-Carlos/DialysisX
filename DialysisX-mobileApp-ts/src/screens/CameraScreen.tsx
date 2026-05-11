@@ -1,18 +1,14 @@
 import {useEffect, useState} from 'react';
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {CameraView, type BarcodeScanningResult, useCameraPermissions} from 'expo-camera';
-import {useNavigation} from '@react-navigation/native';
-import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {qrAuthenticate} from '../api/authApi';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
-import {NavigationParamList} from '../navigation/NavigationParamList';
+import {CameraScreenProps} from './screenTypes';
+import {qrAuthenticateUseCase} from '../useCases/auth/authUseCases';
 
-type CameraNavigation = NativeStackNavigationProp<NavigationParamList, 'Camera'>;
 type ScanStatus = 'scanning' | 'authenticating' | 'success' | 'error';
 
-export function CameraScreen() {
-    const navigation = useNavigation<CameraNavigation>();
+export function CameraScreen({navigation}: CameraScreenProps) {
     const [permission, requestPermission] = useCameraPermissions();
     const [scanned, setScanned] = useState(false);
     const [scanStatus, setScanStatus] = useState<ScanStatus>('scanning');
@@ -62,7 +58,7 @@ export function CameraScreen() {
         setScanStatus('authenticating');
         setError(null);
 
-        const result = await qrAuthenticate({token});
+        const result = await qrAuthenticateUseCase({token});
 
         if (!result.ok) {
             setScanStatus('error');

@@ -1,18 +1,12 @@
 import {StyleSheet, Text, TextInput, View} from "react-native";
 import {useState} from "react";
-import {useNavigation} from "@react-navigation/native";
-import {NativeStackNavigationProp} from "@react-navigation/native-stack";
 import {Background} from "../components/Background";
 import {CustomLoginButton} from "../components/customButtons/CustomLoginButton";
-import {CustomButton} from "../components/customButtons/CustomButton";
-import {login} from "../api/authApi";
-import {NavigationParamList} from "../navigation/NavigationParamList";
-import {memoryStore, secureAuthStore} from "../api/apiClient/apiClients";
+import {LoginScreenProps} from './screenTypes';
+import {CustomSignupButton} from "../components/customButtons/CustomSignupButton";
+import {loginUseCase} from '../useCases/auth/authUseCases';
 
-type LoginNavigation = NativeStackNavigationProp<NavigationParamList, 'Login'>;
-
-export function LoginScreen() {
-    const navigation = useNavigation<LoginNavigation>();
+export function LoginScreen({onLoginSuccess, navigation}: LoginScreenProps) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -29,7 +23,7 @@ export function LoginScreen() {
         setIsLoading(true);
         setError(null);
 
-        const result = await login({
+        const result = await loginUseCase({
             username: trimmedUsername,
             password,
         });
@@ -41,13 +35,11 @@ export function LoginScreen() {
             return;
         }
 
-        memoryStore.setAccessToken(result.value.accessToken);
-        await secureAuthStore.setUsernameAsync(trimmedUsername);
-        await secureAuthStore.setRefreshTokenAsync(result.value.refreshToken);
+        onLoginSuccess(trimmedUsername);
+    }
 
-        navigation.replace('Library', {
-            username: trimmedUsername,
-        });
+    function handleSignup() {
+        navigation.navigate('Signup');
     }
 
     return (
@@ -55,7 +47,7 @@ export function LoginScreen() {
             <View style={styles.container}>
                 <Text style={styles.title}>DialysisX</Text>
                 <View style={styles.innerContainer}>
-                    <Text style={styles.loginLabel}>Login with MitID:</Text>
+                    <Text style={styles.loginLabel}>Login with your credentials:</Text>
                     <TextInput
                         value={username}
                         onChangeText={setUsername}
@@ -78,12 +70,9 @@ export function LoginScreen() {
                     {error && <Text style={styles.errorText}>{error}</Text>}
 
                     <CustomLoginButton disabled={isLoading} title="Login" onPress={handleLogin} />
+                    <CustomSignupButton onPress={handleSignup} text={'Sign up'}/>
 
                     {isLoading ? <Text style={styles.loadingText}>Logging in...</Text> : null}
-
-                    {__DEV__ && (
-                        <CustomButton textColor="#fff" onPress={() => navigation.replace('Library', {username: 'Demo'})}>Demo</CustomButton>
-                    )}
                 </View>
             </View>
         </Background>
