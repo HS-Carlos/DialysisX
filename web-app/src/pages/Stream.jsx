@@ -1,8 +1,42 @@
+import { useEffect, useRef } from 'react'
+import * as signalR from '@microsoft/signalr'
 import MuxPlayer from '@mux/mux-player-react'
 import useVideoSelection from '../hooks/useVideoSelection'
 
+const BASE_SPEED_KMH = 15
+
 function Stream() {
     const playbackId = useVideoSelection()
+    const playerRef = useRef(null)
+
+    useEffect(() => {
+        if (!playbackId) return
+
+        const token = sessionStorage.getItem('token')
+        const username = sessionStorage.getItem('username')
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl('/gamehub', { accessTokenFactory: () => token ?? '' })
+            .withAutomaticReconnect()
+            .build()
+
+        connection.on('ReceiveSessionState', (playerStates) => {
+            const me = playerStates.find(p => p.userId === username)
+            if (me && playerRef.current) {
+                const rate = Math.max(0.25, Math.min(2.0, me.speed / BASE_SPEED_KMH))
+                playerRef.current.playbackRate = rate
+            }
+        })
+
+        connection.start()
+            .then(() => connection.invoke('JoinSession', playbackId))
+            .catch(console.error)
+
+        return () => {
+            connection.invoke('LeaveSession', playbackId).catch(() => {})
+            connection.stop()
+        }
+    }, [playbackId])
 
     if (!playbackId) {
         return (
@@ -17,6 +51,7 @@ function Stream() {
         <section>
             <h2>Stream</h2>
             <MuxPlayer
+                ref={playerRef}
                 playbackId={playbackId}
                 streamType="on-demand"
                 autoPlay
