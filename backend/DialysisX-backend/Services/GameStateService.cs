@@ -1,7 +1,6 @@
 using Models;
 using System.Collections.Concurrent;
 using Networking;
-using Game.Api.Models;
 
 namespace Services;
 
@@ -35,7 +34,8 @@ public class GameStateService
 
     public void UpdatePlayerProgress(string SessionId, string userId, float speed, float deltaTime)
     {
-        if (!_sessions.TryGetValue(SessionId, out var session) &&
+        // Ensure session, player and finish line all exist before updating
+        if (_sessions.TryGetValue(SessionId, out var session) &&
             session.TryGetValue(userId, out var player) &&
             _sessionFinishLines.TryGetValue(SessionId, out var finishline))
         {

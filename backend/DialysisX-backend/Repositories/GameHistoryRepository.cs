@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Interfaces;
 using Models;
 using Data;
+using DTOs;
 
 namespace Repositories;
 
@@ -40,4 +41,24 @@ public class GameHistoryRepository : IGameHistoryRepository
         // Return a tuple with the count of all games and the count of all kilometers
         return (sessions, kilometers);
     }
+
+    public async Task<List<LeaderboardEntryDto>> GetGlobalLeaderboardAsync(int limit = 10)
+{
+        return await _context.Users
+        .Select(u => new LeaderboardEntryDto
+        {
+            UserId = u.Id,
+            Username = u.Username,
+            // guard against null collections (translated to SQL safely)
+            SessionsPlayed = (u.GameResults != null ? u.GameResults.Count() : 0),
+            // protect against null GameHistory references inside GameResults
+            TotalKilometers = u.GameResults != null
+                ? (u.GameResults.Sum(gr => (float?)(gr.GameHistory != null ? gr.GameHistory.Kilometers : 0f)) ?? 0f)
+                : 0f
+        })
+        .Where(x => x.TotalKilometers > 0) // Only people that have played
+        .OrderByDescending(x => x.TotalKilometers)
+        .Take(limit)
+        .ToListAsync();
+}
 }
