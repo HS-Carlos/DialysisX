@@ -36,6 +36,9 @@ namespace DialysisX_backend.Migrations
                     b.Property<double>("Kilometers")
                         .HasColumnType("double precision");
 
+                    b.Property<int>("LobbyId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("timestamp with time zone");
 
@@ -44,6 +47,9 @@ namespace DialysisX_backend.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LobbyId")
+                        .IsUnique();
 
                     b.HasIndex("VideoRouteId");
 

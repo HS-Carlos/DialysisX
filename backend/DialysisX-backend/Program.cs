@@ -6,7 +6,6 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Models;
 using Hubs;
-using Networking;
 using Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,17 +14,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// Service to get the videos' metadata. Falls back to seeded in-memory routes until MongoDB is configured.
-builder.Services.AddSingleton<VideoRouteService>();
 //PostgreSql Config:
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Service to get the videos' metadata
-// builder.Services.AddSingleton<VideoRouteService>(); // needs MongoDB — disabled until wired up
+builder.Services.AddScoped<VideoRouteService>();
 builder.Services.AddSingleton<SelectedVideoService>();
 builder.Services.AddSignalR();
-builder.Services.AddSingleton<UdpClientService>();
-builder.Services.AddSingleton<GameStateService>();
 
 // CORS: allow the React dev server to call the API
 builder.Services.AddCors(options =>
@@ -48,6 +43,12 @@ builder.Services.AddScoped<IGameHistoryRepository, GameHistoryRepository>();
 
 // QR session (in-memory, singleton so all requests share the same store)
 builder.Services.AddSingleton<IQrSessionService, QrSessionService>();
+
+//New services merged from GameCoordinator
+builder.Services.AddSingleton<IUserConnectionManager, UserConnectionManager>();
+builder.Services.AddSingleton<IGameRepository, GameRepository>();
+builder.Services.AddScoped<IGamePersistence, GamePersistence>();
+builder.Services.AddScoped<IGameService, GameService>();
 
 // Link the JwtSettings from appsettings.json to the class JwtSettings
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));

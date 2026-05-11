@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Game.Api.Models;
 
 namespace Models;
 
@@ -10,11 +9,11 @@ public class GameHistory
     public string Id { get; set; } = Guid.NewGuid().ToString();
 
     // FK pointing to VideoRoute
-    public string VideoRouteId { get; set; } = string.Empty; // Changed from VideoId to VideoRouteId to be more precise
+    public string VideoRouteId { get; set; } = string.Empty; 
 
     [ForeignKey("VideoRouteId")]
     public VideoRoute? VideoRoute { get; set; } // Navigation Property
-
+    public int LobbyId { get; set; }
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
     public double Kilometers { get; set; }

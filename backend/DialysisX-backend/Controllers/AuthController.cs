@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Models;
+using DTOs;
 
 namespace Controllers;
 
@@ -12,7 +13,7 @@ public class AuthController(IAuthService authService, IQrSessionService qrSessio
     private readonly IQrSessionService _qrSessionService = qrSessionService;
 
     [HttpPost("signup")]
-    [AllowAnonymous] // Importante para que cualquiera pueda registrarse
+    [AllowAnonymous] // Important so everyone can register
     public async Task<IActionResult> SignUp([FromBody] RegisterRequestDto request)
     {
         // Validate format (DataAnnotations from the DTO)
@@ -42,7 +43,7 @@ public class AuthController(IAuthService authService, IQrSessionService qrSessio
 
     // --- QR Login endpoints ---
 
-    // 1. Tablet calls this to get a new QR session token
+    // Tablet calls this to get a new QR session token
     [HttpPost("qr-session")]
     public IActionResult CreateQrSession()
     {
@@ -50,7 +51,7 @@ public class AuthController(IAuthService authService, IQrSessionService qrSessio
         return Ok(new { token = session.Token, expiresAt = session.ExpiresAt });
     }
 
-    // 2. Mobile app calls this after scanning the QR code (requires a valid JWT)
+    // Mobile app calls this after scanning the QR code (requires a valid JWT)
     [Authorize]
     [HttpPost("qr-authenticate")]
     public IActionResult QrAuthenticate([FromBody] QrAuthRequestDto request)
@@ -74,7 +75,7 @@ public class AuthController(IAuthService authService, IQrSessionService qrSessio
         return Ok(new { message = "QR session authenticated successfully." });
     }
 
-    // 3. Tablet polls this to check if the QR has been scanned and authenticated
+    // Tablet polls this to check if the QR has been scanned and authenticated
     [HttpGet("qr-status/{token}")]
     public IActionResult GetQrStatus(string token)
     {

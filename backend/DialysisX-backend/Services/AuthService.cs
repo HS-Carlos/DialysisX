@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Interfaces;
 using Models;
+using DTOs;
 
 public interface IAuthService
 {
@@ -86,24 +87,24 @@ public class AuthService : IAuthService
 
     private string GenerateJwtToken(User user)
     {
-        // Usamos la clave secreta que pusimos en el appsettings.json
+        // Use the secret key in the jwt
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        // Los "Claims" son la información pública que viaja dentro del token
+        // Claims are the info of the JWT payload
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()), // El ID del usuario
-            new Claim(ClaimTypes.Name, user.Username),       // El nombre de usuario
-            new Claim(ClaimTypes.Role, "Patient")            // El rol (asumimos paciente por ahora)
+            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.Username),       
+            new Claim(ClaimTypes.Role, "Patient")            
         };
 
-        // Construimos el token
+        // Build the token
         var token = new JwtSecurityToken(
             issuer: _jwtSettings.Issuer,
             audience: _jwtSettings.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes), // Caduca en 15-120 min
+            expires: DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes), // Expires in 15-120min
             signingCredentials: creds
         );
 
@@ -122,19 +123,19 @@ public class AuthService : IAuthService
     {
         var user = await _userRepository.GetUserByUsernameAsync(request.Username);
 
-        // Validamos que el usuario exista, que el token coincida y que no esté caducado
+        // Validate that the user exists, the token is valid and it is not expired
         if (user == null || user.RefreshToken != request.RefreshToken || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
         {
-            return null; // Token inválido o expirado
+            return null; // Invalid or expired token
         }
 
-        // Generamos un nuevo par de tokens
+        // Generate a new pair of tokens
         var newAccessToken = GenerateJwtToken(user);
         var newRefreshToken = GenerateRefreshToken();
 
-        // Actualizamos el usuario en la BD con el nuevo Refresh Token
+        // Update the user in the DB with the new refresh token
         user.RefreshToken = newRefreshToken;
-        // Extendemos la vida del nuevo refresh token por otros 7 días
+        // Extend the life of the token for 7 more days
         user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7); 
         
         await _userRepository.UpdateUserAsync(user);
