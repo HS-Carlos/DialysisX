@@ -9,7 +9,7 @@ public class GameHistory
     public string Id { get; set; } = Guid.NewGuid().ToString();
 
     // FK pointing to VideoRoute
-    public string VideoRouteId { get; set; } = string.Empty; // Changed from VideoId to VideoRouteId to be more precise
+    public string VideoRouteId { get; set; } = string.Empty; 
 
     [ForeignKey("VideoRouteId")]
     public VideoRoute? VideoRoute { get; set; } // Navigation Property

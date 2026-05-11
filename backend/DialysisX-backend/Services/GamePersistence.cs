@@ -47,12 +47,13 @@ public class GamePersistence : IGamePersistence
         {
             Id = Guid.NewGuid().ToString(), // UUID for PostgreSQL
             RouteName = dto.Title,
+            Thumbnail = dto.ThumbnailUrl,
+            PlaybackId = dto.Url,
             Duration = (int)dto.Length
-            // Mapea aquí cualquier otra propiedad de CreateVideoDto a VideoRoute
         };
 
         _db.VideoRoutes.Add(video);
-        _db.SaveChanges(); // Guardado síncrono para mantener la interfaz original
+        _db.SaveChanges(); // Sync save to mantain the original interface
         return video;
     }
 

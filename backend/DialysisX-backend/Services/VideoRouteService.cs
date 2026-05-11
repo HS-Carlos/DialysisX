@@ -1,11 +1,12 @@
-using MongoDB.Driver;
+using Data;
 using Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Services;
 
 public class VideoRouteService
 {
-    private readonly IMongoCollection<VideoRoute>? _videoRoutes;
+    private readonly ApplicationDbContext _context;
     private readonly List<VideoRoute> _seedRoutes =
     [
         new VideoRoute
@@ -37,31 +38,30 @@ public class VideoRouteService
         }
     ];
 
-    public VideoRouteService()
+    public VideoRouteService(ApplicationDbContext context)
     {
+        _context = context;
     }
 
-    public VideoRouteService(IMongoDatabase database)
-    {
-        // Receives a connection to the db, obtains the collection "VideoRoutes" and stores all the documents in _videoRoutes
-        _videoRoutes = database.GetCollection<VideoRoute>("VideoRoutes");
-    }
-
-    //This method returns all the metadata of the Routes (documents) in the db
     public async Task<List<VideoRoute>> GetAllAsync()
     {
-        if (_videoRoutes == null)
-            return _seedRoutes;
+        var routes = await _context.VideoRoutes.AsNoTracking().ToListAsync();
 
-        return await _videoRoutes.Find(_ => true).ToListAsync();
+        if (routes.Count > 0)
+            return routes;
+
+        _context.VideoRoutes.AddRange(_seedRoutes);
+        await _context.SaveChangesAsync();
+
+        return _seedRoutes;
     }
 
-    //This method return a single Route's metadata by specifying the Route's id
     public async Task<VideoRoute?> GetByIdAsync(string id)
     {
-        if (_videoRoutes == null)
-            return _seedRoutes.FirstOrDefault(v => v.Id == id);
+        var route = await _context.VideoRoutes.AsNoTracking().FirstOrDefaultAsync(v => v.Id == id);
+        if (route != null)
+            return route;
 
-        return await _videoRoutes.Find(v => v.Id == id).FirstOrDefaultAsync();
+        return _seedRoutes.FirstOrDefault(v => v.Id == id);
     }
 }

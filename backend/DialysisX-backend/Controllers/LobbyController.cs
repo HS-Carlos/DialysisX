@@ -86,11 +86,11 @@ public class LobbyController : ControllerBase
         return Created($"/lobby/videos/{video.Id}", video);
     }
 
-    [Authorize] // Solo usuarios con un Token JWT pueden dar a "Start"
+    [Authorize] // Only users authorized with a valid JWT can access
     [HttpPost("{lobbyId}/start")]
     public async Task<IActionResult> StartLobby(int lobbyId)
     {
-        // Extraemos el ID del Claim "sub" como string (igual que en el ProfileController)
+        // Extract the ID from JWT claim as string
         var userIdClaim = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
         
         if (string.IsNullOrEmpty(userIdClaim)) 
