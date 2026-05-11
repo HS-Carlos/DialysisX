@@ -6,7 +6,6 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Models;
 using Hubs;
-using Networking;
 using Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,11 +18,9 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Service to get the videos' metadata
-// builder.Services.AddSingleton<VideoRouteService>(); // needs MongoDB — disabled until wired up
+builder.Services.AddScoped<VideoRouteService>();
 builder.Services.AddSingleton<SelectedVideoService>();
 builder.Services.AddSignalR();
-builder.Services.AddSingleton<UdpClientService>();
-builder.Services.AddSingleton<GameStateService>();
 
 // CORS: allow the React dev server to call the API
 builder.Services.AddCors(options =>

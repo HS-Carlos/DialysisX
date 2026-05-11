@@ -11,7 +11,7 @@ public class UserConnectionManager : IUserConnectionManager
 
     public void RegisterConnection(string userId, string connectionId, string device, string username)
     {
-        // GetOrAdd es thread-safe (atómico)
+        // GetOrAdd is thread-safe
         var conn = _activeConnections.GetOrAdd(userId, _ => new Models.UserConnection());
         conn.UserName = username;
 

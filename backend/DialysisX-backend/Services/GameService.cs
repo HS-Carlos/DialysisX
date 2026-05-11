@@ -98,9 +98,9 @@ public class GameService : IGameService
 
             var history = new GameHistory
             {
+                LobbyId = game.Id,
                 VideoRouteId = game.VideoId.ToString(), 
                 StartTime = startedAt
-                // Nota: Tu modelo actual de BD no tiene 'LobbyId', por eso lo he omitido aquí para que no de error.
             };
 
             _context.GameHistories.Add(history);
