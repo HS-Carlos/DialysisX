@@ -1,14 +1,24 @@
 import MuxPlayer from '@mux/mux-player-react'
+import useVideoSelection from '../hooks/useVideoSelection'
 
 function Stream() {
-    const playbackId = 'YOUR_MUX_PLAYBACK_ID' // from your backend/Mux
+    const playbackId = useVideoSelection()
+
+    if (!playbackId) {
+        return (
+            <section>
+                <h2>Stream</h2>
+                <p>Waiting for session to start...</p>
+            </section>
+        )
+    }
 
     return (
         <section>
-            <h2>Live Stream</h2>
+            <h2>Stream</h2>
             <MuxPlayer
                 playbackId={playbackId}
-                streamType="live"
+                streamType="on-demand"
                 autoPlay
                 muted
                 controls
