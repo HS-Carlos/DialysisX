@@ -6,9 +6,10 @@ import {CustomButton} from '../components/customButtons/CustomButton';
 import {LiveResultEntry} from '../models/LeaderboardResult';
 import {LiveResultsScreenProps} from './screenTypes';
 import {getLiveResultsUseCase} from '../useCases/liveResults/liveResultsUseCases';
-import {getSelectedRouteUseCase} from '../useCases/routes/routeUseCases';
 
-export function LiveResultsScreen({navigation}: LiveResultsScreenProps) {
+export function LiveResultsScreen({navigation, route}: LiveResultsScreenProps) {
+    const sessionId = route.params?.sessionId;
+
     const [entries, setEntries] = useState<LiveResultEntry[]>([]);
     const [message, setMessage] = useState('Loading live results...');
     const [isLoading, setIsLoading] = useState(false);
@@ -18,25 +19,14 @@ export function LiveResultsScreen({navigation}: LiveResultsScreenProps) {
     }, []);
 
     async function loadLiveResults(): Promise<void> {
-        setIsLoading(true);
-        setMessage('Loading live results...');
-
-        const selectedRouteResult = await getSelectedRouteUseCase();
-
-        if (!selectedRouteResult.ok) {
-            setIsLoading(false);
-            setMessage(selectedRouteResult.error.message);
-            return;
-        }
-
-        const sessionId = selectedRouteResult.value.videoId;
-
         if (!sessionId) {
-            setIsLoading(false);
-            setMessage('No active lobby selected.');
+            setMessage('No active session. Start a game to see live results.');
             setEntries([]);
             return;
         }
+
+        setIsLoading(true);
+        setMessage('Loading live results...');
 
         const liveResultsResult = await getLiveResultsUseCase(sessionId);
 
