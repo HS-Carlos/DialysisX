@@ -1,33 +1,30 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 const useVideoSelection = (pollingInterval = 3000) => {
-  const [selectedVideo, setSelectedVideo] = useState(null);
-  const navigate = useNavigate();
+  const [session, setSession] = useState(null); // { playbackId, gameId }
 
   useEffect(() => {
     const intervalId = setInterval(async () => {
       try {
-        // This will be the endpoint that returns the selected video for the current user/session
-        const response = await fetch('/api/routes/selected'); 
+        const token = sessionStorage.getItem('token');
+        const response = await fetch('/lobby/active', {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
         if (response.ok) {
           const data = await response.json();
-          if (data && data.videoId) {
-            setSelectedVideo(data.videoId);
-            // Redirect to the stream page with the selected video ID
-            navigate(`/stream/${data.videoId}`); 
+          if (data && data.playbackId) {
+            setSession({ playbackId: data.playbackId, gameId: data.gameId });
           }
         }
       } catch (error) {
-        console.error('Error polling for video selection:', error);
+        console.error('Error polling for active session:', error);
       }
     }, pollingInterval);
 
-    // Cleanup interval on component unmount
     return () => clearInterval(intervalId);
-  }, [pollingInterval, navigate]);
+  }, [pollingInterval]);
 
-  return selectedVideo;
+  return session;
 };
 
 export default useVideoSelection;

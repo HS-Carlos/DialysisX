@@ -71,6 +71,19 @@ public class LobbyController : ControllerBase
         return Created($"/lobby/{game.Id}", game);
     }
 
+    [HttpGet("active")]
+    public IActionResult GetActiveGame()
+    {
+        var activeGame = _gameRepository.GetAllActiveGames()
+            .FirstOrDefault(g => g.State == GameState.started);
+
+        if (activeGame == null)
+            return Ok(new { playbackId = (string?)null, gameId = (int?)null });
+
+        var video = _persistence.GetVideoById(activeGame.VideoId);
+        return Ok(new { playbackId = video?.PlaybackId, gameId = activeGame.Id });
+    }
+
     [HttpGet("videos")]
     public IActionResult GetAllVideos()
     {
