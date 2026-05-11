@@ -1,10 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
-using Interfaces;
-using Models;
 using Services;
-using Repositories;
+using DTOs;
 
 namespace Controllers;
 

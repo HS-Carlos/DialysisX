@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Game.Api.Models;
 
 namespace Models;
 
@@ -14,7 +13,7 @@ public class GameHistory
 
     [ForeignKey("VideoRouteId")]
     public VideoRoute? VideoRoute { get; set; } // Navigation Property
-
+    public int LobbyId { get; set; }
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
     public double Kilometers { get; set; }

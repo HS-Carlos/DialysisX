@@ -8,20 +8,7 @@ services:
     environment:
       - ASPNETCORE_URLS=http://+:8080
     depends_on:
-      - game-coordinator
       - game-engine
-
-  game-coordinator:
-    build:
-      context: ./backend
-      dockerfile: GameCoordinator/Dockerfile
-    ports:
-      - "5050:5000"
-    volumes:
-      - dialysis_db:/app/data
-    environment:
-      - ASPNETCORE_URLS=http://+:5000
-      - ConnectionStrings__DefaultConnection=Data Source=/app/data/game.db
 
   game-engine:
     build:
@@ -43,7 +30,3 @@ services:
       - "5173:5173"
     depends_on:
       - api-gateway
-      - game-coordinator
-
-volumes:
-  dialysis_db:
