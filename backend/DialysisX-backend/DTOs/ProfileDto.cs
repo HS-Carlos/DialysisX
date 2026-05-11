@@ -1,4 +1,5 @@
 namespace DTOs;
+
 public class ProfileDto
 {
     //These are what the profile screen in the phone app is going to get through the API

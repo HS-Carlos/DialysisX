@@ -1,4 +1,3 @@
-// DTOs/LeaderboardEntryDto.cs
 namespace DTOs;
 
 public class LeaderboardEntryDto
