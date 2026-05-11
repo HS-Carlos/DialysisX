@@ -1,9 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
-# IMPORTANT: Copy BOTH projects because of the reference
 COPY ["DialysisX-backend/DialysisX-backend.csproj", "DialysisX-backend/"]
-COPY ["GameCoordinator/Game.Api/Game.Api.csproj", "GameCoordinator/Game.Api/"]
 
 RUN dotnet restore "DialysisX-backend/DialysisX-backend.csproj"
 

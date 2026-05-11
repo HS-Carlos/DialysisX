@@ -120,6 +120,7 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
 
                     <View style={styles.buttonContainer}>
                         <CustomButton textColor="#fff" onPress={() => void sendCurrentValues()}>Send now</CustomButton>
+                        <CustomButton textColor="#fff" onPress={() => navigation.navigate('LiveResults', {sessionId})}>Leaderboard</CustomButton>
                         <CustomButton border={false} onPress={() => navigation.goBack()} color="transparent">Back</CustomButton>
                     </View>
                 </View>
