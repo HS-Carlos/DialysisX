@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import * as signalR from '@microsoft/signalr'
 import MuxPlayer from '@mux/mux-player-react'
 import useVideoSelection from '../hooks/useVideoSelection'
@@ -8,6 +9,7 @@ const BASE_SPEED_KMH = 15
 function Stream() {
     const playbackId = useVideoSelection()
     const playerRef = useRef(null)
+    const navigate = useNavigate()
 
     useEffect(() => {
         if (!playbackId) return
@@ -59,6 +61,12 @@ function Stream() {
                 controls
                 style={{ width: '100%', maxWidth: 960, aspectRatio: '16 / 9' }}
             />
+            <button
+                onClick={() => navigate(`/leaderboard?sessionId=${encodeURIComponent(playbackId)}`)}
+                style={{ marginTop: '1rem', padding: '0.5rem 1.2rem', cursor: 'pointer' }}
+            >
+                View Leaderboard
+            </button>
         </section>
     )
 }
