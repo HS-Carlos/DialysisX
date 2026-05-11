@@ -16,10 +16,6 @@ builder.Services.AddOpenApi();
 
 //PostgreSql Config:
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Service to get the videos' metadata
-builder.Services.AddScoped<VideoRouteService>();
-builder.Services.AddSingleton<SelectedVideoService>();
 builder.Services.AddSignalR();
 
 // CORS: allow the React dev server to call the API
