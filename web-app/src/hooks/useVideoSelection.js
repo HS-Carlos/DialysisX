@@ -4,7 +4,7 @@ const useVideoSelection = (pollingInterval = 3000) => {
   const [session, setSession] = useState(null); // { playbackId, gameId }
 
   useEffect(() => {
-    const intervalId = setInterval(async () => {
+    async function poll() {
       try {
         const token = sessionStorage.getItem('token');
         const response = await fetch('/lobby/active', {
@@ -19,8 +19,10 @@ const useVideoSelection = (pollingInterval = 3000) => {
       } catch (error) {
         console.error('Error polling for active session:', error);
       }
-    }, pollingInterval);
+    }
 
+    void poll();
+    const intervalId = setInterval(poll, pollingInterval);
     return () => clearInterval(intervalId);
   }, [pollingInterval]);
 
