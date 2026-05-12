@@ -5,16 +5,16 @@ import {CreateLobbyRequest} from '../models/CreateLobbyRequest';
 import {CreateLobbyVideoRequest, GameVideo} from '../models/GameVideo';
 import {JoinLobbyRequest, LobbyGame, LobbyStartResponse} from '../models/LobbyGame';
 
-function getUserIdFromToken(): number {
+function getUserIdFromToken(): string {
     const token = memoryStore.getAccessToken();
-    if (!token) return 0;
+    if (!token) return '';
     try {
         const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
         const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
         const payload = JSON.parse(atob(base64 + pad));
-        return parseInt(payload.sub, 10) || 0;
+        return payload.sub ?? '';
     } catch {
-        return 0;
+        return '';
     }
 }
 
@@ -26,7 +26,7 @@ export function getLobbies(): Promise<Result<LobbyGame[], AppError>> {
     return authenticatedGameApiClient.getJson<LobbyGame[]>('/lobby');
 }
 
-export function createLobby(videoId: number): Promise<Result<LobbyGame, AppError>> {
+export function createLobby(videoId: string): Promise<Result<LobbyGame, AppError>> {
     const request: CreateLobbyRequest = {
         videoId,
         ownerUserId: getUserIdFromToken(),

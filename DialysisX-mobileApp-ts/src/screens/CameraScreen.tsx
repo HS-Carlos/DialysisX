@@ -67,10 +67,13 @@ export function CameraScreen({navigation}: CameraScreenProps) {
         }
 
         setScanStatus('success');
+        setTimeout(() => navigation.navigate('Library'), 800);
     }
 
     function handleBack(): void {
-        navigation.goBack();
+        if (navigation.canGoBack()) {
+            navigation.goBack();
+        }
     }
 
     function handleScanAgain(): void {
@@ -108,9 +111,11 @@ export function CameraScreen({navigation}: CameraScreenProps) {
                             </Text>
                         )}
 
-                        <CustomButton border={false} color="transparent" onPress={handleBack}>
-                            Back
-                        </CustomButton>
+                        {navigation.canGoBack() && (
+                            <CustomButton border={false} color="transparent" onPress={handleBack}>
+                                Back
+                            </CustomButton>
+                        )}
                     </View>
                 </SafeAreaView>
             </Background>
@@ -154,9 +159,11 @@ export function CameraScreen({navigation}: CameraScreenProps) {
                             {(scanStatus === 'error' || scanStatus === 'success') && (
                                 <CustomButton onPress={handleScanAgain}>Scan Again</CustomButton>
                             )}
-                            <CustomButton border={false} color="transparent" textColor="#ffffff" onPress={handleBack}>
-                                Back
-                            </CustomButton>
+                            {navigation.canGoBack() && (
+                                <CustomButton border={false} color="transparent" textColor="#ffffff" onPress={handleBack}>
+                                    Back
+                                </CustomButton>
+                            )}
                         </View>
                     </View>
                 </View>
