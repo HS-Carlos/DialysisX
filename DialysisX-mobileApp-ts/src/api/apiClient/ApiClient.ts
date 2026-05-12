@@ -87,13 +87,14 @@ export class ApiClient {
     private async handleJsonResponse<TResponse>(response: Response): Promise<Result<TResponse, AppError>> {
         const text = await response.text().catch(() => '');
         let data: unknown = null;
-        try { data = text ? JSON.parse(text) : null; } catch { /* plain text body */ }
+        let jsonParsed = false;
+        try { if (text) { data = JSON.parse(text); jsonParsed = true; } } catch { /* plain text body */ }
 
         if (!response.ok) {
-            const msg = (data as Record<string, unknown> | null)?.message as string | undefined
-                ?? (typeof data === 'string' ? data : null)
-                ?? text
-                ?? undefined;
+            const obj = jsonParsed && data && typeof data === 'object' ? data as Record<string, unknown> : null;
+            const msg = obj?.message as string | undefined
+                ?? obj?.title as string | undefined
+                ?? (jsonParsed ? undefined : text || undefined);
             return failure(mapHttpError(response.status, msg, data));
         }
 
