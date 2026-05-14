@@ -52,8 +52,9 @@ export function LobbyScreen({navigation, route}: LobbyScreenProps) {
         }
 
         navigation.navigate('GameControl', {
-            sessionId: result.value.gameHistoryId.toString(),
+            sessionId: result.value.gameHistoryId,
             routeTitle: params.title,
+            gameId: result.value.lobbyId,
         });
     }
 

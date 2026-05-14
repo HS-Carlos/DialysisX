@@ -14,5 +14,6 @@ export type NavigationParamList = {
     GameControl: {
         sessionId?: string;
         routeTitle?: string;
+        gameId?: number;
     } | undefined;
 };

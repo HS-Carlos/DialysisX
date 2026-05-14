@@ -2,10 +2,10 @@ export type LobbyState = 0 | 1 | 2 | 'waiting' | 'started' | 'finished';
 
 export type LobbyGame = {
     id: number;
-    videoId: number;
+    videoId: string;
     videoLength: number;
-    ownerUserId: number;
-    userIds: number[];
+    ownerUserId: string;
+    userIds: string[];
     state: LobbyState;
     userTimestamps?: Record<string, number>;
     userSpeeds?: Record<string, number>;
@@ -16,13 +16,13 @@ export type LobbyGame = {
 
 export type JoinLobbyRequest = {
     gameId: number;
-    userId: number;
+    userId: string;
 };
 
 export type LobbyStartResponse = {
-    gameHistoryId: number;
+    gameHistoryId: string;
     lobbyId: number;
-    videoId: number;
-    playerIds: number[];
+    videoId: string;
+    playerIds: string[];
     startedAt: string;
 };

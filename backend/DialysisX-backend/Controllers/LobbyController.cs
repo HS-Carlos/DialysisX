@@ -60,7 +60,7 @@ public class LobbyController : ControllerBase
         if (game.State.ToString() == "started") return BadRequest("Game has already started!");
         if (game.State.ToString() == "finished") return BadRequest("Game has already finished!");
         if (game.UserIds.Count >= MaxPlayersPerGame) return BadRequest("Game is full!");
-        if (game.UserIds.Contains(join.UserId)) return BadRequest("User already in the game!");
+        if (game.UserIds.Contains(join.UserId)) return Ok(game);
 
         game.UserIds.Add(join.UserId);
         game.UserTimestamps[join.UserId] = 0;

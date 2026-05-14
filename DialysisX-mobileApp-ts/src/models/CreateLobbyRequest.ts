@@ -1,4 +1,4 @@
 export type CreateLobbyRequest = {
-    videoId: number;
-    ownerUserId: number;
+    videoId: string;
+    ownerUserId: string;
 };

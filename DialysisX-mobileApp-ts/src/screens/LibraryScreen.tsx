@@ -8,7 +8,7 @@ import {SettingsButton} from '../components/customButtons/SettingsButton';
 import {SettingsModal} from '../components/SettingsModal';
 import {VideoModal} from '../components/VideoModal';
 import {LibraryScreenProps} from './screenTypes';
-import {getWebSessionStatusUseCase, logoutUseCase} from '../useCases/auth/authUseCases';
+import {logoutUseCase} from '../useCases/auth/authUseCases';
 import {getLobbiesUseCase, getLobbyVideosUseCase, joinLobbyUseCase} from "../useCases/lobby/lobbyUseCases";
 import {LobbyGame} from "../models/LobbyGame";
 import {GameVideo} from "../models/GameVideo";
@@ -82,23 +82,9 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
         setIsJoining(true);
         setError(null);
 
-        const webSessionResult = await getWebSessionStatusUseCase();
-
-        if (!webSessionResult.ok) {
-            setIsJoining(false);
-            setError(webSessionResult.error.message);
-            return;
-        }
-
-        if (!webSessionResult.value.isAuthenticated) {
-            setIsJoining(false);
-            setError('Scan the QR code on the web before joining a lobby.');
-            return;
-        }
-
         const result = await joinLobbyUseCase({
             gameId: selectedLobby.lobby.id,
-            userId: 1,
+            userId: '',
         });
 
         setIsJoining(false);
@@ -113,7 +99,7 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
             mode: 'joined',
             lobbyId: result.value.id,
             sessionId: result.value.id.toString(),
-            title: selectedLobby.video?.title ?? `Lobby #${result.value.id}`,
+            title: selectedLobby.video?.routeName ?? `Lobby #${result.value.id}`,
         });
     }
 

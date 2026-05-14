@@ -48,8 +48,7 @@ namespace DialysisX_backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LobbyId")
-                        .IsUnique();
+                    b.HasIndex("LobbyId");
 
                     b.HasIndex("VideoRouteId");
 
