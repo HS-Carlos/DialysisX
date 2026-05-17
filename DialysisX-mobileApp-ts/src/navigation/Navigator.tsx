@@ -66,7 +66,7 @@ export function Navigator() {
     return (
         <NavigationContainer>
             {bootstrapState.status === 'authenticated' ? (
-                <Stack.Navigator screenOptions={{headerShown: false}}>
+                <Stack.Navigator initialRouteName="Library" screenOptions={{headerShown: false}}>
                     <Stack.Screen name="Camera" component={CameraScreen} />
                     <Stack.Screen name="Library">
                         {(props) => (

@@ -4,19 +4,17 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="application of use cases and sign up">
+    <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="app aligned with endpoints and leaderboards">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/leaderboardApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/leaderboardApi.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/lobbyApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/lobbyApi.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/config/apiConfig.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/config/apiConfig.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/LeaderboardResult.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/LeaderboardResult.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/navigation/NavigationParamList.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/NavigationParamList.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/gameCoordinatorApi.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/pedalApi.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/PedalInput.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/SpeedUpdateRequest.ts" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/navigation/Navigator.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/Navigator.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/screens/GameControlScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/GameControlScreen.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/screens/LeaderboardScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LeaderboardScreen.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/screens/LibraryScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LibraryScreen.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/screens/screenTypes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/screenTypes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/useCases/liveResults/liveResultsUseCases.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/useCases/game/gameUseCases.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend.sln" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend.sln" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Repositories/GameHistoryRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Repositories/GameHistoryRepository.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -149,7 +147,15 @@
       <option name="project" value="LOCAL" />
       <updated>1778364888932</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="app aligned with endpoints and leaderboards">
+      <option name="closed" value="true" />
+      <created>1779032001477</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1779032001477</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -161,6 +167,7 @@
     <MESSAGE value="bootstrap for app to get access token on startup" />
     <MESSAGE value="use cases, and deleted demo access" />
     <MESSAGE value="application of use cases and sign up" />
-    <option name="LAST_COMMIT_MESSAGE" value="application of use cases and sign up" />
+    <MESSAGE value="app aligned with endpoints and leaderboards" />
+    <option name="LAST_COMMIT_MESSAGE" value="app aligned with endpoints and leaderboards" />
   </component>
 </project>
