@@ -6,24 +6,17 @@
   <component name="ChangeListManager">
     <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="application of use cases and sign up">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/apiClient/ApiClient.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/apiClient/ApiClient.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/apiClient/AuthenticatedApiClient.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/apiClient/AuthenticatedApiClient.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/apiClient/mapHttpError.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/apiClient/mapHttpError.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/api/profileApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/profileApi.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/CreateLobbyModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/CreateLobbyModal.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/LibraryVideo.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/LibraryVideo.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/VideoModal.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/VideoModal.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/models/Profile.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/Profile.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/leaderboardApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/leaderboardApi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/lobbyApi.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/lobbyApi.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/config/apiConfig.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/config/apiConfig.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/models/LeaderboardResult.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/models/LeaderboardResult.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/navigation/NavigationParamList.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/NavigationParamList.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/navigation/Navigator.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/Navigator.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/GameControlScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/GameControlScreen.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/LeaderboardScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LeaderboardScreen.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/screens/LibraryScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LibraryScreen.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/screens/LobbyScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/LobbyScreen.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/screens/ProfileScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/ProfileScreen.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/ProfileController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Controllers/ProfileController.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Program.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend/Properties/launchSettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend/Properties/launchSettings.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../backend/GameCoordinator/Game.Api/Data/Game.db" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/GameCoordinator/Game.Api/Data/Game.db" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../backend/GameCoordinator/Game.Api/Data/Game.db-shm" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../backend/GameCoordinator/Game.Api/Data/Game.db-wal" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../backend/GameCoordinator/Game.Api/Properties/launchSettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/GameCoordinator/Game.Api/Properties/launchSettings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/screens/screenTypes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/screenTypes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/useCases/liveResults/liveResultsUseCases.ts" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -31,7 +24,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="72" />
+    <option name="cachedIndexableFilesCount" value="83" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
