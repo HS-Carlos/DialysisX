@@ -13,6 +13,10 @@ type SpeedValues = {
     cadence: number;
 };
 
+function mapKmhToPlaybackSpeed(kmh: number): number {
+    return Number((kmh / 20).toFixed(2));
+}
+
 export function GameControlScreen({navigation, route}: GameControlScreenProps) {
     const params = route.params;
     const sessionId = params?.sessionId ?? '';
@@ -44,7 +48,7 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
 
     useEffect(() => {
         const speedInterval = setInterval(() => {
-            const nextValue = Math.max(0, Number((8 + Math.random() * 32).toFixed(1)));
+            const nextValue = Number((Math.random() * 40).toFixed(1));
             const nextValues = {speed: nextValue, cadence: nextValue};
             latestValues.current = nextValues;
             setValues(nextValues);
@@ -115,9 +119,8 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         const sendInterval = setInterval(() => {
             const conn = hubConnection.current;
             if (conn?.state === signalR.HubConnectionState.Connected) {
-                const speed = latestValues.current.speed;
-                const timestamp = new Date().toISOString();
-                conn.invoke('UpdatePlaybackSpeed', gameId, username, speed, 'mobile').catch((err: Error) => {
+                const playbackSpeed = mapKmhToPlaybackSpeed(latestValues.current.speed);
+                conn.invoke('UpdatePlaybackSpeed', gameId, username, playbackSpeed, 'mobile').catch((err: Error) => {
                     setMessage(`Send error: ${err.message}`);
                 });
             }
