@@ -20,7 +20,7 @@ export async function getLobbyByIdUseCase(lobbyId: number) {
     return await getLobbyById(lobbyId);
 }
 
-export async function createLobbyUseCase(videoId: number) {
+export async function createLobbyUseCase(videoId: string) {
     return await createLobby(videoId);
 }
 

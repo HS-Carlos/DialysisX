@@ -45,11 +45,12 @@ public class GamePersistence : IGamePersistence
     {
         var video = new VideoRoute
         {
-            Id = Guid.NewGuid().ToString(), // UUID for PostgreSQL
-            RouteName = dto.Title,
-            Thumbnail = dto.ThumbnailUrl,
-            PlaybackId = dto.Url,
-            Duration = (int)dto.Length
+            Id = Guid.NewGuid().ToString(),
+            RouteName = dto.RouteName,
+            Thumbnail = dto.Thumbnail,
+            PlaybackId = dto.PlaybackId,
+            Duration = (int)dto.Duration,
+            City = dto.City
         };
 
         _db.VideoRoutes.Add(video);

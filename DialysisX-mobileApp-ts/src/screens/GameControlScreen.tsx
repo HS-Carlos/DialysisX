@@ -1,11 +1,13 @@
 import {useEffect, useRef, useState} from 'react';
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import AntDesign from '@expo/vector-icons/AntDesign';
+import * as signalR from '@microsoft/signalr';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
 import {GameControlScreenProps} from './screenTypes';
 import {getStoredUsernameUseCase} from '../useCases/auth/authUseCases';
-import {sendPedalInputUseCase, updateSpeedUseCase} from '../useCases/game/gameUseCases';
+import {apiConfig} from '../config/apiConfig';
+import {memoryStore} from '../api/apiClient/apiClients';
 
 type SpeedValues = {
     speed: number;
@@ -15,19 +17,20 @@ type SpeedValues = {
 export function GameControlScreen({navigation, route}: GameControlScreenProps) {
     const params = route.params;
     const sessionId = params?.sessionId ?? '';
+    const gameId = params?.gameId ?? 0;
     const routeTitle = params?.routeTitle ?? 'Game';
 
     const [username, setUsername] = useState('Patient');
     const [values, setValues] = useState<SpeedValues>({speed: 20, cadence: 20});
     const [message, setMessage] = useState<string | null>(null);
     const latestValues = useRef<SpeedValues>({speed: 20, cadence: 20});
+    const hubConnection = useRef<signalR.HubConnection | null>(null);
 
     useEffect(() => {
         let isMounted = true;
 
         async function loadUsername(): Promise<void> {
             const storedUsername = await getStoredUsernameUseCase();
-
             if (isMounted && storedUsername) {
                 setUsername(storedUsername);
             }
@@ -52,51 +55,63 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
     }, []);
 
     useEffect(() => {
-        if (!sessionId) {
-            return;
-        }
+        if (!gameId || !sessionId) return;
+
+        const token = memoryStore.getAccessToken() ?? '';
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl(`${apiConfig.gameApiBaseUrl}/gamehub`, {
+                accessTokenFactory: () => token,
+            })
+            .withAutomaticReconnect()
+            .build();
+
+        hubConnection.current = connection;
+
+        connection
+            .start()
+            .then(() => {
+                setMessage('Connected');
+                return connection.invoke('JoinGame', gameId, username, username, 'mobile');
+            })
+            .catch((err: Error) => setMessage(`Connection error: ${err.message}`));
+
+        connection.onreconnected(() => setMessage('Reconnected'));
+        connection.onreconnecting(() => setMessage('Reconnecting...'));
+        connection.onclose(() => setMessage('Disconnected'));
+
+        return () => {
+            void connection.stop();
+        };
+    }, [gameId, sessionId, username]);
+
+    useEffect(() => {
+        if (!gameId || !hubConnection.current) return;
 
         const sendInterval = setInterval(() => {
-            void sendCurrentValues();
+            const conn = hubConnection.current;
+            if (conn?.state === signalR.HubConnectionState.Connected) {
+                const speed = latestValues.current.speed;
+                const timestamp = new Date().toISOString();
+                conn.invoke('UpdatePlaybackSpeed', gameId, username, speed, 'mobile').catch((err: Error) => {
+                    setMessage(`Send error: ${err.message}`);
+                });
+            }
         }, 1500);
 
         return () => clearInterval(sendInterval);
-    }, [sessionId, username]);
+    }, [gameId, username]);
 
-    async function sendCurrentValues(): Promise<void> {
-        if (!sessionId) {
-            setMessage('Game session is not active yet.');
+    function sendNow(): void {
+        const conn = hubConnection.current;
+        if (!conn || conn.state !== signalR.HubConnectionState.Connected) {
+            setMessage('Not connected to game hub.');
             return;
         }
-
-        const timestamp = new Date().toISOString();
-        const currentSpeed = latestValues.current.speed;
-        const currentCadence = latestValues.current.cadence;
-
-        const pedalResult = await sendPedalInputUseCase({
-            userId: username,
-            cadence: currentCadence,
-            timestamp,
-            sessionId,
+        const speed = latestValues.current.speed;
+        conn.invoke('UpdatePlaybackSpeed', gameId, username, speed, 'mobile').catch((err: Error) => {
+            setMessage(`Send error: ${err.message}`);
         });
-
-        if (!pedalResult.ok) {
-            setMessage(pedalResult.error.message);
-            return;
-        }
-
-        const speedResult = await updateSpeedUseCase({
-            sessionId,
-            speed: currentSpeed,
-            timestamp,
-        });
-
-        if (!speedResult.ok) {
-            setMessage(speedResult.error.message);
-            return;
-        }
-
-        setMessage('Connected');
     }
 
     return (
@@ -119,7 +134,8 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
                     {message ? <Text style={styles.statusText}>{message}</Text> : null}
 
                     <View style={styles.buttonContainer}>
-                        <CustomButton textColor="#fff" onPress={() => void sendCurrentValues()}>Send now</CustomButton>
+                        <CustomButton textColor="#fff" onPress={sendNow}>Send now</CustomButton>
+                        <CustomButton textColor="#fff" onPress={() => navigation.navigate('LiveResults', {sessionId})}>Leaderboard</CustomButton>
                         <CustomButton border={false} onPress={() => navigation.goBack()} color="transparent">Back</CustomButton>
                     </View>
                 </View>

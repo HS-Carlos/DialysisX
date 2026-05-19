@@ -64,14 +64,14 @@ export function VideoModal({isVisible, setIsVisible, lobby, video, onJoinPress, 
         >
             <View style={styles.backdrop}>
                 <View style={styles.modalCard}>
-                    <Text style={styles.title}>{video?.title ?? `Lobby #${lobby.id}`}</Text>
+                    <Text style={styles.title}>{video?.routeName ?? `Lobby #${lobby.id}`}</Text>
                     <View style={styles.infoContainer}>
                         <Ionicons name="map-outline" size={24} color="white" />
-                        <Text style={styles.infoText}>{video ? `${video.distance} km` : 'Route data missing'}</Text>
+                        <Text style={styles.infoText}>{video ? video.city : 'Route data missing'}</Text>
                     </View>
                     <View style={styles.infoContainer}>
                         <Ionicons name="time-outline" size={24} color="white" />
-                        <Text style={styles.infoText}>{video ? formatDuration(video.length) : 'Unknown'}</Text>
+                        <Text style={styles.infoText}>{video ? formatDuration(video.duration) : 'Unknown'}</Text>
                     </View>
                     <View style={styles.infoContainer}>
                         <Ionicons name="people-outline" size={24} color="white" />

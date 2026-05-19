@@ -24,10 +24,8 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
         modelBuilder.Entity<User>().HasIndex(u => u.PhoneNumber).IsUnique();
 
-        // Brought from GameCoordinator: ENFORCE DATABASE-LEVEL DOUBLE-START PROTECTION
         modelBuilder.Entity<GameHistory>()
-            .HasIndex(g => g.LobbyId)
-            .IsUnique();
+            .HasIndex(g => g.LobbyId);
 
         // RELATIONS
         // 1 game (GameHistory) has N results (GameResults)

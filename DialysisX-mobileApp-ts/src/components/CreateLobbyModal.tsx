@@ -22,7 +22,7 @@ export function CreateLobbyModal({isVisible, setIsVisible, onLobbyCreated}: Crea
     const [videos, setVideos] = useState<GameVideo[]>([]);
     const [message, setMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [creatingVideoId, setCreatingVideoId] = useState<number | null>(null);
+    const [creatingVideoId, setCreatingVideoId] = useState<string | null>(null);
 
     useEffect(() => {
         if (isVisible) {
@@ -63,27 +63,27 @@ export function CreateLobbyModal({isVisible, setIsVisible, onLobbyCreated}: Crea
 
         setMessage(`Lobby created: #${result.value.id}`);
         setIsVisible(false);
-        onLobbyCreated(result.value.id, video.title);
+        onLobbyCreated(result.value.id, video.routeName);
     }
 
     function renderVideo({item}: {item: GameVideo}) {
         return (
             <View style={styles.videoRow}>
                 <ImageBackground
-                    source={item.thumbnailUrl ? {uri: item.thumbnailUrl} : require('../../assets/images/login-bg.jpg')}
+                    source={item.thumbnail ? {uri: item.thumbnail} : require('../../assets/images/login-bg.jpg')}
                     style={styles.thumbnail}
                     imageStyle={styles.thumbnailImage}
                     resizeMode="cover"
                 />
                 <View style={styles.videoInfo}>
-                    <Text style={styles.videoTitle}>{item.title}</Text>
+                    <Text style={styles.videoTitle}>{item.routeName}</Text>
                     <View style={styles.infoRow}>
                         <Ionicons name="time-outline" size={18} color="white" />
-                        <Text style={styles.videoMeta}>{formatLength(item.length)}</Text>
+                        <Text style={styles.videoMeta}>{formatLength(item.duration)}</Text>
                     </View>
                     <View style={styles.infoRow}>
                         <Ionicons name="map-outline" size={18} color="white" />
-                        <Text style={styles.videoMeta}>{item.distance} km</Text>
+                        <Text style={styles.videoMeta}>{item.city}</Text>
                     </View>
                 </View>
                 <Pressable

@@ -11,7 +11,9 @@ export type LibraryScreenProps = NativeStackScreenProps<NavigationParamList, 'Li
 
 export type CameraScreenProps = NativeStackScreenProps<NavigationParamList, 'Camera'>;
 export type ProfileScreenProps = NativeStackScreenProps<NavigationParamList, 'Profile'>;
-export type LiveResultsScreenProps = NativeStackScreenProps<NavigationParamList, 'LiveResults'>;
+export type LiveResultsScreenProps = NativeStackScreenProps<NavigationParamList, 'LiveResults'> & {
+    route: { params?: { sessionId?: string } };
+};
 export type LobbyScreenProps = NativeStackScreenProps<NavigationParamList, 'Lobby'>;
 export type GameControlScreenProps = NativeStackScreenProps<NavigationParamList, 'GameControl'>;
 export type SignupScreenProps = NativeStackScreenProps<NavigationParamList, 'Signup'>;

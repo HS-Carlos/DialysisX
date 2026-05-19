@@ -1,16 +1,16 @@
 export type GameVideo = {
-    id: number;
-    title: string;
-    thumbnailUrl: string;
-    url: string;
-    length: number;
-    distance: number;
+    id: string;
+    routeName: string;
+    thumbnail: string;
+    playbackId: string;
+    duration: number;
+    city: string;
 };
 
 export type CreateLobbyVideoRequest = {
-    title: string;
-    thumbnailUrl: string;
-    url: string;
-    length: number;
-    distance: number;
+    routeName: string;
+    thumbnail: string;
+    playbackId: string;
+    duration: number;
+    city: string;
 };
