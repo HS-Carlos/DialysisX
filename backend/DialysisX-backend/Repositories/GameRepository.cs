@@ -1,6 +1,5 @@
 using Models;
 using Interfaces;
-
 namespace Repositories;
 
 public class GameRepository: IGameRepository
@@ -23,11 +22,15 @@ public class GameRepository: IGameRepository
             VideoId = videoId,
             VideoLength = videoLength,
             OwnerUserId = ownerUserId,
-            UserIds = new List<string> { ownerUserId },
             State = GameState.waiting,
-            UserTimestamps = new Dictionary<string, int> { { ownerUserId, 0 } },
             CreatedAt = DateTime.UtcNow
         };
+
+        game.UserIds.TryAdd(ownerUserId, true);
+        game.UserTimestamps.TryAdd(ownerUserId, 0);
+        game.UserSpeeds.TryAdd(ownerUserId, 1.0);
+        game.UserPositions.TryAdd(ownerUserId, 0);
+
         _games[game.Id] = game;
         return game;
     }
