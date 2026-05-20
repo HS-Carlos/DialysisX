@@ -1,0 +1,17 @@
+appId: host.exp.Exponent
+---
+- launchApp
+- tapOn: "Sign up"
+- assertVisible: "Create an account :"
+- tapOn: "Username"
+- inputText: "newtestuser"
+- tapOn: "Email"
+- inputText: "newtestuser@example.com"
+- tapOn: "12345678"
+- inputText: "12345678"
+- tapOn: "Password"
+- inputText: "Password123"
+- tapOn: "Confirm password"
+- inputText: "Password123"
+- tapOn: "Create"
+- assertVisible: "Login with your credentials:"
