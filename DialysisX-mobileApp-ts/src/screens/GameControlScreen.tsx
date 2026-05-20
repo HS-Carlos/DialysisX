@@ -13,7 +13,7 @@ type SpeedValues = {
     cadence: number;
 };
 
-function mapKmhToPlaybackSpeed(kmh: number): number {
+export function mapKmhToPlaybackSpeed(kmh: number): number {
     return Number((kmh / 20).toFixed(2));
 }
 

@@ -67,7 +67,6 @@ export function Navigator() {
         <NavigationContainer>
             {bootstrapState.status === 'authenticated' ? (
                 <Stack.Navigator initialRouteName="Library" screenOptions={{headerShown: false}}>
-                    <Stack.Screen name="Camera" component={CameraScreen} />
                     <Stack.Screen name="Library">
                         {(props) => (
                             <LibraryScreen
@@ -76,6 +75,7 @@ export function Navigator() {
                             />
                         )}
                     </Stack.Screen>
+                    <Stack.Screen name="Camera" component={CameraScreen} />
                     <Stack.Screen name="Profile" component={ProfileScreen} />
                     <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
                     <Stack.Screen name="Lobby" component={LobbyScreen} />
