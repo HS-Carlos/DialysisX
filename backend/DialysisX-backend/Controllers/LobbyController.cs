@@ -70,6 +70,19 @@ public class LobbyController : ControllerBase
         
         return Created($"/lobby/{game.Id}", game);
     }
+    [HttpPost("leave")]
+    public IActionResult LeaveLobby([FromBody] JoinGameDto leave)
+    {
+        var game = _gameRepository.GetGameById(leave.GameId);
+        if (game == null) return BadRequest("Game not Found!");
+        if (!game.UserIds.Contains(leave.UserId)) return BadRequest("User not in game!");
+
+        game.UserIds.Remove(leave.UserId);
+        game.UserTimestamps.Remove(leave.UserId);
+        game.UserSpeeds.Remove(leave.UserId);
+
+        return Ok(game);
+    }
 
     [HttpGet("active")]
     public IActionResult GetActiveGame()
