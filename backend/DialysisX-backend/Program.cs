@@ -16,10 +16,6 @@ builder.Services.AddOpenApi();
 
 //PostgreSql Config:
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Service to get the videos' metadata
-builder.Services.AddScoped<VideoRouteService>();
-builder.Services.AddSingleton<SelectedVideoService>();
 builder.Services.AddSignalR();
 
 // CORS: allow the React dev server to call the API
@@ -63,6 +59,7 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
+    options.MapInboundClaims = false;
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
@@ -92,6 +89,12 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {

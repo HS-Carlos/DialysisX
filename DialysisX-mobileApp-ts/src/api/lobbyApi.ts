@@ -1,43 +1,57 @@
 import {AppError} from './models/AppError';
 import {Result} from './models/Result';
-import {authenticatedGameApiClient, gameApiClient} from './apiClient/apiClients';
+import {authenticatedGameApiClient, memoryStore} from './apiClient/apiClients';
 import {CreateLobbyRequest} from '../models/CreateLobbyRequest';
 import {CreateLobbyVideoRequest, GameVideo} from '../models/GameVideo';
 import {JoinLobbyRequest, LobbyGame, LobbyStartResponse} from '../models/LobbyGame';
 
-const currentOwnerUserId = 1;
+function getUserIdFromToken(): string {
+    const token = memoryStore.getAccessToken();
+    if (!token) return '';
+    try {
+        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+        const payload = JSON.parse(atob(base64 + pad));
+        return payload.sub ?? '';
+    } catch {
+        return '';
+    }
+}
 
 export function getLobbyVideos(): Promise<Result<GameVideo[], AppError>> {
-    return gameApiClient.getJson<GameVideo[]>('/lobby/videos');
+    return authenticatedGameApiClient.getJson<GameVideo[]>('/lobby/videos');
 }
 
 export function getLobbies(): Promise<Result<LobbyGame[], AppError>> {
-    return gameApiClient.getJson<LobbyGame[]>('/lobby');
+    return authenticatedGameApiClient.getJson<LobbyGame[]>('/lobby');
 }
 
-export function createLobby(videoId: number): Promise<Result<LobbyGame, AppError>> {
+export function createLobby(videoId: string): Promise<Result<LobbyGame, AppError>> {
     const request: CreateLobbyRequest = {
         videoId,
-        ownerUserId: currentOwnerUserId,
+        ownerUserId: getUserIdFromToken(),
     };
 
     return createLobbyWithOwner(request);
 }
 
 export function createLobbyWithOwner(request: CreateLobbyRequest): Promise<Result<LobbyGame, AppError>> {
-    return gameApiClient.postJson<CreateLobbyRequest, LobbyGame>('/lobby', request);
+    return authenticatedGameApiClient.postJson<CreateLobbyRequest, LobbyGame>('/lobby', request);
 }
 
 export function getLobbyById(lobbyId: number): Promise<Result<LobbyGame, AppError>> {
-    return gameApiClient.getJson<LobbyGame>(`/lobby/${lobbyId}`);
+    return authenticatedGameApiClient.getJson<LobbyGame>(`/lobby/${lobbyId}`);
 }
 
 export function joinLobby(request: JoinLobbyRequest): Promise<Result<LobbyGame, AppError>> {
-    return gameApiClient.postJson<JoinLobbyRequest, LobbyGame>('/lobby/join', request);
+    return authenticatedGameApiClient.postJson<JoinLobbyRequest, LobbyGame>('/lobby/join', {
+        ...request,
+        userId: getUserIdFromToken(),
+    });
 }
 
 export function createLobbyVideo(request: CreateLobbyVideoRequest): Promise<Result<GameVideo, AppError>> {
-    return gameApiClient.postJson<CreateLobbyVideoRequest, GameVideo>('/lobby/videos', request);
+    return authenticatedGameApiClient.postJson<CreateLobbyVideoRequest, GameVideo>('/lobby/videos', request);
 }
 
 export function startLobby(lobbyId: number): Promise<Result<LobbyStartResponse, AppError>> {

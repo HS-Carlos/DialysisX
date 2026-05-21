@@ -19,15 +19,15 @@ export function LibraryVideo({lobby, video, onPress}: LibraryVideoProps) {
     return (
         <Pressable onPress={onPress}>
             <ImageBackground
-                source={video?.thumbnailUrl ? {uri: video.thumbnailUrl} : require('../../assets/images/login-bg.jpg')}
+                source={video?.thumbnail ? {uri: video.thumbnail} : require('../../assets/images/login-bg.jpg')}
                 style={styles.rootContainer}
                 imageStyle={styles.image}
                 resizeMode="cover"
             >
-                <Text style={styles.title}>{video?.title ?? `Lobby #${lobby.id}`}</Text>
+                <Text style={styles.title}>{video?.routeName ?? `Lobby #${lobby.id}`}</Text>
                 <View style={styles.mapContainer}>
                     <Ionicons name="map-outline" size={24} color="white" />
-                    <Text style={styles.lengthText}>{video ? `${video.distance} km` : 'Route missing'}</Text>
+                    <Text style={styles.lengthText}>{video ? video.city : 'Route missing'}</Text>
                 </View>
                 <View style={styles.mapContainer}>
                     <Ionicons name="people-outline" size={22} color="white" />

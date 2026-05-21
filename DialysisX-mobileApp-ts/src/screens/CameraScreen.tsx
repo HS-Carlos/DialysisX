@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {CameraView, type BarcodeScanningResult, useCameraPermissions} from 'expo-camera';
+import {useIsFocused} from '@react-navigation/native';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
 import {CameraScreenProps} from './screenTypes';
@@ -9,6 +10,7 @@ import {qrAuthenticateUseCase} from '../useCases/auth/authUseCases';
 type ScanStatus = 'scanning' | 'authenticating' | 'success' | 'error';
 
 export function CameraScreen({navigation}: CameraScreenProps) {
+    const isFocused = useIsFocused();
     const [permission, requestPermission] = useCameraPermissions();
     const [scanned, setScanned] = useState(false);
     const [scanStatus, setScanStatus] = useState<ScanStatus>('scanning');
@@ -67,10 +69,13 @@ export function CameraScreen({navigation}: CameraScreenProps) {
         }
 
         setScanStatus('success');
+        setTimeout(() => navigation.navigate('Library'), 800);
     }
 
     function handleBack(): void {
-        navigation.goBack();
+        if (navigation.canGoBack()) {
+            navigation.goBack();
+        }
     }
 
     function handleScanAgain(): void {
@@ -108,9 +113,11 @@ export function CameraScreen({navigation}: CameraScreenProps) {
                             </Text>
                         )}
 
-                        <CustomButton border={false} color="transparent" onPress={handleBack}>
-                            Back
-                        </CustomButton>
+                        {navigation.canGoBack() && (
+                            <CustomButton border={false} color="transparent" onPress={handleBack}>
+                                Back
+                            </CustomButton>
+                        )}
                     </View>
                 </SafeAreaView>
             </Background>
@@ -121,12 +128,14 @@ export function CameraScreen({navigation}: CameraScreenProps) {
         <Background>
             <SafeAreaView style={styles.container}>
                 <View style={styles.cameraCard}>
-                    <CameraView
-                        style={StyleSheet.absoluteFill}
-                        facing="back"
-                        barcodeScannerSettings={{barcodeTypes: ['qr']}}
-                        onBarcodeScanned={scanned ? undefined : (result) => void handleBarcodeScanned(result)}
-                    />
+                    {isFocused && (
+                        <CameraView
+                            style={StyleSheet.absoluteFill}
+                            facing="back"
+                            barcodeScannerSettings={{barcodeTypes: ['qr']}}
+                            onBarcodeScanned={scanned ? undefined : (result) => void handleBarcodeScanned(result)}
+                        />
+                    )}
 
                     <View style={styles.overlay}>
                         <Text style={styles.overlayTitle}>
@@ -154,9 +163,11 @@ export function CameraScreen({navigation}: CameraScreenProps) {
                             {(scanStatus === 'error' || scanStatus === 'success') && (
                                 <CustomButton onPress={handleScanAgain}>Scan Again</CustomButton>
                             )}
-                            <CustomButton border={false} color="transparent" textColor="#ffffff" onPress={handleBack}>
-                                Back
-                            </CustomButton>
+                            {navigation.canGoBack() && (
+                                <CustomButton border={false} color="transparent" textColor="#ffffff" onPress={handleBack}>
+                                    Back
+                                </CustomButton>
+                            )}
                         </View>
                     </View>
                 </View>
