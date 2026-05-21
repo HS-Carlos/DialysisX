@@ -2,7 +2,7 @@ const devMachineHost = '192.168.1.244';
 
 const defaultDialysisApiBaseUrl = `http://${devMachineHost}:5218`;
 
-const defaultGameApiBaseUrl = `http://${devMachineHost}:5151`;
+const defaultGameApiBaseUrl = defaultDialysisApiBaseUrl;
 
 function resolveBaseUrl(envValue: string | undefined, fallback: string): string {
     const trimmedValue = envValue?.trim();

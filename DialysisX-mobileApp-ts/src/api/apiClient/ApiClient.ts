@@ -88,7 +88,10 @@ export class ApiClient {
         const text = await response.text().catch(() => '');
         let data: unknown = null;
         let jsonParsed = false;
-        try { if (text) { data = JSON.parse(text); jsonParsed = true; } } catch { /* plain text body */ }
+        try { if (text) { data = JSON.parse(text); jsonParsed = true; } }
+        catch {
+            data = text;
+        }
 
         if (!response.ok) {
             const obj = jsonParsed && data && typeof data === 'object' ? data as Record<string, unknown> : null;

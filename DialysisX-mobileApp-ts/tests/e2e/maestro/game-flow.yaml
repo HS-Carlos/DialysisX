@@ -1,0 +1,16 @@
+appId: host.exp.Exponent
+---
+- launchApp
+- tapOn: "Username"
+- inputText: "testuser"
+- tapOn: "Password"
+- inputText: "Password123"
+- tapOn: "Login"
+- assertVisible: "Library:"
+- tapOn: "Demo Route"
+- tapOn: "Join"
+- assertVisible: "Lobby"
+- tapOn: "Start Game"
+- assertVisible: "km/h"
+- tapOn: "Back"
+- assertVisible: "Library:"

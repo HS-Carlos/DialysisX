@@ -43,22 +43,24 @@ public class GameHistoryRepository : IGameHistoryRepository
     }
 
     public async Task<List<LeaderboardEntryDto>> GetGlobalLeaderboardAsync(int limit = 10)
-{
-        return await _context.Users
-        .Select(u => new LeaderboardEntryDto
-        {
-            UserId = u.Id,
-            Username = u.Username,
-            // guard against null collections (translated to SQL safely)
-            SessionsPlayed = (u.GameResults != null ? u.GameResults.Count() : 0),
-            // protect against null GameHistory references inside GameResults
-            TotalKilometers = u.GameResults != null
-                ? (u.GameResults.Sum(gr => (float?)(gr.GameHistory != null ? gr.GameHistory.Kilometers : 0f)) ?? 0f)
-                : 0f
-        })
-        .Where(x => x.TotalKilometers > 0) // Only people that have played
-        .OrderByDescending(x => x.TotalKilometers)
-        .Take(limit)
-        .ToListAsync();
-}
+    {
+        return await (
+                from result in _context.GameResults
+                join user in _context.Users on result.UserId equals user.Id
+                join history in _context.GameHistories on result.GameHistoryId equals history.Id
+                group history by new { user.Id, user.Username }
+                into playerGames
+                select new LeaderboardEntryDto
+                {
+                    UserId = playerGames.Key.Id,
+                    Username = playerGames.Key.Username,
+                    SessionsPlayed = playerGames.Count(),
+                    TotalKilometers = playerGames.Sum(history => history.Kilometers)
+                }
+            )
+            .Where(player => player.TotalKilometers > 0)
+            .OrderByDescending(player => player.TotalKilometers)
+            .Take(limit)
+            .ToListAsync();
+    }
 }

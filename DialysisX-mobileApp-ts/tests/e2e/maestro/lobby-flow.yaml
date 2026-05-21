@@ -1,0 +1,15 @@
+appId: host.exp.Exponent
+---
+- launchApp
+- tapOn: "Username"
+- inputText: "testuser"
+- tapOn: "Password"
+- inputText: "Password123"
+- tapOn: "Login"
+- assertVisible: "Library:"
+- tapOn:
+    text: "add"
+    optional: true
+- assertVisible: "Create lobby:"
+- tapOn: "Create"
+- assertVisible: "Lobby"

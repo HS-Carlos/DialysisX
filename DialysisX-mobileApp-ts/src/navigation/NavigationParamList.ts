@@ -3,7 +3,7 @@ export type NavigationParamList = {
     Signup: undefined;
     Library: undefined;
     Profile: undefined;
-    LiveResults: { sessionId?: string } | undefined;
+    Leaderboard: undefined;
     Camera: undefined;
     Lobby: {
         lobbyId?: number;

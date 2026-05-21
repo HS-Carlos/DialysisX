@@ -6,7 +6,13 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "jest",
+    "test:unit": "jest tests/unit",
+    "test:usecases": "jest tests/useCases",
+    "test:components": "jest tests/components",
+    "test:navigation": "jest tests/navigation",
+    "test:integration": "jest tests/integration"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -29,7 +35,12 @@
     "react-native-web": "^0.21.2"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^13.3.3",
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.2.10",
+    "jest": "^29.7.0",
+    "jest-expo": "^55.0.18",
+    "react-test-renderer": "^19.2.0",
     "typescript": "~5.9.2"
   },
   "private": true

@@ -56,7 +56,7 @@ export function SettingsModal({
                             icon={<MaterialIcons name="leaderboard" size={24} color="black" />}
                             onPress={() => closeAndRun(onLeaderBoardPress)}
                         >
-                            Live results
+                            Leaderboard
                         </SettingMenuButton>
 
                         <SettingMenuButton
