@@ -9,7 +9,10 @@ function getUserIdFromToken(): string {
     const token = memoryStore.getAccessToken();
     if (!token) return '';
     try {
-        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const tokenPayload = token.split('.')[1];
+        if (!tokenPayload) return '';
+
+        const base64 = tokenPayload.replace(/-/g, '+').replace(/_/g, '/');
         const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
         const payload = JSON.parse(atob(base64 + pad));
         return payload.sub ?? '';

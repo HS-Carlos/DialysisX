@@ -1,6 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import AntDesign from '@expo/vector-icons/AntDesign';
 import * as signalR from '@microsoft/signalr';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
@@ -13,6 +12,10 @@ type SpeedValues = {
     speed: number;
     cadence: number;
 };
+
+export function mapKmhToPlaybackSpeed(kmh: number): number {
+    return Number((kmh / 20).toFixed(2));
+}
 
 export function GameControlScreen({navigation, route}: GameControlScreenProps) {
     const params = route.params;
@@ -45,7 +48,7 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
 
     useEffect(() => {
         const speedInterval = setInterval(() => {
-            const nextValue = Math.max(0, Number((8 + Math.random() * 32).toFixed(1)));
+            const nextValue = Number((Math.random() * 40).toFixed(1));
             const nextValues = {speed: nextValue, cadence: nextValue};
             latestValues.current = nextValues;
             setValues(nextValues);
@@ -58,30 +61,55 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         if (!gameId || !sessionId) return;
 
         const token = memoryStore.getAccessToken() ?? '';
+        let shouldStopConnection = false;
 
         const connection = new signalR.HubConnectionBuilder()
             .withUrl(`${apiConfig.gameApiBaseUrl}/gamehub`, {
                 accessTokenFactory: () => token,
+                transport: signalR.HttpTransportType.WebSockets,
+                skipNegotiation: true,
             })
             .withAutomaticReconnect()
             .build();
 
         hubConnection.current = connection;
 
-        connection
-            .start()
-            .then(() => {
-                setMessage('Connected');
-                return connection.invoke('JoinGame', gameId, username, username, 'mobile');
-            })
-            .catch((err: Error) => setMessage(`Connection error: ${err.message}`));
+        async function startConnection(): Promise<void> {
+            try {
+                await connection.start();
 
-        connection.onreconnected(() => setMessage('Reconnected'));
+                if (shouldStopConnection) {
+                    await connection.stop();
+                    return;
+                }
+
+                setMessage('Connected');
+                await connection.invoke('JoinGame', gameId, username, username, 'mobile');
+            } catch (err) {
+                if (shouldStopConnection) {
+                    return;
+                }
+
+                const error = err instanceof Error ? err.message : 'Unknown SignalR error';
+                setMessage(`Connection error: ${error}`);
+            }
+        }
+
+        connection
+            .onreconnected(() => setMessage('Reconnected'));
+
         connection.onreconnecting(() => setMessage('Reconnecting...'));
         connection.onclose(() => setMessage('Disconnected'));
 
+        void startConnection();
+
         return () => {
-            void connection.stop();
+            shouldStopConnection = true;
+            hubConnection.current = null;
+
+            if (connection.state !== signalR.HubConnectionState.Disconnected) {
+                void connection.stop().catch(() => undefined);
+            }
         };
     }, [gameId, sessionId, username]);
 
@@ -91,9 +119,8 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         const sendInterval = setInterval(() => {
             const conn = hubConnection.current;
             if (conn?.state === signalR.HubConnectionState.Connected) {
-                const speed = latestValues.current.speed;
-                const timestamp = new Date().toISOString();
-                conn.invoke('UpdatePlaybackSpeed', gameId, username, speed, 'mobile').catch((err: Error) => {
+                const playbackSpeed = mapKmhToPlaybackSpeed(latestValues.current.speed);
+                conn.invoke('UpdatePlaybackSpeed', gameId, username, playbackSpeed, 'mobile').catch((err: Error) => {
                     setMessage(`Send error: ${err.message}`);
                 });
             }
@@ -102,16 +129,15 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         return () => clearInterval(sendInterval);
     }, [gameId, username]);
 
-    function sendNow(): void {
-        const conn = hubConnection.current;
-        if (!conn || conn.state !== signalR.HubConnectionState.Connected) {
-            setMessage('Not connected to game hub.');
-            return;
+    async function handleBack(): Promise<void> {
+        const connection = hubConnection.current;
+        hubConnection.current = null;
+
+        if (connection && connection.state !== signalR.HubConnectionState.Disconnected) {
+            await connection.stop().catch(() => undefined);
         }
-        const speed = latestValues.current.speed;
-        conn.invoke('UpdatePlaybackSpeed', gameId, username, speed, 'mobile').catch((err: Error) => {
-            setMessage(`Send error: ${err.message}`);
-        });
+
+        navigation.navigate('Library');
     }
 
     return (
@@ -120,9 +146,6 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
                 <View style={styles.backgroundContainer}>
                     <View style={styles.top}>
                         <Text style={styles.title}>{routeTitle}</Text>
-                        <CustomButton border={false} onPress={() => navigation.goBack()} color="transparent">
-                            <AntDesign name="rollback" size={24} color="black" />
-                        </CustomButton>
                     </View>
 
                     <View style={styles.speedContainer}>
@@ -134,9 +157,7 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
                     {message ? <Text style={styles.statusText}>{message}</Text> : null}
 
                     <View style={styles.buttonContainer}>
-                        <CustomButton textColor="#fff" onPress={sendNow}>Send now</CustomButton>
-                        <CustomButton textColor="#fff" onPress={() => navigation.navigate('LiveResults', {sessionId})}>Leaderboard</CustomButton>
-                        <CustomButton border={false} onPress={() => navigation.goBack()} color="transparent">Back</CustomButton>
+                        <CustomButton border={false} onPress={() => void handleBack()} color="transparent">Back</CustomButton>
                     </View>
                 </View>
             </SafeAreaView>

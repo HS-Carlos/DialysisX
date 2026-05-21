@@ -9,7 +9,7 @@ import {LoginScreen} from '../screens/LoginScreen';
 import {LibraryScreen} from '../screens/LibraryScreen';
 import {CameraScreen} from '../screens/CameraScreen';
 import {ProfileScreen} from '../screens/ProfileScreen';
-import {LiveResultsScreen} from '../screens/LeaderboardScreen';
+import {LeaderboardScreen} from '../screens/LeaderboardScreen';
 import {GameControlScreen} from '../screens/GameControlScreen';
 import {LobbyScreen} from '../screens/LobbyScreen';
 import {SignUpScreen} from "../screens/signupScreen";
@@ -66,8 +66,7 @@ export function Navigator() {
     return (
         <NavigationContainer>
             {bootstrapState.status === 'authenticated' ? (
-                <Stack.Navigator screenOptions={{headerShown: false}}>
-                    <Stack.Screen name="Camera" component={CameraScreen} />
+                <Stack.Navigator initialRouteName="Library" screenOptions={{headerShown: false}}>
                     <Stack.Screen name="Library">
                         {(props) => (
                             <LibraryScreen
@@ -76,8 +75,9 @@ export function Navigator() {
                             />
                         )}
                     </Stack.Screen>
+                    <Stack.Screen name="Camera" component={CameraScreen} />
                     <Stack.Screen name="Profile" component={ProfileScreen} />
-                    <Stack.Screen name="LiveResults" component={LiveResultsScreen} />
+                    <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
                     <Stack.Screen name="Lobby" component={LobbyScreen} />
                     <Stack.Screen name="GameControl" component={GameControlScreen} />
                 </Stack.Navigator>

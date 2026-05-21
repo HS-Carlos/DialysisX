@@ -58,4 +58,3 @@ public class GameHistoryRepository : IGameHistoryRepository
         .Take(limit)
         .ToListAsync();
 }
-}

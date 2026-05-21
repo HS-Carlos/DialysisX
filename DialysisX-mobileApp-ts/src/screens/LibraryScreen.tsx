@@ -157,7 +157,7 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
                     isVisible={isSettingOpened}
                     setIsVisible={setIsSettingOpened}
                     onProfilePress={() => navigation.navigate('Profile')}
-                    onLeaderBoardPress={() => navigation.navigate('LiveResults')}
+                    onLeaderBoardPress={() => navigation.navigate('Leaderboard')}
                     onScanQrPress={() => navigation.navigate('Camera')}
                     onLogoutPress={() => {
                         void logout();

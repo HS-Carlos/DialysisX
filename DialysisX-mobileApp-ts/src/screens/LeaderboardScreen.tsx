@@ -3,52 +3,44 @@ import {FlatList, SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
-import {LiveResultEntry} from '../models/LeaderboardResult';
-import {LiveResultsScreenProps} from './screenTypes';
-import {getLiveResultsUseCase} from '../useCases/liveResults/liveResultsUseCases';
+import {LeaderboardEntry} from '../models/LeaderboardResult';
+import {LeaderboardScreenProps} from './screenTypes';
+import {getLeaderboardUseCase} from '../useCases/leaderboard/leaderboardUseCases';
 
-export function LiveResultsScreen({navigation, route}: LiveResultsScreenProps) {
-    const sessionId = route.params?.sessionId;
-
-    const [entries, setEntries] = useState<LiveResultEntry[]>([]);
-    const [message, setMessage] = useState('Loading live results...');
+export function LeaderboardScreen({navigation}: LeaderboardScreenProps) {
+    const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+    const [message, setMessage] = useState('Loading leaderboard...');
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
-        void loadLiveResults();
+        void loadLeaderboard();
     }, []);
 
-    async function loadLiveResults(): Promise<void> {
-        if (!sessionId) {
-            setMessage('No active session. Start a game to see live results.');
-            setEntries([]);
-            return;
-        }
-
+    async function loadLeaderboard(): Promise<void> {
         setIsLoading(true);
-        setMessage('Loading live results...');
+        setMessage('Loading leaderboard...');
 
-        const liveResultsResult = await getLiveResultsUseCase(sessionId);
+        const leaderboardResult = await getLeaderboardUseCase();
 
         setIsLoading(false);
 
-        if (!liveResultsResult.ok) {
-            setMessage(liveResultsResult.error.message);
+        if (!leaderboardResult.ok) {
+            setMessage(leaderboardResult.error.message);
             return;
         }
 
-        setEntries(liveResultsResult.value.entries ?? []);
-        setMessage((liveResultsResult.value.entries?.length ?? 0) > 0 ? 'Live results' : 'No results yet.');
+        setEntries(leaderboardResult.value);
+        setMessage(leaderboardResult.value.length > 0 ? 'Leaderboard' : 'No leaderboard results yet.');
     }
 
-    function renderEntry({item}: {item: LiveResultEntry}) {
+    function renderEntry({item, index}: {item: LeaderboardEntry; index: number}) {
         return (
             <View style={styles.entryRow}>
-                <Text style={styles.rank}>#{item.rank}</Text>
+                <Text style={styles.rank}>#{index + 1}</Text>
                 <View style={styles.entryInfo}>
-                    <Text style={styles.name}>{item.displayName || item.userId}</Text>
+                    <Text style={styles.name}>{item.username}</Text>
                     <Text style={styles.meta}>
-                        Speed {item.speed.toFixed(1)} - Distance {item.position.toFixed(1)} m
+                        {item.totalKilometers.toFixed(1)} km - {item.sessionsPlayed} sessions
                     </Text>
                 </View>
             </View>
@@ -59,7 +51,7 @@ export function LiveResultsScreen({navigation, route}: LiveResultsScreenProps) {
         <Background>
             <SafeAreaView style={styles.container}>
                 <View style={styles.headerRow}>
-                    <Text style={styles.title}>Live Results:</Text>
+                    <Text style={styles.title}>Leaderboard:</Text>
                     <CustomButton border={false} onPress={() => navigation.goBack()} color="transparent">
                         <AntDesign name="rollback" size={24} color="black" />
                     </CustomButton>
@@ -68,18 +60,18 @@ export function LiveResultsScreen({navigation, route}: LiveResultsScreenProps) {
                 <View style={styles.card}>
                     <View style={styles.actions}>
                         <Text style={styles.status}>{message}</Text>
-                        <CustomButton textColor="#fff" onPress={() => void loadLiveResults()}>
+                        <CustomButton textColor="#fff" onPress={() => void loadLeaderboard()}>
                             {isLoading ? 'Loading...' : 'Refresh'}
                         </CustomButton>
                     </View>
 
                     <FlatList
                         data={entries}
-                        keyExtractor={(item, index) => `${item.userId}-${item.rank}-${index}`}
+                        keyExtractor={(item, index) => `${item.userId}-${index}`}
                         contentContainerStyle={styles.listContent}
                         renderItem={renderEntry}
                         ListEmptyComponent={
-                            <Text style={styles.emptyText}>No live results to show.</Text>
+                            <Text style={styles.emptyText}>No leaderboard results to show.</Text>
                         }
                     />
                 </View>
