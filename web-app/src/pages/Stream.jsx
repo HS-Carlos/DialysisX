@@ -14,8 +14,6 @@ function getUserIdFromToken(token) {
 
 function Stream() {
     const playerRef = useRef(null)
-    const hubConnRef = useRef(null)
-    const lastSentTime = useRef(0)
 
     // Wait for the server to assign a game and video
     const [session, setSession] = useState(null) // { gameId: string, playbackId: string }
@@ -49,6 +47,9 @@ function Stream() {
         const username = sessionStorage.getItem('username') ?? ''
         const userId = getUserIdFromToken(token)
 
+        let connection = null
+        let pollingInterval = null // <-- Add this to track the interval
+
         const initializeFlow = async () => {
             // First: Check if a game is ALREADY running
             const activeSession = await fetchActiveSession()
@@ -56,65 +57,77 @@ function Stream() {
                 setSession(activeSession)
             }
 
-            // Second: Connect to SignalR
-            const connection = new signalR.HubConnectionBuilder()
+            // Second: Connect to SignalR to listen for real-time events
+            connection = new signalR.HubConnectionBuilder()
                 .withUrl('/gamehub', { accessTokenFactory: () => token })
                 .withAutomaticReconnect()
                 .build()
-                
-            hubConnRef.current = connection
 
-            // Update local state and map speed values to playback rate (Assuming ~20km/h is 1x speed)
+            // Handle speed updates (sent from mobile via coordinator)
             connection.on('UpdatePlaybackSpeed', (speed) => {
                 if (playerRef.current) {
-                    playerRef.current.playbackRate = Math.max(0.25, Math.min(2.0, speed / 20))
+                    playerRef.current.playbackRate = Math.max(0.25, Math.min(2.0, speed))
                 }
-                setCurrentSpeed(Math.round(speed))
             })
 
-            // Backend sends dictionary of all current timestamps. Calculate position vs others
-            connection.on('UpdateTimestamps', (timestamps) => {
-                const myTime = timestamps[userId] || 0
-                let rank = 1
-                for (const uid in timestamps) {
-                    if (timestamps[uid] > myTime) {
-                        rank++
-                    }
-                }
-                setRacePosition(rank)
+            // Telemetry formatting
+            connection.on('UpdateTelemetry', (data) => {
+                if (data.position !== undefined) setRacePosition(data.position)
+                if (data.progress !== undefined) setProgressPercentage(Math.max(0, Math.min(100, data.progress)))
+                if (data.speedKmH !== undefined) setCurrentSpeed(data.speedKmH)
             })
 
             // When the lobby owner clicks Start Game
             connection.on('GameStarted', async (gameId) => {
                 console.log(`GameStarted event received for gameId: ${gameId}. Fetching video info...`)
+                // The Hub only gives us the gameId. Fetch the playbackId from the backend.
                 const newSession = await fetchActiveSession()
                 if (newSession) {
                     setSession(newSession)
+                    // Now that we have the session UI active, join the SignalR game group
                     connection.invoke('JoinGame', newSession.gameId, userId, username, 'browser').catch(console.error)
                 }
             })
 
-            // Cleanup when game finishes
-            connection.on('GameFinished', (gameId) => {
-                console.log(`Game ${gameId} has finished!`)
-            })
-
             await connection.start()
-                .then(() => {
-                    console.log("Connected to GameHub.")
-                    if (activeSession) {
+                .then(() => console.log("Connected to GameHub."))
+                .catch(console.error)
+
+            // Create a small helper function trying to join the active session
+            const tryJoinActiveGame = async () => {
+                const activeSession = await fetchActiveSession()
+                if (activeSession) {
+                    setSession(activeSession) // This automatically updates the screen UI
+                    // Now that we know the ID, join the specific game chat group
+                    if (connection.state === signalR.HubConnectionState.Connected) {
                         connection.invoke('JoinGame', activeSession.gameId, userId, username, 'browser').catch(console.error)
                     }
-                })
-                .catch(console.error)
+                    return true 
+                }
+                return false
+            }
+
+            // Fire it once instantly 
+            const foundOnLoad = await tryJoinActiveGame()
+
+            // If not found yet, start checking the backend every 3 seconds
+            if (!foundOnLoad) {
+                pollingInterval = setInterval(async () => {
+                    const foundNow = await tryJoinActiveGame()
+                    if (foundNow) {
+                        // Game started! Clear the interval so we stop asking
+                        clearInterval(pollingInterval)
+                    }
+                }, 1500)
+            }
         }
 
         initializeFlow()
 
+        // Important: cleanup the interval and connection if the user leaves the page early
         return () => {
-            if (hubConnRef.current) {
-                hubConnRef.current.stop()
-            }
+            if (pollingInterval) clearInterval(pollingInterval)
+            if (connection) connection.stop()
         }
     }, [])
 
@@ -131,12 +144,13 @@ function Stream() {
             width: '100vw', 
             height: '100vh', 
             overflow: 'hidden', 
-            position: 'absolute', 
+            position: 'absolute', // Ensures it covers the entire window
             top: 0, 
             left: 0, 
             backgroundColor: '#000' 
         }}>
             
+            {/* Player Container: Takes full screen, pointer-events: none to ignore all touches/clicks */}
             <div style={{ width: '100%', height: '100%', pointerEvents: 'none' }}>
                 <MuxPlayer
                     ref={playerRef}
@@ -145,26 +159,6 @@ function Stream() {
                     autoPlay
                     muted
                     nohotkeys={true}
-                    onTimeUpdate={(e) => {
-                        const currentTime = e.target.currentTime;
-                        const duration = e.target.duration;
-                        
-                        // Update UI bar based on total completion automatically
-                        if (duration) {
-                            setProgressPercentage((currentTime / duration) * 100);
-                        }
-                        
-                        // Broadcast timestamp roughly every 2 seconds to the rest of the players
-                        const currentSec = Math.floor(currentTime);
-                        if (currentSec !== lastSentTime.current && currentSec % 2 === 0) {
-                            lastSentTime.current = currentSec;
-                            const userId = getUserIdFromToken(sessionStorage.getItem('token'));
-                            
-                            if (hubConnRef.current?.state === signalR.HubConnectionState.Connected) {
-                                hubConnRef.current.invoke('UpdateVideoTimestamp', session.gameId, userId, currentSec, 'browser').catch(console.error);
-                            }
-                        }
-                    }}
                     style={{ 
                         width: '100%', 
                         height: '100%', 
@@ -174,6 +168,7 @@ function Stream() {
                 />
             </div>
 
+            {/* UI Overlay */}
             <div style={{
                 position: 'absolute',
                 top: 0,
@@ -190,12 +185,15 @@ function Stream() {
                 justifyContent: 'space-between', 
                 pointerEvents: 'none' 
             }}>
-                <div style={{ fontSize: '3rem', fontWeight: 'bold', textShadow: '2px 2px 4px rgba(0,0,0,0.7)' }}>
-                    P{racePosition}
+                {/* Current Position */}
+                <div style={{ fontSize: '3rem', fontWeight: 'bold', marginBottom: '10px', textShadow: '2px 2px 4px rgba(0,0,0,0.7)' }}>
+                    {racePosition}
                 </div>
 
+                {/* Progress Bar and Speed Indicator */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px', width: '100%' }}>
                     
+                    {/* Progress Bar */}
                     <div style={{ 
                         flexGrow: 1, 
                         height: '6px', 
@@ -204,6 +202,7 @@ function Stream() {
                         borderRadius: '3px',
                         boxShadow: '0 2px 4px rgba(0,0,0,0.5)'
                     }}>
+                        {/* Progress Point */}
                         <div style={{
                             width: '16px',
                             height: '16px',
@@ -218,7 +217,8 @@ function Stream() {
                         }} />
                     </div>
 
-                    <div style={{ fontSize: '1.5rem', fontWeight: '600', textShadow: '1px 1px 3px rgba(0,0,0,0.7)', whiteSpace: 'nowrap' }}>
+                    {/* Speed Indicator */}
+                    <div style={{ fontSize: '1.5rem', fontWeight: '600', textShadow: '1px 1px 3px rgba(0,0,0,0.7)' }}>
                         {currentSpeed} km/h
                     </div>
                 </div>
