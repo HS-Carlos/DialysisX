@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 using System.Security.Claims;
 using Interfaces;
 using DTOs;
+using Hubs;
 using Models;
 
 namespace Controllers;
@@ -16,12 +18,15 @@ public class LobbyController : ControllerBase
     private readonly IGameRepository _gameRepository;
     private readonly IGamePersistence _persistence;
     private readonly IGameService _gameService;
+    private readonly IHubContext<GameHub> _hubContext;
 
-    public LobbyController(IGameRepository gameRepository, IGamePersistence persistence, IGameService gameService)
+    public LobbyController(IGameRepository gameRepository, IGamePersistence persistence, IGameService gameService, IHubContext<GameHub> hubContext)
     {
         _gameRepository = gameRepository;
         _persistence = persistence;
         _gameService = gameService;
+        _hubContext = hubContext;
+
     }
 
     [HttpGet("")]
@@ -57,16 +62,18 @@ public class LobbyController : ControllerBase
     {
         var game = _gameRepository.GetGameById(join.GameId);
         if (game == null) return BadRequest("Game not Found!");
-        if (game.State.ToString() == "started") return BadRequest("Game has already started!");
-        if (game.State.ToString() == "finished") return BadRequest("Game has already finished!");
-        if (game.UserIds.Count >= MaxPlayersPerGame) return BadRequest("Game is full!");
-        if (game.UserIds.Contains(join.UserId)) return Ok(game);
+        lock (game)
+        {
+            if (game.State == GameState.started) return BadRequest("Game has already started!");
+            if (game.State == GameState.finished) return BadRequest("Game has already finished!");
+            if (game.UserIds.Count >= MaxPlayersPerGame) return BadRequest("Game is full!");
+            if (game.UserIds.ContainsKey(join.UserId)) return BadRequest("User already in the game!");
 
-        game.UserIds.Add(join.UserId);
-        game.UserTimestamps[join.UserId] = 0;
-        
-        // Es buena práctica inicializar la velocidad por defecto también
-        game.UserSpeeds[join.UserId] = 1.0; 
+            game.UserIds.TryAdd(join.UserId, true);
+            game.UserTimestamps[join.UserId] = 0;
+            game.UserSpeeds[join.UserId] = 1.0;
+            game.UserPositions[join.UserId] = 0;
+        }
         
         return Created($"/lobby/{game.Id}", game);
     }
@@ -117,5 +124,29 @@ public class LobbyController : ControllerBase
         catch (KeyNotFoundException) { return NotFound(); }
         catch (UnauthorizedAccessException) { return Forbid(); }
         catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
+    }
+
+    [Authorize]
+    [HttpPost("{lobbyId}/leave")]
+    public async Task<IActionResult> LeaveLobby(int lobbyId)
+    {
+        var userIdClaim = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+        
+        if (string.IsNullOrEmpty(userIdClaim)) 
+            return Unauthorized();
+
+        var success = _gameService.LeaveGame(lobbyId, userIdClaim);
+        if (!success) return BadRequest("Cannot leave game. Game not found or user not in lobby.");
+
+        var game = _gameRepository.GetGameById(lobbyId);
+
+        // Notify through SignalR to remaining users if lobby still exists
+        if (game != null)
+        {
+            // Send the UserID that left and the new lobby owner id (if it changed)
+            await _hubContext.Clients.Group($"game-{lobbyId}").SendAsync("UserLeft", userIdClaim, game.OwnerUserId);
+        }
+
+        return Ok(new { message = "Successfully left the lobby." });
     }
 }
