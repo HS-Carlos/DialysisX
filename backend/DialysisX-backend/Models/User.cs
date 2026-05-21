@@ -10,6 +10,7 @@ public class User
     public string Email { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
+    public double TotalKilometers { get; set; } = 0.0;
     
     // Changed List<GameHistory> to ICollection<GameResult>.
     // This way SQL knows that a user has a history of "Results" (1-M relationship).

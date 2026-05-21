@@ -20,11 +20,18 @@ public class GamePersistence : IGamePersistence
         if (game == null) return;
 
         var history = await _db.GameHistories.FirstOrDefaultAsync(h => h.LobbyId == game.Id);
+        var video = await _db.VideoRoutes.FirstOrDefaultAsync(v => v.Id == game.VideoId);
+        var kilometers = video?.Distance ?? history?.Kilometers ?? 0d;
+        var finishedAt = DateTime.UtcNow;
+        var duration = game.StartedAt.HasValue
+            ? (int)Math.Max(0, (finishedAt - game.StartedAt.Value).TotalSeconds)
+            : history?.Duration ?? 0;
 
         if (history != null)
         {
-            history.EndTime = DateTime.UtcNow;
-            _db.GameHistories.Update(history);
+            history.EndTime = finishedAt;
+            history.Kilometers = kilometers;
+            history.Duration = duration;
         }
         else 
         {
@@ -33,9 +40,24 @@ public class GamePersistence : IGamePersistence
                 LobbyId = game.Id,
                 VideoRouteId = game.VideoId.ToString(),
                 StartTime = game.StartedAt ?? DateTime.UtcNow,
-                EndTime = DateTime.UtcNow
+                EndTime = finishedAt,
+                Kilometers = kilometers,
+                Duration = duration
             };
             _db.GameHistories.Add(newHistory);
+        }
+
+        if (kilometers > 0)
+        {
+            var participantIds = game.UserIds.Keys.ToList();
+            var users = await _db.Users
+                .Where(u => participantIds.Contains(u.Id))
+                .ToListAsync();
+
+            foreach (var user in users)
+            {
+                user.TotalKilometers += kilometers;
+            }
         }
 
         await _db.SaveChangesAsync();
