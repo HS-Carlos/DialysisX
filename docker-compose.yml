@@ -1,32 +1,72 @@
 services:
-  api-gateway:
-    build:
-      context: ./backend
-      dockerfile: ApiGateway/Dockerfile
-    ports:
-      - "8080:8080"
+  postgres:
+    image: postgres:16-alpine
+    container_name: dialysisx-postgres
     environment:
-      - ASPNETCORE_URLS=http://+:8080
-    depends_on:
-      - game-engine
+      POSTGRES_DB: dialysisx
+      POSTGRES_USER: dialysisx
+      POSTGRES_PASSWORD: dialysisx_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - dialysisx_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dialysisx -d dialysisx"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   game-engine:
     build:
       context: ./backend
       dockerfile: DialysisX-backend/Dockerfile
+    container_name: dialysisx-game-engine
     ports:
       - "7000:7000"
       - "9000:9000/udp"
     environment:
-      - ASPNETCORE_URLS=http://+:7000
-      - ConnectionStrings__DefaultConnection=${POSTGRES_CONNECTION_STRING}
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:7000
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=dialysisx;Username=dialysisx;Password=dialysisx_dev_password
+      JwtSettings__Issuer: DialysisX_Backend
+      JwtSettings__Audience: DialysisX_Clients
+      JwtSettings__Key: CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_AT_LEAST_32_CHARS
+      JwtSettings__ExpirationMinutes: 120
+      Cors__AllowedOrigins__0: http://localhost:5173
+      Cors__AllowedOrigins__1: http://localhost:8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: ./backend
+      dockerfile: ApiGateway/Dockerfile
+    container_name: dialysisx-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      JwtSettings__Issuer: DialysisX_Backend
+      JwtSettings__Audience: DialysisX_Clients
+      JwtSettings__Key: CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_AT_LEAST_32_CHARS
+      ReverseProxy__Clusters__backend__Destinations__game-engine__Address: http://game-engine:7000/
+      Cors__AllowedOrigins__0: http://localhost:5173
+      Cors__AllowedOrigins__1: http://localhost:8081
+    depends_on:
+      - game-engine
 
   web-app:
     build:
       context: ./web-app
       args:
-        - VITE_API_BASE_URL=http://localhost:8080
+        VITE_API_BASE_URL: ""
+    container_name: dialysisx-web-app
     ports:
       - "5173:5173"
     depends_on:
       - api-gateway
+
+volumes:
+  dialysisx_pgdata:
