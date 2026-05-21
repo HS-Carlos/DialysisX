@@ -50,11 +50,8 @@ public class GameHistoryRepository : IGameHistoryRepository
             UserId = u.Id,
             Username = u.Username,
             // guard against null collections (translated to SQL safely)
-            SessionsPlayed = (u.GameResults != null ? u.GameResults.Count() : 0),
-            // protect against null GameHistory references inside GameResults
-            TotalKilometers = u.GameResults != null
-                ? (u.GameResults.Sum(gr => (float?)(gr.GameHistory != null ? gr.GameHistory.Kilometers : 0f)) ?? 0f)
-                : 0f
+            SessionsPlayed = u.GameResults != null ? u.GameResults.Count() : 0,
+            TotalKilometers = u.TotalKilometers
         })
         .Where(x => x.TotalKilometers > 0) // Only people that have played
         .OrderByDescending(x => x.TotalKilometers)

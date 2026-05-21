@@ -107,6 +107,9 @@ namespace DialysisX_backend.Migrations
                     b.Property<DateTime?>("RefreshTokenExpiryTime")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<double>("TotalKilometers")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasColumnType("text");
@@ -132,6 +135,9 @@ namespace DialysisX_backend.Migrations
 
                     b.Property<string>("City")
                         .HasColumnType("text");
+
+                    b.Property<double>("Distance")
+                        .HasColumnType("double precision");
 
                     b.Property<int>("Duration")
                         .HasColumnType("integer");

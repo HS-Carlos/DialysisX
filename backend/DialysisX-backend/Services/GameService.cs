@@ -70,10 +70,12 @@ public class GameService : IGameService
     }
 
     //This service is to leave the game before or during the game (securely)
-    public bool LeaveGame(int gameId, string userId) 
+    public async Task<bool> LeaveGame(int gameId, string userId) 
     {
         var game = _gameRepository.GetGameById(gameId);
         if (game is null) return false;
+
+        bool shouldClose = false;
 
         lock (game)
         {
@@ -86,7 +88,7 @@ public class GameService : IGameService
 
             if (game.UserIds.Count == 0)
             {
-                CloseGame(gameId);
+                shouldClose = true;
             }
             else if (game.OwnerUserId == userId)
             {
@@ -96,21 +98,30 @@ public class GameService : IGameService
 
         _connectionManager.RemoveConnections(new List<string> { userId });
 
+        if (shouldClose)
+        {
+            await CloseGame(gameId);
+        }
+
         return true;
     }
 
-    public bool CloseGame(int gameId)
+    public async Task<bool> CloseGame(int gameId)
     {
         var game = _gameRepository.GetGameById(gameId);
         if (game is null) return false;
 
+        List<string> participantIds;
+
         lock (game)
         {
             game.State = GameState.finished;
-            _persistence.SaveGame(game); 
-            _connectionManager.RemoveConnections(game.UserIds.Keys.ToList());
-            _gameRepository.DeleteGame(gameId);
+            participantIds = game.UserIds.Keys.ToList();
         }
+
+        await _persistence.SaveGame(game);
+        _connectionManager.RemoveConnections(participantIds);
+        _gameRepository.DeleteGame(gameId);
 
         return true;
     }

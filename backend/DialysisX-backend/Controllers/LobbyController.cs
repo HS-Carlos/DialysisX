@@ -122,7 +122,7 @@ public class LobbyController : ControllerBase
         if (string.IsNullOrEmpty(userIdClaim)) 
             return Unauthorized();
 
-        var success = _gameService.LeaveGame(lobbyId, userIdClaim);
+        var success = await _gameService.LeaveGame(lobbyId, userIdClaim);
         if (!success) return BadRequest("Cannot leave game. Game not found or user not in lobby.");
 
         var game = _gameRepository.GetGameById(lobbyId);

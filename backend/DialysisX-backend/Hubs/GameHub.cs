@@ -70,7 +70,7 @@ public class GameHub : Hub, IGameHub
         {
             await Clients.Group($"game-{gameId}")
                 .SendAsync("GameFinished", gameId);
-            GameService.CloseGame(gameId);
+            await GameService.CloseGame(gameId);
             return;
         }
 
