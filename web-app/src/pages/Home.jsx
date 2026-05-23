@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import styles from './Home.module.css';
+import CyclistTransition from '../components/CyclistTransition';
 
 const phrases = [
   'Turn treatment into adventure.',
@@ -9,9 +10,11 @@ const phrases = [
 ];
 
 const Home = () => {
+  const navigate = useNavigate();
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [visible, setVisible] = useState(true);
   const [openStep, setOpenStep] = useState(null);
+  const [transitioning, setTransitioning] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -26,6 +29,14 @@ const Home = () => {
 
   const toggleStep = (index) => {
     setOpenStep(prev => (prev === index ? null : index));
+  };
+
+  const handleEnter = () => {
+    setTransitioning(true);
+  };
+
+  const handleTransitionComplete = () => {
+    navigate('/login');
   };
 
   const steps = [
@@ -61,9 +72,7 @@ const Home = () => {
             DialysisX makes treatment less boring and lonely by turning physical therapy into a game.
             Ride through beautiful 4K virtual worlds alongside your fellow patients.
           </p>
-          <Link to="/login" className={styles.ctaButton}>Get Started</Link>
-          {/* ANIMATION PLACEHOLDER — dialysis patient pedaling figure */}
-          <div className={styles.patientAnimation}></div>
+          <button className={styles.ctaButton} onClick={handleEnter}>Get Started</button>
         </div>
 
         <div className={styles.featuresGrid}>
@@ -111,8 +120,12 @@ const Home = () => {
         <p className={styles.ctaSectionSubtext}>
           Join your ward session and turn treatment time into something worth showing up for.
         </p>
-        <Link to="/login" className={styles.ctaSectionButton}>Enter the Platform</Link>
+        <button className={styles.ctaSectionButton} onClick={handleEnter}>Enter the Platform</button>
       </section>
+
+      {transitioning && (
+        <CyclistTransition onComplete={handleTransitionComplete} />
+      )}
     </>
   );
 };

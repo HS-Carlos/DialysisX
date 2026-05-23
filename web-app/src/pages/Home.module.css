@@ -60,6 +60,8 @@
   font-size: 1.1rem;
   font-weight: 600;
   border-radius: 2rem;
+  border: none;
+  cursor: pointer;
   text-decoration: none;
   transition: background 0.2s, color 0.2s;
   animation: fadeInUp 0.8s ease 0.4s both;
@@ -68,11 +70,6 @@
 .ctaButton:hover {
   background: #001f3f;
   color: #ffffff;
-}
-
-.patientAnimation {
-  /* Placeholder for future SVG/CSS dialysis patient pedaling figure */
-  height: 0;
 }
 
 /* ── FEATURE CARDS ── */
@@ -236,6 +233,8 @@
   font-size: 1.1rem;
   font-weight: 600;
   border-radius: 2rem;
+  border: none;
+  cursor: pointer;
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease;
 }
