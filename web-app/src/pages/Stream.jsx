@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import * as signalR from '@microsoft/signalr'
 import MuxPlayer from '@mux/mux-player-react'
 
@@ -13,9 +14,27 @@ function getUserIdFromToken(token) {
 }
 
 function Stream() {
+    const navigate = useNavigate()
     const playerRef = useRef(null)
     const hubConnRef = useRef(null)
     const lastSentTime = useRef(0)
+
+    const handleLogout = () => {
+        if (hubConnRef.current) hubConnRef.current.stop()
+        sessionStorage.removeItem('token')
+        sessionStorage.removeItem('username')
+        navigate('/login')
+    }
+
+    const logoutButtonStyle = {
+        background: 'rgba(0,0,0,0.45)',
+        border: '1px solid rgba(255,255,255,0.4)',
+        color: 'white',
+        fontSize: '0.9rem',
+        padding: '0.4rem 1rem',
+        borderRadius: '2rem',
+        cursor: 'pointer',
+    }
 
     // Wait for the server to assign a game and video
     const [session, setSession] = useState(null) // { gameId: string, playbackId: string }
@@ -120,8 +139,9 @@ function Stream() {
 
     if (!session) {
         return (
-            <section style={{ padding: '2rem', display: 'flex', justifyContent: 'center', height: '100vh', backgroundColor: '#000', color: '#fff' }}>
+            <section style={{ padding: '2rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#000', color: '#fff', gap: '1.5rem' }}>
                 <p>Waiting for the coordinator to assign a session...</p>
+                <button onClick={handleLogout} style={logoutButtonStyle}>Logout</button>
             </section>
         )
     }
@@ -179,19 +199,24 @@ function Stream() {
                 top: 0,
                 left: 0,
                 width: '100%',
-                height: '100%', 
-                padding: '30px', 
+                height: '100%',
+                padding: '30px',
                 boxSizing: 'border-box',
                 zIndex: 10,
                 color: 'white',
                 fontFamily: 'system-ui, -apple-system, sans-serif',
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'space-between', 
-                pointerEvents: 'none' 
+                justifyContent: 'space-between',
+                pointerEvents: 'none'
             }}>
-                <div style={{ fontSize: '3rem', fontWeight: 'bold', textShadow: '2px 2px 4px rgba(0,0,0,0.7)' }}>
-                    P{racePosition}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div style={{ fontSize: '3rem', fontWeight: 'bold', textShadow: '2px 2px 4px rgba(0,0,0,0.7)' }}>
+                        P{racePosition}
+                    </div>
+                    <button onClick={handleLogout} style={{ ...logoutButtonStyle, pointerEvents: 'auto' }}>
+                        Logout
+                    </button>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px', width: '100%' }}>
