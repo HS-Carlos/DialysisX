@@ -1,3 +1,285 @@
+/* ── KEYFRAMES ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes phraseIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── HERO ── */
+.homeContainer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+    url('https://images.unsplash.com/photo-1586324304780-c9a5031a3599') no-repeat center center / cover;
+  color: white;
+  text-align: center;
+  min-height: 100vh;
+}
+
+.content {
+  max-width: 800px;
+  margin-bottom: 2rem;
+}
+
+/* Animated headline */
+.headline {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: white;
+  transition: opacity 0.5s ease;
+}
+
+.headlineVisible {
+  opacity: 1;
+  animation: phraseIn 0.5s ease both;
+}
+
+.headlineHidden {
+  opacity: 0;
+}
+
+.bodyText {
+  font-size: 1.2rem;
+  margin-bottom: 2rem;
+  animation: fadeInUp 0.8s ease 0.2s both;
+}
+
+.ctaButton {
+  display: inline-block;
+  padding: 0.85rem 2.5rem;
+  background: #ffffff;
+  color: #001f3f;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 2rem;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+  animation: fadeInUp 0.8s ease 0.4s both;
+}
+
+.ctaButton:hover {
+  background: #001f3f;
+  color: #ffffff;
+}
+
+.patientAnimation {
+  /* Placeholder for future SVG/CSS dialysis patient pedaling figure */
+  height: 0;
+}
+
+/* ── FEATURE CARDS ── */
+.featuresGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.featureCard {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1.5rem;
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 3px solid transparent;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-top-color 0.3s ease;
+  cursor: default;
+}
+
+.featureCard:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  border-top-color: #0074D9;
+}
+
+.featureCard h3 {
+  color: white;
+  margin-top: 0;
+  font-size: 1.5rem;
+}
+
+.featureCard p {
+  text-align: justify;
+  font-size: 1rem;
+}
+
+/* ── HOW IT WORKS ── */
+.howItWorks {
+  background: #f5f7fb;
+  color: #001f3f;
+  text-align: center;
+  padding: 5rem 2rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.howItWorks h2 {
+  font-size: 2rem;
+  margin-bottom: 3rem;
+  color: #001f3f;
+}
+
+.stepsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.stepCard {
+  background: #ffffff;
+  border: 1px solid #d9dfec;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  text-align: left;
+}
+
+.stepCard:hover {
+  box-shadow: 0 6px 20px rgba(0, 116, 217, 0.12);
+  border-color: #0074D9;
+}
+
+.stepHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.stepNumber {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0074D9;
+  opacity: 0.4;
+  min-width: 2.5rem;
+}
+
+.stepTitle {
+  flex: 1;
+  margin: 0;
+  font-size: 1.1rem;
+  color: #001f3f;
+}
+
+.stepChevron {
+  font-size: 1.4rem;
+  color: #0074D9;
+  font-weight: 300;
+  transition: transform 0.25s ease;
+}
+
+/* Accordion body */
+.stepBody {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, padding 0.25s ease;
+  padding: 0 1.5rem;
+}
+
+.stepBody p {
+  margin: 0 0 1.25rem;
+  color: #3f4d6b;
+  line-height: 1.65;
+  font-size: 0.95rem;
+}
+
+.stepCardOpen .stepBody {
+  max-height: 200px;
+  padding: 0 1.5rem;
+}
+
+.stepCardOpen .stepChevron {
+  transform: rotate(0deg);
+}
+
+/* ── FINAL CTA ── */
+.ctaSection {
+  background: #001f3f;
+  color: white;
+  text-align: center;
+  padding: 6rem 2rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ctaSectionHeadline {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  color: white;
+}
+
+.ctaSectionSubtext {
+  font-size: 1.1rem;
+  max-width: 540px;
+  margin: 0 auto 2.5rem;
+  opacity: 0.82;
+  line-height: 1.6;
+}
+
+.ctaSectionButton {
+  display: inline-block;
+  padding: 0.9rem 2.8rem;
+  background: #ffffff;
+  color: #001f3f;
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: 2rem;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.ctaSectionButton:hover {
+  background: #0074D9;
+  color: #ffffff;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .featuresGrid,
+  .stepsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .headline {
+    font-size: 2rem;
+  }
+
+  .howItWorks {
+    padding: 3rem 1.25rem;
+  }
+
+  .ctaSection {
+    padding: 4rem 1.25rem;
+  }
+
+  .ctaSectionHeadline {
+    font-size: 1.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .headline {
+    font-size: 1.6rem;
+  }
+
+  .bodyText {
+    font-size: 1rem;
+  }
+}
+
+/* ── LEGACY CARD (kept for compatibility) ── */
 .card {
   background: #ffffff;
   border: 1px solid #d9dfec;
@@ -17,86 +299,4 @@
 
 .home {
   text-align: center;
-}
-
-.homeContainer {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 2rem;
-  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1586324304780-c9a5031a3599') no-repeat center center/cover;
-  color: white;
-  text-align: center;
-}
-
-.content {
-  max-width: 800px;
-  margin-bottom: 2rem;
-}
-
-.headline {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-  color: white;
-}
-
-.bodyText {
-  font-size: 1.2rem;
-  margin-bottom: 2rem;
-}
-
-.ctaButton {
-  display: inline-block;
-  padding: 0.85rem 2.5rem;
-  background: #ffffff;
-  color: #001f3f;
-  font-size: 1.1rem;
-  font-weight: 600;
-  border-radius: 2rem;
-  text-decoration: none;
-  transition: background 0.2s, color 0.2s;
-}
-
-.ctaButton:hover {
-  background: #001f3f;
-  color: #ffffff;
-}
-
-.featuresGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  width: 100%;
-  max-width: 1200px;
-}
-
-@media (max-width: 768px) {
-  .featuresGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .headline {
-    font-size: 2rem;
-  }
-}
-
-.featureCard {
-  background: rgba(255, 255, 255, 0.1);
-  padding: 1.5rem;
-  border-radius: 8px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.featureCard h3 {
-  color: white;
-  margin-top: 0;
-  font-size: 1.5rem;
-}
-
-.featureCard p {
-  text-align: justify;
-  font-size: 1rem;
 }
