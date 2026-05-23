@@ -1,45 +1,152 @@
-.card {
-    background: #ffffff;
-    border: 1px solid #d9dfec;
-    border-radius: 0.75rem;
-    padding: 1rem 1.25rem;
-}
-
-.card h2 {
-    margin-top: 0;
-    color: #1f2a44;
-}
-
-.card p {
-    margin-bottom: 0;
-    color: #3f4d6b;
-}
-
+/* ── LAYOUT ── */
 .about {
   color: #333;
   max-width: 860px;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 2rem 1.5rem 4rem;
 }
 
 .title {
-  color: #001f3f; /* Deep, calming navy blue */
+  color: #001f3f;
   text-align: center;
   font-size: 2.5rem;
   margin-bottom: 2rem;
 }
 
+/* ── STATS ROW ── */
+.statsRow {
+  display: flex;
+  justify-content: space-around;
+  background: #001f3f;
+  color: white;
+  padding: 3rem 2rem;
+  border-radius: 12px;
+  margin: 0 0 2.5rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  transition: transform 0.25s ease;
+  cursor: default;
+}
+
+.stat:hover {
+  transform: scale(1.05);
+}
+
+.statNumber {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0074D9;
+}
+
+.statLabel {
+  font-size: 0.9rem;
+  opacity: 0.75;
+  letter-spacing: 0.03em;
+}
+
+/* ── CONTENT SECTIONS ── */
 .section {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
+  padding: 1.5rem 1.5rem 1.5rem 1.25rem;
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+  background: transparent;
+  transition: background 0.25s ease, border-left-color 0.25s ease, transform 0.25s ease;
+}
+
+.section:hover {
+  background: #f0f4ff;
+  border-left-color: #0074D9;
+  transform: translateX(4px);
 }
 
 .section h2 {
   color: #001f3f;
-  border-bottom: 2px solid #0074D9; /* Clean, clinical blue */
+  border-bottom: 2px solid #0074D9;
   padding-bottom: 0.5rem;
   margin-bottom: 1rem;
+  margin-top: 0;
 }
 
 .section p {
   line-height: 1.6;
+  margin: 0;
+}
+
+/* ── TEAM CARD ── */
+.teamCard {
+  background: #f5f7fb;
+  border-left: 4px solid #0074D9;
+  border-radius: 8px;
+  padding: 1.5rem 1.75rem;
+  margin-top: 2rem;
+}
+
+.teamTitle {
+  color: #001f3f;
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  font-size: 1.3rem;
+}
+
+.teamCard p {
+  line-height: 1.65;
+  color: #3f4d6b;
+  margin: 0;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .statsRow {
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.5rem;
+  }
+
+  .title {
+    font-size: 1.8rem;
+  }
+
+  .about {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .section {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .statNumber {
+    font-size: 1.6rem;
+  }
+}
+
+/* ── LEGACY CARD (kept for compatibility) ── */
+.card {
+  background: #ffffff;
+  border: 1px solid #d9dfec;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+.card h2 {
+  margin-top: 0;
+  color: #1f2a44;
+}
+
+.card p {
+  margin-bottom: 0;
+  color: #3f4d6b;
 }

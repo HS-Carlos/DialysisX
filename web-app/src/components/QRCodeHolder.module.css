@@ -1,23 +1,9 @@
-.holder {
-    width: 220px;
-    height: 220px;
-    border: 2px dashed #8fa2c7;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    background: #f8faff;
-}
-
-.loadingText {
-    color: #3f4d6b;
-    font-size: 0.9rem;
-}
-
 .qrCodeBox {
   border: 3px dashed #ccc;
   border-radius: 8px;
-  width: 500px;
-  height: 500px;
+  /* Fits within the viewport regardless of screen size */
+  width: min(80vw, calc(100vh - 280px), 320px);
+  height: min(80vw, calc(100vh - 280px), 320px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -25,4 +11,26 @@
   color: #aaa;
   font-size: 1.5rem;
   font-weight: bold;
+}
+
+/* Scale the SVG to fill the box */
+.qrCodeBox svg {
+  width: 100%;
+  height: 100%;
+}
+
+.loadingText {
+  color: #3f4d6b;
+  font-size: 0.9rem;
+}
+
+/* Legacy */
+.holder {
+  width: 220px;
+  height: 220px;
+  border: 2px dashed #8fa2c7;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #f8faff;
 }

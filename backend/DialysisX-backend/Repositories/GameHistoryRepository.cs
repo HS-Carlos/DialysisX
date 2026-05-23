@@ -57,4 +57,5 @@ public class GameHistoryRepository : IGameHistoryRepository
         .OrderByDescending(x => x.TotalKilometers)
         .Take(limit)
         .ToListAsync();
+    }
 }
