@@ -8,14 +8,23 @@ import {getStoredUsernameUseCase} from '../useCases/auth/authUseCases';
 import {apiConfig} from '../config/apiConfig';
 import {memoryStore} from '../api/apiClient/apiClients';
 
+function getUserIdFromToken(token: string): string {
+    if (!token) return '';
+    try {
+        const payload = token.split('.')[1];
+        if (!payload) return '';
+        const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+        return JSON.parse(atob(base64 + pad)).sub ?? '';
+    } catch {
+        return '';
+    }
+}
+
 type SpeedValues = {
     speed: number;
     cadence: number;
 };
-
-export function mapKmhToPlaybackSpeed(kmh: number): number {
-    return Number((kmh / 20).toFixed(2));
-}
 
 export function GameControlScreen({navigation, route}: GameControlScreenProps) {
     const params = route.params;
@@ -46,6 +55,7 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         };
     }, []);
 
+    // Random speed generator for testing
     useEffect(() => {
         const speedInterval = setInterval(() => {
             const nextValue = Number((Math.random() * 40).toFixed(1));
@@ -61,6 +71,7 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         if (!gameId || !sessionId) return;
 
         const token = memoryStore.getAccessToken() ?? '';
+        const userId = getUserIdFromToken(token); // Get the GUID
         let shouldStopConnection = false;
 
         const connection = new signalR.HubConnectionBuilder()
@@ -84,7 +95,8 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
                 }
 
                 setMessage('Connected');
-                await connection.invoke('JoinGame', gameId, username, username, 'mobile');
+                
+                await connection.invoke('JoinGame', gameId, userId, username, 'mobile');
             } catch (err) {
                 if (shouldStopConnection) {
                     return;
@@ -95,9 +107,7 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
             }
         }
 
-        connection
-            .onreconnected(() => setMessage('Reconnected'));
-
+        connection.onreconnected(() => setMessage('Reconnected'));
         connection.onreconnecting(() => setMessage('Reconnecting...'));
         connection.onclose(() => setMessage('Disconnected'));
 
@@ -113,14 +123,21 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         };
     }, [gameId, sessionId, username]);
 
+    // Send Speed Data Interval
     useEffect(() => {
         if (!gameId || !hubConnection.current) return;
+
+        const token = memoryStore.getAccessToken() ?? '';
+        const userId = getUserIdFromToken(token); // <-- GET THE GUID
 
         const sendInterval = setInterval(() => {
             const conn = hubConnection.current;
             if (conn?.state === signalR.HubConnectionState.Connected) {
-                const playbackSpeed = mapKmhToPlaybackSpeed(latestValues.current.speed);
-                conn.invoke('UpdatePlaybackSpeed', gameId, username, playbackSpeed, 'mobile').catch((err: Error) => {
+                
+                // Send RAW speed directly so the web app can display it as km/h
+                const rawSpeed = latestValues.current.speed;
+                
+                conn.invoke('UpdatePlaybackSpeed', gameId, userId, rawSpeed, 'mobile').catch((err: Error) => {
                     setMessage(`Send error: ${err.message}`);
                 });
             }
