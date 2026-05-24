@@ -26,7 +26,9 @@ public class GameService : IGameService
     {
         var game = _gameRepository.GetGameById(gameId);
         if (game is null) return new JoinGameResultDto(false, "Game Not Found!");
-        if (game.State != GameState.waiting) return new JoinGameResultDto(false, "Game has already started");
+        
+        // Allow users to join/reconnect if the game is waiting OR already started
+        if (game.State == GameState.finished) return new JoinGameResultDto(false, "Game has already finished");
         if (!game.UserIds.ContainsKey(userId)) return new JoinGameResultDto(false, "User is not part of the game");
 
         _connectionManager.RegisterConnection(userId, connectionId, device, userName);
