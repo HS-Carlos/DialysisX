@@ -77,7 +77,6 @@ public class LobbyController : ControllerBase
         
         return Created($"/lobby/{game.Id}", game);
     }
-
     [HttpGet("active")]
     public IActionResult GetActiveGame()
     {

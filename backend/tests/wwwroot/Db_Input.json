@@ -1,0 +1,20 @@
+[
+{
+    "City": "Copenhagen",
+    "Url": "https://player.mux.com/c9wQBYEdFal294frgDN19tsxrHyyZyTFh8yk2GjQpsY",
+    "Thumbnail": "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse4.mm.bing.net%2Fth%2Fid%2FOIP.o8hzQPS4gP6DiqU0xFAWhAHaEK%3Fpid%3DApi&f=1&ipt=9298e2d9d09e57e7c6de4d84a26caac02cf6fed952782a8b8ed1a6baa204cd91&ipo=images",
+    "Duration": 2645
+},
+{
+    "City": "Berlin",
+    "Url": "https://player.mux.com/2MD6pV02u4rehT62Qsp3y00knwXLIq8005aLM00Y00Ol1W6I",
+    "Thumbnail": "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fthfvnext.bing.com%2Fth%2Fid%2FOIP.ukXOgdZl1LaR5A5Wl29MgQHaEK%3Fcb%3Dthfvnextfalcon%26pid%3DApi&f=1&ipt=883ad4acea450d176a6c4aa589462355574d0789610451ed05f0c0ffbdef4254&ipo=images",
+    "Duration": 1364
+},
+{
+    "City": "Paris",
+    "Url": "https://player.mux.com/1MyHd72p9yPcT01owxf01eg00O1LjPMTHrrolQ005zCRQhQ",
+    "Thumbnail": "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse2.mm.bing.net%2Fth%2Fid%2FOIP.NEjswC75uYKCvY26hvt7GQHaFj%3Fpid%3DApi&f=1&ipt=1c00bdc7580aee8a3c5560a21fca0b76d2998552bf4b3f0579e2f4a5e5001b98&ipo=images",
+    "Duration": 3790
+}
+]
