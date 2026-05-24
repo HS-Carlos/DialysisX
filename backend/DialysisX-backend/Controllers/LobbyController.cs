@@ -52,7 +52,7 @@ public class LobbyController : ControllerBase
         if (video == null) return BadRequest("Video not found!");
 
         // Send video duration
-        var game = _gameRepository.CreateGame(newGame.VideoId, newGame.OwnerUserId, video.Duration);
+        var game = _gameRepository.CreateGame(newGame.VideoId, newGame.OwnerUserId, video.Duration, video.Distance);
         
         return Created($"/lobby/{game.Id}", game);
     }

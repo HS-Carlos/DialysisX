@@ -7,6 +7,6 @@ public interface IGameRepository
 {
     ActiveGame? GetGameById(int id);
     List<ActiveGame> GetAllActiveGames();
-    ActiveGame CreateGame(string videoId, string ownerUserId, double videoLength);
+    ActiveGame CreateGame(string videoId, string ownerUserId, double videoLength, double videoDistance);
     void DeleteGame(int gameId);
 }
