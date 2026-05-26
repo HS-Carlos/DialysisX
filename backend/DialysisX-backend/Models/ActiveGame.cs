@@ -16,7 +16,7 @@ public class ActiveGame
     public ConcurrentDictionary<string, int> UserPositions { get; set; } = new(); // The leaderboard position of each user, updated in real time during the game
     public DateTime CreatedAt { get; set; }
     public DateTime? StartedAt { get; set; }
-
+    public double AverageSpeed { get; set; }
 }
 
 

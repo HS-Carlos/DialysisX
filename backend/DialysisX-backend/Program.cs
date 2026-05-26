@@ -86,6 +86,7 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
@@ -93,8 +94,13 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    if (app.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
+{
     db.Database.Migrate();
 }
+}
+
+
 
 if (app.Environment.IsDevelopment())
 {

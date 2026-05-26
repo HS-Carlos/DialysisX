@@ -26,7 +26,9 @@ public class GameService : IGameService
     {
         var game = _gameRepository.GetGameById(gameId);
         if (game is null) return new JoinGameResultDto(false, "Game Not Found!");
-        if (game.State != GameState.waiting) return new JoinGameResultDto(false, "Game has already started");
+        
+        // Allow users to join/reconnect if the game is waiting OR already started
+        if (game.State == GameState.finished) return new JoinGameResultDto(false, "Game has already finished");
         if (!game.UserIds.ContainsKey(userId)) return new JoinGameResultDto(false, "User is not part of the game");
 
         _connectionManager.RegisterConnection(userId, connectionId, device, userName);
@@ -63,7 +65,30 @@ public class GameService : IGameService
         if (game is null) return new UpdatePlaybackSpeedResultDto(false, "Game Not Found!", false, null);
         if(game.State != GameState.started) return new UpdatePlaybackSpeedResultDto(false, "Game hasn't started yet", false, null);
 
-        game.UserSpeeds[userId] = speed;
+        double normalisedSpeed = (speed / game.AverageSpeed);
+        // it has to be 0.5, 0.75, 1, 1.25, or 1.5, 2 to avoid extreme speeds that could break the game
+        switch(normalisedSpeed)
+        {
+            case < 0.625:
+                normalisedSpeed = 0.5;
+                break;
+            case < 0.875:
+                normalisedSpeed = 0.75;
+                break;
+            case < 1.125:
+                normalisedSpeed = 1.0;
+                break;
+            case < 1.375:
+                normalisedSpeed = 1.25;
+                break;
+            case < 1.75:
+                normalisedSpeed = 1.5;
+                break;
+            default:
+                normalisedSpeed = 2.0;
+                break;
+        }
+        game.UserSpeeds[userId] = normalisedSpeed;
         string? browserConnectionId = _connectionManager.GetBrowserConnectionId(userId);
 
         return new UpdatePlaybackSpeedResultDto(true, null, false, browserConnectionId);
