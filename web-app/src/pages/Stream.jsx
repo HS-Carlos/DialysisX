@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import * as signalR from '@microsoft/signalr'
 import MuxPlayer from '@mux/mux-player-react'
 
@@ -23,9 +24,9 @@ function getRankSuffix(rank) {
 
 function getRankStyles(rank) {
     switch(rank) {
-        case 1: return { bg: '#FFDF00', color: '#000', label: 'LEADER' }; // Gold
-        case 2: return { bg: '#C0C0C0', color: '#000', label: 'CHASING' }; // Silver
-        case 3: return { bg: '#CD7F32', color: '#fff', label: 'PELOTON' }; // Bronze
+        case 1: return { bg: '#FFDF00', color: '#000', label: 'LEADER' };
+        case 2: return { bg: '#C0C0C0', color: '#000', label: 'CHASING' };
+        case 3: return { bg: '#CD7F32', color: '#fff', label: 'PELOTON' };
         default: return { bg: '#222', color: '#fff', label: 'PELOTON' };
     }
 }
@@ -34,7 +35,26 @@ function getRankStyles(rank) {
 // --- MAIN COMPONENT ---
 
 function Stream() {
+    const navigate = useNavigate()
     const playerRef = useRef(null)
+
+    const handleLogout = () => {
+        // The useEffect cleanup will stop the SignalR connection on unmount
+        sessionStorage.removeItem('token')
+        sessionStorage.removeItem('username')
+        navigate('/login')
+    }
+
+    const logoutButtonStyle = {
+        background: 'rgba(0,0,0,0.45)',
+        border: '1px solid rgba(255,255,255,0.4)',
+        color: 'white',
+        fontSize: '0.9rem',
+        padding: '0.4rem 1rem',
+        borderRadius: '2rem',
+        cursor: 'pointer',
+        pointerEvents: 'auto'
+    }
 
     // Core States
     const [session, setSession] = useState(null) 
@@ -177,7 +197,7 @@ function Stream() {
 
     // Convert the raw timestamps dictionary into a sorted array of players
     const rankedPlayers = Object.entries(allTimestamps)
-        .sort((a, b) => b[1] - a[1]) // Sort highest time first
+        .sort((a, b) => b[1] - a[1])
         .map(([id, time], index) => {
             const progress = Math.max(0, Math.min(100, (time / videoDuration) * 100));
             return {
@@ -185,7 +205,7 @@ function Stream() {
                 rank: index + 1,
                 time,
                 progress,
-                name: playerNames[id] || `Player ${id.substring(0, 4)}`, // Fallback if name unknown
+                name: playerNames[id] || `Player ${id.substring(0, 4)}`,
                 isMe: id === userId
             }
         });
@@ -201,8 +221,9 @@ function Stream() {
 
     if (!session) {
         return (
-            <section style={{ padding: '2rem', display: 'flex', justifyContent: 'center', height: '100vh', backgroundColor: '#000', color: '#fff' }}>
+            <section style={{ padding: '2rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#000', color: '#fff', gap: '1.5rem' }}>
                 <p>Waiting for the race coordinator to assign a stage...</p>
+                <button onClick={handleLogout} style={logoutButtonStyle}>Logout</button>
             </section>
         )
     }
@@ -233,7 +254,7 @@ function Stream() {
                         height: '100%', 
                         objectFit: 'cover',
                         '--controls': 'none',
-                        opacity: isFinished ? 0.3 : 1 // Dim video when finished
+                        opacity: isFinished ? 0.3 : 1
                     }}
                 />
             </div>
@@ -284,35 +305,38 @@ function Stream() {
                         </div>
                     </div>
 
-                    {/* TOP RIGHT: The Live Leaderboard */}
-                    {rankedPlayers.length > 0 && (
-                        <div style={{
-                            backgroundColor: 'rgba(0, 0, 0, 0.75)',
-                            border: '2px solid #444',
-                            borderRadius: '8px',
-                            padding: '15px 20px',
-                            minWidth: '220px',
-                            color: 'white',
-                            boxShadow: '4px 4px 0px rgba(0,0,0,0.6)'
-                        }}>
-                            <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', color: '#FFDF00', borderBottom: '1px solid #555', paddingBottom: '5px', textTransform: 'uppercase' }}>
-                                Live Standings
-                            </h3>
-                            {rankedPlayers.slice(0, 5).map(p => (
-                                <div key={p.id} style={{
-                                    display: 'flex', 
-                                    justifyContent: 'space-between', 
-                                    margin: '6px 0',
-                                    fontSize: '1.1rem',
-                                    color: p.isMe ? '#FFDF00' : '#ddd', 
-                                    fontWeight: p.isMe ? 'bold' : 'normal'
-                                }}>
-                                    <span>#{p.rank} {p.name}</span>
-                                    <span>{Math.floor(p.time)}s</span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
+                    {/* TOP RIGHT: Leaderboard + Logout */}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px' }}>
+                        <button onClick={handleLogout} style={logoutButtonStyle}>Logout</button>
+                        {rankedPlayers.length > 0 && (
+                            <div style={{
+                                backgroundColor: 'rgba(0, 0, 0, 0.75)',
+                                border: '2px solid #444',
+                                borderRadius: '8px',
+                                padding: '15px 20px',
+                                minWidth: '220px',
+                                color: 'white',
+                                boxShadow: '4px 4px 0px rgba(0,0,0,0.6)'
+                            }}>
+                                <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', color: '#FFDF00', borderBottom: '1px solid #555', paddingBottom: '5px', textTransform: 'uppercase' }}>
+                                    Live Standings
+                                </h3>
+                                {rankedPlayers.slice(0, 5).map(p => (
+                                    <div key={p.id} style={{
+                                        display: 'flex', 
+                                        justifyContent: 'space-between', 
+                                        margin: '6px 0',
+                                        fontSize: '1.1rem',
+                                        color: p.isMe ? '#FFDF00' : '#ddd', 
+                                        fontWeight: p.isMe ? 'bold' : 'normal'
+                                    }}>
+                                        <span>#{p.rank} {p.name}</span>
+                                        <span>{Math.floor(p.time)}s</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 {/* Bottom Bar: Progress Road and Speedometer */}
@@ -365,7 +389,7 @@ function Stream() {
                             border: '2px solid #000' 
                         }} />
 
-                        {/* MULTIPLAYER TELEMETRY MARKERS (Replacing Emojis) */}
+                        {/* MULTIPLAYER TELEMETRY MARKERS */}
                         {rankedPlayers.map(p => (
                             <div key={p.id} style={{
                                 position: 'absolute',
