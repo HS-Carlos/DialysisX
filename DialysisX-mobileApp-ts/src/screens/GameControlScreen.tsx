@@ -55,18 +55,6 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         };
     }, []);
 
-    // Random speed generator for testing
-    useEffect(() => {
-        const speedInterval = setInterval(() => {
-            const nextValue = Number((Math.random() * 40).toFixed(1));
-            const nextValues = {speed: nextValue, cadence: nextValue};
-            latestValues.current = nextValues;
-            setValues(nextValues);
-        }, 1000);
-
-        return () => clearInterval(speedInterval);
-    }, []);
-
     useEffect(() => {
         if (!gameId || !sessionId) return;
 
@@ -123,27 +111,31 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         };
     }, [gameId, sessionId, username]);
 
-    // Send Speed Data Interval
     useEffect(() => {
         if (!gameId || !hubConnection.current) return;
 
         const token = memoryStore.getAccessToken() ?? '';
-        const userId = getUserIdFromToken(token); // <-- GET THE GUID
+        const userId = getUserIdFromToken(token); 
 
-        const sendInterval = setInterval(() => {
+        const syncInterval = setInterval(() => {
+            
+            const nextValue = Number((Math.random() * 40).toFixed(1));
+            const nextValues = { speed: nextValue, cadence: nextValue };
+            
+            latestValues.current = nextValues;
+            setValues(nextValues);
+
             const conn = hubConnection.current;
             if (conn?.state === signalR.HubConnectionState.Connected) {
-                
-                // Send RAW speed directly so the web app can display it as km/h
-                const rawSpeed = latestValues.current.speed;
-                
-                conn.invoke('UpdatePlaybackSpeed', gameId, userId, rawSpeed, 'mobile').catch((err: Error) => {
-                    setMessage(`Send error: ${err.message}`);
-                });
+                conn.invoke('UpdatePlaybackSpeed', gameId, userId, nextValue, 'mobile')
+                    .catch((err: Error) => {
+                        setMessage(`Send error: ${err.message}`);
+                    });
             }
-        }, 1500);
+            
+        }, 1000);
 
-        return () => clearInterval(sendInterval);
+        return () => clearInterval(syncInterval);
     }, [gameId, username]);
 
     async function handleBack(): Promise<void> {
