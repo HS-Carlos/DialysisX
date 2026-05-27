@@ -87,7 +87,13 @@ public class LobbyController : ControllerBase
             return Ok(new { playbackId = (string?)null, gameId = (int?)null });
 
         var video = _persistence.GetVideoById(activeGame.VideoId);
-        return Ok(new { playbackId = video?.PlaybackId, gameId = activeGame.Id });
+        
+        return Ok(new { 
+            playbackId = video?.PlaybackId, 
+            gameId = activeGame.Id,
+            duration = video?.Duration, 
+            distance = video?.Distance  
+        });
     }
 
     [HttpGet("videos")]

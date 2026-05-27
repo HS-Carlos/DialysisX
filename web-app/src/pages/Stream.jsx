@@ -60,6 +60,21 @@ function Stream() {
     const [session, setSession] = useState(null) 
     const [currentSpeed, setCurrentSpeed] = useState(0)
     const [playbackRate, setPlaybackRate] = useState(1)
+
+    // Pre-calculate average speed for the video
+    const videoDuration = session?.duration || 1; // seconds
+    const videoDistance = session?.distance || 20; // km
+
+    // Store average speed in a ref so SignalR always reads the latest value
+    const averageSpeedRef = useRef(videoDistance / (videoDuration/3600)); // km/h
+
+    useEffect(() => {
+        if (session) {
+            // session.duration / 3600 converts seconds to hours
+            averageSpeedRef.current = Math.round(session.distance / (session.duration / 3600));
+            console.log("Video Duration (s):", session.duration, "Video Distance (km):", session.distance, "Average Speed (km/h):", averageSpeedRef.current);
+        }
+    }, [session]);
     
     // Multiplayer States
     const [allTimestamps, setAllTimestamps] = useState({})
@@ -80,7 +95,12 @@ function Stream() {
             if (response.ok) {
                 const data = await response.json()
                 if (data && data.playbackId && data.gameId) {
-                    return { playbackId: data.playbackId, gameId: data.gameId }
+                    return { 
+                        playbackId: data.playbackId, 
+                        gameId: data.gameId,
+                        duration: data.duration, 
+                        distance: data.distance
+                    }
                 }
             }
         } catch (error) {
@@ -110,11 +130,11 @@ function Stream() {
                 .build()
 
             // 1. SPEED LISTENER
-            connection.on('UpdatePlaybackSpeed', (incomingSpeed) => {
-                setCurrentSpeed(Math.round(incomingSpeed));
-                const videoMultiplier = incomingSpeed / 25.0;
-                const clampedRate = Math.max(0.25, Math.min(2.0, videoMultiplier));
-                setPlaybackRate(clampedRate);
+            connection.on('UpdatePlaybackSpeed', (videoPlayrate) => {
+                const speed = (videoPlayrate * averageSpeedRef.current).toFixed(1);
+                setCurrentSpeed(speed);
+                setPlaybackRate(videoPlayrate);
+                console.log("Speed {km/h}:", speed, "Playback Rate:", videoPlayrate);
             });
 
             // 2. MULTIPLAYER TIMESTAMPS LISTENER
@@ -158,7 +178,7 @@ function Stream() {
                                         connection.invoke('UpdateVideoTimestamp', sessionToJoin.gameId, userId, currentTime, 'browser')
                                             .catch(err => console.error("Timestamp send error:", err));
                                     }
-                                }, 2000);
+                                }, 500);
                             }
                         } catch (err) {
                             console.error("Failed to join game:", err)
@@ -192,8 +212,6 @@ function Stream() {
 
 
     // --- DERIVED MULTIPLAYER DATA ---
-    // Safely get video duration, default to 1 to prevent division by zero before video loads
-    const videoDuration = playerRef.current?.duration || 1;
 
     // Convert the raw timestamps dictionary into a sorted array of players
     const rankedPlayers = Object.entries(allTimestamps)

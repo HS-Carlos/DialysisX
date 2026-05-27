@@ -62,40 +62,25 @@ public class GameService : IGameService
     public UpdatePlaybackSpeedResultDto UpdatePlaybackSpeed(int gameId, string userId, double speed)
     {
         var game = _gameRepository.GetGameById(gameId);
-        if (game is null) return new UpdatePlaybackSpeedResultDto(false, "Game Not Found!", false, null);
-        if(game.State != GameState.started) return new UpdatePlaybackSpeedResultDto(false, "Game hasn't started yet", false, null);
+        
+        // Add 0 for the playrate in your failure returns
+        if (game is null) return new UpdatePlaybackSpeedResultDto(false, "Game Not Found!", false, null, 0);
+        if(game.State != GameState.started) return new UpdatePlaybackSpeedResultDto(false, "Game hasn't started yet", false, null, 0);
 
-        double normalisedSpeed = (speed / game.AverageSpeed);
-        // it has to be 0.5, 0.75, 1, 1.25, or 1.5, 2 to avoid extreme speeds that could break the game
-        switch(normalisedSpeed)
-        {
-            case < 0.625:
-                normalisedSpeed = 0.5;
-                break;
-            case < 0.875:
-                normalisedSpeed = 0.75;
-                break;
-            case < 1.125:
-                normalisedSpeed = 1.0;
-                break;
-            case < 1.375:
-                normalisedSpeed = 1.25;
-                break;
-            case < 1.75:
-                normalisedSpeed = 1.5;
-                break;
-            default:
-                normalisedSpeed = 2.0;
-                break;
-        }
+        double rawPlayrate = speed / game.AverageSpeed;
+        
+        double normalisedSpeed = Math.Clamp(rawPlayrate, 0.5, 2.5);
+        normalisedSpeed = Math.Round(normalisedSpeed, 2);
+        
         game.UserSpeeds[userId] = normalisedSpeed;
         string? browserConnectionId = _connectionManager.GetBrowserConnectionId(userId);
 
-        return new UpdatePlaybackSpeedResultDto(true, null, false, browserConnectionId);
-    }
+        // Pass the normalisedSpeed out!
+        return new UpdatePlaybackSpeedResultDto(true, null, false, browserConnectionId, normalisedSpeed);
+        }
 
-    //This service is to leave the game before or during the game (securely)
-    public async Task<bool> LeaveGame(int gameId, string userId) 
+        //This service is to leave the game before or during the game (securely)
+        public async Task<bool> LeaveGame(int gameId, string userId) 
     {
         var game = _gameRepository.GetGameById(gameId);
         if (game is null) return false;
