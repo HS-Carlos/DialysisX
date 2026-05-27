@@ -1,0 +1,28 @@
+Index: ../backend/GameCoordinator/Game.Api/Properties/launchSettings.json
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>{\r\n  \"$schema\": \"https://json.schemastore.org/launchsettings.json\",\r\n  \"profiles\": {\r\n    \"http\": {\r\n      \"commandName\": \"Project\",\r\n      \"dotnetRunMessages\": true,\r\n      \"launchBrowser\": false,\r\n      \"applicationUrl\": \"http://localhost:5151\",\r\n      \"environmentVariables\": {\r\n        \"ASPNETCORE_ENVIRONMENT\": \"Development\"\r\n      }\r\n    },\r\n    \"https\": {\r\n      \"commandName\": \"Project\",\r\n      \"dotnetRunMessages\": true,\r\n      \"launchBrowser\": true,\r\n      \"applicationUrl\": \"https://localhost:7237;http://localhost:5151\",\r\n      \"environmentVariables\": {\r\n        \"ASPNETCORE_ENVIRONMENT\": \"Development\"\r\n      }\r\n    }\r\n  }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/../backend/GameCoordinator/Game.Api/Properties/launchSettings.json b/../backend/GameCoordinator/Game.Api/Properties/launchSettings.json
+--- a/../backend/GameCoordinator/Game.Api/Properties/launchSettings.json	(revision 29f49eb7be7c49c08af8c7c69ca5110849192e82)
++++ b/../backend/GameCoordinator/Game.Api/Properties/launchSettings.json	(date 1778365153959)
+@@ -5,7 +5,7 @@
+       "commandName": "Project",
+       "dotnetRunMessages": true,
+       "launchBrowser": false,
+-      "applicationUrl": "http://localhost:5151",
++      "applicationUrl": "http://0.0.0.0:5151",
+       "environmentVariables": {
+         "ASPNETCORE_ENVIRONMENT": "Development"
+       }
+@@ -14,7 +14,7 @@
+       "commandName": "Project",
+       "dotnetRunMessages": true,
+       "launchBrowser": true,
+-      "applicationUrl": "https://localhost:7237;http://localhost:5151",
++      "applicationUrl": "https://localhost:7237;http://0.0.0.0:5151",
+       "environmentVariables": {
+         "ASPNETCORE_ENVIRONMENT": "Development"
+       }
