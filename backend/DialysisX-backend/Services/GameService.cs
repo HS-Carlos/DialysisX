@@ -63,23 +63,20 @@ public class GameService : IGameService
     {
         var game = _gameRepository.GetGameById(gameId);
         
-        // Add 0 for the playrate in your failure returns
         if (game is null) return new UpdatePlaybackSpeedResultDto(false, "Game Not Found!", false, null, 0);
         if(game.State != GameState.started) return new UpdatePlaybackSpeedResultDto(false, "Game hasn't started yet", false, null, 0);
 
         double rawPlayrate = speed / game.AverageSpeed;
         
         double normalisedSpeed = Math.Clamp(rawPlayrate, 0.5, 2.5);
-        normalisedSpeed = Math.Round(normalisedSpeed, 2);
+        normalisedSpeed = Math.Round(normalisedSpeed, 5);
         
         game.UserSpeeds[userId] = normalisedSpeed;
         string? browserConnectionId = _connectionManager.GetBrowserConnectionId(userId);
 
-        // Pass the normalisedSpeed out!
         return new UpdatePlaybackSpeedResultDto(true, null, false, browserConnectionId, normalisedSpeed);
         }
 
-        //This service is to leave the game before or during the game (securely)
         public async Task<bool> LeaveGame(int gameId, string userId) 
     {
         var game = _gameRepository.GetGameById(gameId);

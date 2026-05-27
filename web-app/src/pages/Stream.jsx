@@ -3,15 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import * as signalR from '@microsoft/signalr'
 import MuxPlayer from '@mux/mux-player-react'
 
-// --- HELPER FUNCTIONS ---
-
 function getUserIdFromToken(token) {
+    // Decodes the JWT payload payload without requiring an external library
     try {
-        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-        const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4))
-        return JSON.parse(atob(base64 + pad)).sub ?? ''
+        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+        return JSON.parse(atob(base64 + pad)).sub ?? '';
     } catch {
-        return ''
+        return '';
     }
 }
 
@@ -31,62 +30,35 @@ function getRankStyles(rank) {
     }
 }
 
-
-// --- MAIN COMPONENT ---
-
 function Stream() {
     const navigate = useNavigate()
     const playerRef = useRef(null)
 
-    const handleLogout = () => {
-        // The useEffect cleanup will stop the SignalR connection on unmount
-        sessionStorage.removeItem('token')
-        sessionStorage.removeItem('username')
-        navigate('/login')
-    }
-
-    const logoutButtonStyle = {
-        background: 'rgba(0,0,0,0.45)',
-        border: '1px solid rgba(255,255,255,0.4)',
-        color: 'white',
-        fontSize: '0.9rem',
-        padding: '0.4rem 1rem',
-        borderRadius: '2rem',
-        cursor: 'pointer',
-        pointerEvents: 'auto'
-    }
-
-    // Core States
     const [session, setSession] = useState(null) 
     const [currentSpeed, setCurrentSpeed] = useState(0)
     const [playbackRate, setPlaybackRate] = useState(1)
 
-    // Pre-calculate average speed for the video
-    const videoDuration = session?.duration || 1; // seconds
-    const videoDistance = session?.distance || 20; // km
+    const videoDuration = session?.duration || 1;
+    const videoDistance = session?.distance || 20;
 
-    // Store average speed in a ref so SignalR always reads the latest value
-    const averageSpeedRef = useRef(videoDistance / (videoDuration/3600)); // km/h
+    // Use a ref for average speed to avoid dependency issues in the SignalR callback
+    const averageSpeedRef = useRef(videoDistance / (videoDuration/3600));
 
     useEffect(() => {
         if (session) {
-            // session.duration / 3600 converts seconds to hours
-            averageSpeedRef.current = Math.round(session.distance / (session.duration / 3600));
+            averageSpeedRef.current = session.distance / (session.duration / 3600);
             console.log("Video Duration (s):", session.duration, "Video Distance (km):", session.distance, "Average Speed (km/h):", averageSpeedRef.current);
         }
     }, [session]);
     
-    // Multiplayer States
     const [allTimestamps, setAllTimestamps] = useState({})
     const [playerNames, setPlayerNames] = useState({})
     const [isFinished, setIsFinished] = useState(false)
 
-    // Current User Info
     const token = sessionStorage.getItem('token') ?? ''
     const username = sessionStorage.getItem('username') ?? ''
     const userId = getUserIdFromToken(token)
 
-    // Fetch Lobby Data
     const fetchActiveSession = async () => {
         try {
             const response = await fetch('/lobby/active', {
@@ -95,8 +67,15 @@ function Stream() {
             if (response.ok) {
                 const data = await response.json()
                 if (data && data.playbackId && data.gameId) {
+                    // Extract just the ID fragment from the full Mux URL (in case it is stored that way in the database)
+                    let cleanPlaybackId = data.playbackId
+                        .replace('https://player.mux.com/', '')
+                        .replace('https://stream.mux.com/', '')
+                        .split('.m3u8')[0]
+                        .split('?')[0];
+
                     return { 
-                        playbackId: data.playbackId, 
+                        playbackId: cleanPlaybackId, 
                         gameId: data.gameId,
                         duration: data.duration, 
                         distance: data.distance
@@ -109,14 +88,12 @@ function Stream() {
         return null
     }
 
-    // SignalR Initialization
     useEffect(() => {
         let connection = null
         let pollingInterval = null 
         let timestampInterval = null 
 
         const initializeFlow = async () => {
-            // Register ourselves in the names dictionary
             setPlayerNames(prev => ({ ...prev, [userId]: username }))
 
             const activeSession = await fetchActiveSession()
@@ -129,25 +106,20 @@ function Stream() {
                 .withAutomaticReconnect()
                 .build()
 
-            // 1. SPEED LISTENER
             connection.on('UpdatePlaybackSpeed', (videoPlayrate) => {
                 const speed = (videoPlayrate * averageSpeedRef.current).toFixed(1);
                 setCurrentSpeed(speed);
                 setPlaybackRate(videoPlayrate);
-                console.log("Speed {km/h}:", speed, "Playback Rate:", videoPlayrate);
             });
 
-            // 2. MULTIPLAYER TIMESTAMPS LISTENER
             connection.on('UpdateTimestamps', (timestamps) => {
                 setAllTimestamps(timestamps);
             });
 
-            // 3. NEW USER JOINED LISTENER (To grab their names for the leaderboard)
             connection.on('UserJoined', (joinedUserId, joinedUserName) => {
                 setPlayerNames(prev => ({ ...prev, [joinedUserId]: joinedUserName }));
             });
 
-            // 4. END GAME LISTENER
             connection.on('GameFinished', (finishedGameId) => {
                 setIsFinished(true);
             });
@@ -170,7 +142,7 @@ function Stream() {
                         try {
                             await connection.invoke('JoinGame', sessionToJoin.gameId, userId, username, 'browser')
                             
-                            // Send our video timestamp to the server every 2 seconds
+                            // Emit our current video timestamp back to the server periodically to sync with other players
                             if (!timestampInterval) {
                                 timestampInterval = setInterval(() => {
                                     if (playerRef.current && connection.state === signalR.HubConnectionState.Connected) {
@@ -178,7 +150,7 @@ function Stream() {
                                         connection.invoke('UpdateVideoTimestamp', sessionToJoin.gameId, userId, currentTime, 'browser')
                                             .catch(err => console.error("Timestamp send error:", err));
                                     }
-                                }, 500);
+                                }, 2000);
                             }
                         } catch (err) {
                             console.error("Failed to join game:", err)
@@ -191,6 +163,7 @@ function Stream() {
 
             const foundOnLoad = await tryJoinActiveGame()
 
+            // Poll the backend until the coordinator starts a session if one doesn't exist yet
             if (!foundOnLoad) {
                 pollingInterval = setInterval(async () => {
                     const foundNow = await tryJoinActiveGame()
@@ -210,10 +183,6 @@ function Stream() {
         }
     }, [])
 
-
-    // --- DERIVED MULTIPLAYER DATA ---
-
-    // Convert the raw timestamps dictionary into a sorted array of players
     const rankedPlayers = Object.entries(allTimestamps)
         .sort((a, b) => b[1] - a[1])
         .map(([id, time], index) => {
@@ -228,14 +197,10 @@ function Stream() {
             }
         });
 
-    // Find our own stats
     const myData = rankedPlayers.find(p => p.isMe);
     const racePosition = myData ? myData.rank : 1;
     const progressPercentage = myData ? myData.progress : 0;
     const rankStyle = getRankStyles(racePosition);
-
-
-    // --- RENDERING ---
 
     if (!session) {
         return (
@@ -257,7 +222,6 @@ function Stream() {
             backgroundColor: '#000' 
         }}>
             
-            {/* Player Container */}
             <div style={{ width: '100%', height: '100%', pointerEvents: 'none' }}>
                 <MuxPlayer
                     ref={playerRef}
@@ -277,7 +241,6 @@ function Stream() {
                 />
             </div>
 
-            {/* UI Overlay - Classic Sports Broadcast Style */}
             <div style={{
                 position: 'absolute',
                 top: 0,
@@ -291,10 +254,8 @@ function Stream() {
                 fontFamily: '"Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", "Lucida Sans", Arial, sans-serif'
             }}>
                 
-                {/* Top Section: Ranking & Leaderboard */}
                 <div style={{ padding: '30px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     
-                    {/* Current Position Badge */}
                     <div style={{
                         background: rankStyle.bg,
                         color: rankStyle.color,
@@ -323,41 +284,36 @@ function Stream() {
                         </div>
                     </div>
 
-                    {/* TOP RIGHT: Leaderboard + Logout */}
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '10px' }}>
-                        <button onClick={handleLogout} style={logoutButtonStyle}>Logout</button>
-                        {rankedPlayers.length > 0 && (
-                            <div style={{
-                                backgroundColor: 'rgba(0, 0, 0, 0.75)',
-                                border: '2px solid #444',
-                                borderRadius: '8px',
-                                padding: '15px 20px',
-                                minWidth: '220px',
-                                color: 'white',
-                                boxShadow: '4px 4px 0px rgba(0,0,0,0.6)'
-                            }}>
-                                <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', color: '#FFDF00', borderBottom: '1px solid #555', paddingBottom: '5px', textTransform: 'uppercase' }}>
-                                    Live Standings
-                                </h3>
-                                {rankedPlayers.slice(0, 5).map(p => (
-                                    <div key={p.id} style={{
-                                        display: 'flex', 
-                                        justifyContent: 'space-between', 
-                                        margin: '6px 0',
-                                        fontSize: '1.1rem',
-                                        color: p.isMe ? '#FFDF00' : '#ddd', 
-                                        fontWeight: p.isMe ? 'bold' : 'normal'
-                                    }}>
-                                        <span>#{p.rank} {p.name}</span>
-                                        <span>{Math.floor(p.time)}s</span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                    {rankedPlayers.length > 0 && (
+                        <div style={{
+                            backgroundColor: 'rgba(0, 0, 0, 0.75)',
+                            border: '2px solid #444',
+                            borderRadius: '8px',
+                            padding: '15px 20px',
+                            minWidth: '220px',
+                            color: 'white',
+                            boxShadow: '4px 4px 0px rgba(0,0,0,0.6)'
+                        }}>
+                            <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', color: '#FFDF00', borderBottom: '1px solid #555', paddingBottom: '5px', textTransform: 'uppercase' }}>
+                                Live Standings
+                            </h3>
+                            {rankedPlayers.slice(0, 5).map(p => (
+                                <div key={p.id} style={{
+                                    display: 'flex', 
+                                    justifyContent: 'space-between', 
+                                    margin: '6px 0',
+                                    fontSize: '1.1rem',
+                                    color: p.isMe ? '#FFDF00' : '#ddd', 
+                                    fontWeight: p.isMe ? 'bold' : 'normal'
+                                }}>
+                                    <span>#{p.rank} {p.name}</span>
+                                    <span>{p.progress.toFixed(1)}%</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
-                {/* Bottom Bar: Progress Road and Speedometer */}
                 <div style={{ 
                     display: 'flex', 
                     alignItems: 'center', 
@@ -369,7 +325,6 @@ function Stream() {
                     boxSizing: 'border-box'
                 }}>
                     
-                    {/* The Track (Progress Bar) */}
                     <div style={{ 
                         flexGrow: 1, 
                         position: 'relative', 
@@ -377,7 +332,6 @@ function Stream() {
                         display: 'flex', 
                         alignItems: 'center' 
                     }}>
-                        {/* Asphalt Road */}
                         <div style={{ 
                             width: '100%', 
                             height: '12px', 
@@ -386,7 +340,6 @@ function Stream() {
                             borderTop: '2px solid #222',
                             borderBottom: '2px solid #222'
                         }}>
-                            {/* Dashed Center Line */}
                             <div style={{ 
                                 width: '100%', 
                                 height: '2px', 
@@ -396,7 +349,6 @@ function Stream() {
                             }} />
                         </div>
 
-                        {/* Finish Line Checkers */}
                         <div style={{ 
                             position: 'absolute', 
                             right: 0, 
@@ -407,7 +359,6 @@ function Stream() {
                             border: '2px solid #000' 
                         }} />
 
-                        {/* MULTIPLAYER TELEMETRY MARKERS */}
                         {rankedPlayers.map(p => (
                             <div key={p.id} style={{
                                 position: 'absolute',
@@ -421,7 +372,6 @@ function Stream() {
                                 zIndex: p.isMe ? 20 : 10,
                                 opacity: p.isMe ? 1 : 0.85
                             }}>
-                                {/* Floating Nametag */}
                                 <div style={{
                                     fontSize: '0.65rem',
                                     backgroundColor: p.isMe ? '#FFDF00' : 'rgba(0,0,0,0.8)',
@@ -437,7 +387,6 @@ function Stream() {
                                     {p.isMe ? 'YOU' : p.name}
                                 </div>
                                 
-                                {/* Sleek Telemetry Dot */}
                                 <div style={{
                                     width: p.isMe ? '24px' : '16px',
                                     height: p.isMe ? '24px' : '16px',
@@ -450,15 +399,21 @@ function Stream() {
                         ))}
                     </div>
 
-                    {/* Speedometer Box */}
                     <div style={{ 
                         backgroundColor: '#E8E8E8',
                         color: '#000',
-                        padding: '10px 20px',
+                        padding: '10px 15px',
                         border: '4px solid #111',
                         borderRadius: '6px',
-                        minWidth: '150px',
-                        textAlign: 'right',
+                        width: '210px',
+                        height: '90px',
+                        boxSizing: 'border-box',
+                        flexShrink: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        overflow: 'hidden',
                         boxShadow: 'inset 3px 3px 0px rgba(0,0,0,0.1), 4px 4px 0px rgba(0,0,0,0.8)'
                     }}>
                         <div style={{ 
@@ -466,23 +421,36 @@ function Stream() {
                             fontWeight: 'bold', 
                             textTransform: 'uppercase', 
                             color: '#444',
-                            letterSpacing: '1px'
+                            letterSpacing: '1px',
+                            marginBottom: '2px',
+                            whiteSpace: 'nowrap'
                         }}>
                             Current Speed
                         </div>
                         <div style={{ 
-                            fontSize: '2.5rem', 
-                            fontWeight: '900', 
-                            fontFamily: 'monospace',
-                            color: '#b30000' 
+                            display: 'flex',
+                            alignItems: 'baseline',
+                            gap: '4px',
+                            whiteSpace: 'nowrap'
                         }}>
-                            {currentSpeed} <span style={{ fontSize: '1.2rem', color: '#111' }}>km/h</span>
+                            <span style={{ 
+                                fontSize: '2.5rem', 
+                                fontWeight: '900', 
+                                fontFamily: 'monospace',
+                                fontVariantNumeric: 'tabular-nums', 
+                                color: '#b30000',
+                                lineHeight: '1'
+                            }}>
+                                {currentSpeed}
+                            </span>
+                            <span style={{ fontSize: '1.2rem', color: '#111', fontWeight: 'bold' }}>
+                                km/h
+                            </span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* --- END GAME OVERLAY --- */}
             {isFinished && (
                 <div style={{
                     position: 'absolute',
