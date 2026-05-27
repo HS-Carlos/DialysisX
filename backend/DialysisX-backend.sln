@@ -11,6 +11,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "backend.Tests", "tests\back
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiGateway", "ApiGateway\ApiGateway.csproj", "{F8FC50F7-D0E3-4C19-84F1-494281BF4F6E}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiGateway.Tests", "tests\ApiGateway.Tests\ApiGateway.Tests.csproj", "{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,11 +61,25 @@ Global
 		{F8FC50F7-D0E3-4C19-84F1-494281BF4F6E}.Release|x64.Build.0 = Release|Any CPU
 		{F8FC50F7-D0E3-4C19-84F1-494281BF4F6E}.Release|x86.ActiveCfg = Release|Any CPU
 		{F8FC50F7-D0E3-4C19-84F1-494281BF4F6E}.Release|x86.Build.0 = Release|Any CPU
+    {A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Debug|x64.Build.0 = Debug|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Debug|x86.Build.0 = Debug|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Release|x64.ActiveCfg = Release|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Release|x64.Build.0 = Release|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Release|x86.ActiveCfg = Release|Any CPU
+		{A68A6ADB-E7B3-4D7E-BB06-3611649E811B}.Release|x86.Build.0 = Release|Any CPU
+
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{9253920D-C4D0-4773-AA34-D20442082E6C} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+    {A68A6ADB-E7B3-4D7E-BB06-3611649E811B} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

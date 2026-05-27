@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import * as signalR from '@microsoft/signalr'
 import MuxPlayer from '@mux/mux-player-react'
 
@@ -30,6 +31,7 @@ function getRankStyles(rank) {
 }
 
 function Stream() {
+    const navigate = useNavigate()
     const playerRef = useRef(null)
 
     const [session, setSession] = useState(null) 
@@ -202,8 +204,9 @@ function Stream() {
 
     if (!session) {
         return (
-            <section style={{ padding: '2rem', display: 'flex', justifyContent: 'center', height: '100vh', backgroundColor: '#000', color: '#fff' }}>
+            <section style={{ padding: '2rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#000', color: '#fff', gap: '1.5rem' }}>
                 <p>Waiting for the race coordinator to assign a stage...</p>
+                <button onClick={handleLogout} style={logoutButtonStyle}>Logout</button>
             </section>
         )
     }
