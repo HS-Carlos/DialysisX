@@ -98,4 +98,17 @@ public class GameHub : Hub, IGameHub
             await Clients.Client(result.BrowserConnectionId).SendAsync("UpdatePlaybackSpeed", speed);
         }
     }
+    // leave game is called when a user wants to leave the game before or during the game, it removes them from the game and if they are the owner, it closes the game and kicks everyone else out
+    public async Task LeaveGame(int gameId, string userId)
+    {
+        var result = await GameService.LeaveGame(gameId, userId);
+        if (!result)
+        {
+            await Clients.Caller.SendAsync("Error", "Failed to leave the game");
+            return;
+        }
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"game-{gameId}");
+        await Clients.Group($"game-{gameId}").SendAsync("UserLeft", userId);
+        return;
+    }
 }
