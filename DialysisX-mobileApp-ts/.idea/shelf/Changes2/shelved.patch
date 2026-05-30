@@ -1,0 +1,28 @@
+Index: ../backend/DialysisX-backend/Properties/launchSettings.json
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>{\n  \"$schema\": \"https://json.schemastore.org/launchsettings.json\",\n  \"profiles\": {\n    \"http\": {\n      \"commandName\": \"Project\",\n      \"dotnetRunMessages\": true,\n      \"launchBrowser\": false,\n      \"applicationUrl\": \"http://localhost:5218\",\n      \"environmentVariables\": {\n        \"ASPNETCORE_ENVIRONMENT\": \"Development\"\n      }\n    },\n    \"https\": {\n      \"commandName\": \"Project\",\n      \"dotnetRunMessages\": true,\n      \"launchBrowser\": false,\n      \"applicationUrl\": \"https://localhost:7072;http://localhost:5218\",\n      \"environmentVariables\": {\n        \"ASPNETCORE_ENVIRONMENT\": \"Development\"\n      }\n    }\n  }\n}\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/../backend/DialysisX-backend/Properties/launchSettings.json b/../backend/DialysisX-backend/Properties/launchSettings.json
+--- a/../backend/DialysisX-backend/Properties/launchSettings.json	(revision 29f49eb7be7c49c08af8c7c69ca5110849192e82)
++++ b/../backend/DialysisX-backend/Properties/launchSettings.json	(date 1778365148611)
+@@ -5,7 +5,7 @@
+       "commandName": "Project",
+       "dotnetRunMessages": true,
+       "launchBrowser": false,
+-      "applicationUrl": "http://localhost:5218",
++      "applicationUrl": "http://0.0.0.0:5218",
+       "environmentVariables": {
+         "ASPNETCORE_ENVIRONMENT": "Development"
+       }
+@@ -14,7 +14,7 @@
+       "commandName": "Project",
+       "dotnetRunMessages": true,
+       "launchBrowser": false,
+-      "applicationUrl": "https://localhost:7072;http://localhost:5218",
++      "applicationUrl": "https://localhost:7072;http://0.0.0.0:5218",
+       "environmentVariables": {
+         "ASPNETCORE_ENVIRONMENT": "Development"
+       }
