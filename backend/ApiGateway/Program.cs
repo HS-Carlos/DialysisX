@@ -5,19 +5,38 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
+
+var issuer = jwtSettings["Issuer"];
+var audience = jwtSettings["Audience"];
+var signingKey = jwtSettings["Key"];
+
+if (string.IsNullOrWhiteSpace(issuer) ||
+    string.IsNullOrWhiteSpace(audience) ||
+    string.IsNullOrWhiteSpace(signingKey))
+{
+    throw new InvalidOperationException("JWT settings are missing in ApiGateway.");
+}
+
+if (signingKey.Length < 32)
+{
+    throw new InvalidOperationException("JWT signing key in ApiGateway must be at least 32 characters.");
+}
+
+var key = Encoding.UTF8.GetBytes(signingKey);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.MapInboundClaims = false;
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtSettings["Issuer"],
-            ValidAudience = jwtSettings["Audience"],
+            ValidIssuer = issuer,
+            ValidAudience = audience,
             IssuerSigningKey = new SymmetricSecurityKey(key)
         };
     });
