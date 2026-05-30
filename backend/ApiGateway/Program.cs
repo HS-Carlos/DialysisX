@@ -5,7 +5,15 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
+
+// Key is read from config first, then from the JWT_SECRET environment variable.
+// In production (Fly.io) it is set via: fly secrets set JWT_SECRET="..."
+var jwtKey = jwtSettings["Key"] is { Length: > 0 } k
+    ? k
+    : Environment.GetEnvironmentVariable("JWT_SECRET")
+      ?? throw new InvalidOperationException("JWT key is not configured. Set JwtSettings:Key or JWT_SECRET.");
+
+var key = Encoding.UTF8.GetBytes(jwtKey);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -31,7 +39,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("GatewayPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:8081")
+        policy.WithOrigins(
+                  "http://localhost:5173",
+                  "http://localhost:8081",
+                  "https://dialysisx-web.fly.dev")
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();

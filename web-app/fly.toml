@@ -1,0 +1,24 @@
+app            = "dialysisx-web"
+primary_region = "arn"
+
+[build]
+  [build.args]
+    VITE_API_BASE_URL = "https://dialysisx-backend.fly.dev"
+
+[http_service]
+  internal_port        = 5173
+  force_https          = true
+  auto_stop_machines   = true
+  auto_start_machines  = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval     = "30s"
+    method       = "GET"
+    timeout      = "5s"
+    path         = "/"
+
+[[vm]]
+  size   = "shared-cpu-1x"
+  memory = "256mb"

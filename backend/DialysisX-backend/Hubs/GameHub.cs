@@ -99,6 +99,8 @@ public async Task UpdatePlaybackSpeed(int gameId, string userId, double speed, s
     {
         await Clients.Client(result.BrowserConnectionId).SendAsync("UpdatePlaybackSpeed", result.Playrate);
     }
+}
+
     // leave game is called when a user wants to leave the game before or during the game, it removes them from the game and if they are the owner, it closes the game and kicks everyone else out
     public async Task LeaveGame(int gameId, string userId)
     {
@@ -112,5 +114,4 @@ public async Task UpdatePlaybackSpeed(int gameId, string userId, double speed, s
         await Clients.Group($"game-{gameId}").SendAsync("UserLeft", userId);
         return;
     }
-}
 }
