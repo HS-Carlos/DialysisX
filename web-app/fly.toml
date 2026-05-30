@@ -1,24 +1,27 @@
-app            = "dialysisx-web"
-primary_region = "arn"
+# fly.toml app configuration file generated for dialysisx-web on 2026-05-30T20:48:18Z
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'dialysisx-web'
+primary_region = 'ams'
 
 [build]
-  [build.args]
-    VITE_API_BASE_URL = "https://dialysisx-backend.fly.dev"
 
 [http_service]
-  internal_port        = 5173
-  force_https          = true
-  auto_stop_machines   = true
-  auto_start_machines  = true
+  internal_port = 5173
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
   min_machines_running = 0
 
   [[http_service.checks]]
-    grace_period = "10s"
-    interval     = "30s"
-    method       = "GET"
-    timeout      = "5s"
-    path         = "/"
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/'
 
 [[vm]]
-  size   = "shared-cpu-1x"
-  memory = "256mb"
+  size = 'shared-cpu-1x'
+  memory = '256mb'
