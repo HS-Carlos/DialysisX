@@ -1,0 +1,182 @@
+Index: .idea/shelf/Changes.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/shelf/Changes.xml b/.idea/shelf/Changes.xml
+deleted file mode 100644
+--- a/.idea/shelf/Changes.xml	(revision 39fa5edcd68f054237da793a40863ab9915486be)
++++ /dev/null	(revision 39fa5edcd68f054237da793a40863ab9915486be)
+@@ -1,4 +0,0 @@
+-<changelist name="Changes" date="1778182464063" recycled="false">
+-  <option name="PATH" value="$PROJECT_DIR$/.idea/shelf/Changes/shelved.patch" />
+-  <option name="DESCRIPTION" value="Changes" />
+-</changelist>
+\ No newline at end of file
+Index: src/config/apiConfig.ts
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>const devMachineHost = '192.168.1.244';\n\nconst defaultDialysisApiBaseUrl = `http://${devMachineHost}:5218`;\n\nconst defaultGameApiBaseUrl = defaultDialysisApiBaseUrl;\n\nfunction resolveBaseUrl(envValue: string | undefined, fallback: string): string {\n    const trimmedValue = envValue?.trim();\n    const baseUrl = trimmedValue && trimmedValue.length > 0 ? trimmedValue : fallback;\n\n    return baseUrl.replace(/\\/+$/, '');\n}\n\nexport const apiConfig = {\n    dialysisApiBaseUrl: resolveBaseUrl(\n        process.env.EXPO_PUBLIC_DIALYSIS_API_BASE_URL,\n        defaultDialysisApiBaseUrl\n    ),\n    gameApiBaseUrl: resolveBaseUrl(\n        process.env.EXPO_PUBLIC_GAME_API_BASE_URL,\n        defaultGameApiBaseUrl\n    ),\n};\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/config/apiConfig.ts b/src/config/apiConfig.ts
+--- a/src/config/apiConfig.ts	(revision 39fa5edcd68f054237da793a40863ab9915486be)
++++ b/src/config/apiConfig.ts	(date 1779614607248)
+@@ -1,4 +1,4 @@
+-const devMachineHost = '192.168.1.244';
++const devMachineHost = '10.126.69.183';
+ 
+ const defaultDialysisApiBaseUrl = `http://${devMachineHost}:5218`;
+ 
+Index: ../backend/DialysisX-backend.sln
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>\nMicrosoft Visual Studio Solution File, Format Version 12.00\n# Visual Studio Version 17\nVisualStudioVersion = 17.0.31903.59\nMinimumVisualStudioVersion = 10.0.40219.1\nProject(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"DialysisX-backend\", \"DialysisX-backend\\DialysisX-backend.csproj\", \"{6520354A-823F-4EA5-A78D-5EBAB6369842}\"\nEndProject\nProject(\"{2150E333-8FDC-42A3-9474-1A3956D46DE8}\") = \"GameCoordinator\", \"GameCoordinator\", \"{BE5EC61F-14D0-430E-A29B-02B546CCEE18}\"\nEndProject\nProject(\"{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}\") = \"Game.Api.Tests\", \"GameCoordinator\\Game.Api.Tests\\Game.Api.Tests.csproj\", \"{9DC61369-4782-4743-B072-56F93EC3B3C9}\"\nEndProject\nGlobal\n\tGlobalSection(SolutionConfigurationPlatforms) = preSolution\n\t\tDebug|Any CPU = Debug|Any CPU\n\t\tRelease|Any CPU = Release|Any CPU\n\tEndGlobalSection\n\tGlobalSection(SolutionProperties) = preSolution\n\t\tHideSolutionNode = FALSE\n\tEndGlobalSection\n\tGlobalSection(ProjectConfigurationPlatforms) = postSolution\n\t\t{6520354A-823F-4EA5-A78D-5EBAB6369842}.Debug|Any CPU.ActiveCfg = Debug|Any CPU\n\t\t{6520354A-823F-4EA5-A78D-5EBAB6369842}.Debug|Any CPU.Build.0 = Debug|Any CPU\n\t\t{6520354A-823F-4EA5-A78D-5EBAB6369842}.Release|Any CPU.ActiveCfg = Release|Any CPU\n\t\t{6520354A-823F-4EA5-A78D-5EBAB6369842}.Release|Any CPU.Build.0 = Release|Any CPU\n\t\t{9DC61369-4782-4743-B072-56F93EC3B3C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU\n\t\t{9DC61369-4782-4743-B072-56F93EC3B3C9}.Debug|Any CPU.Build.0 = Debug|Any CPU\n\t\t{9DC61369-4782-4743-B072-56F93EC3B3C9}.Release|Any CPU.ActiveCfg = Release|Any CPU\n\t\t{9DC61369-4782-4743-B072-56F93EC3B3C9}.Release|Any CPU.Build.0 = Release|Any CPU\n\tEndGlobalSection\n\tGlobalSection(NestedProjects) = preSolution\n\t\t{9DC61369-4782-4743-B072-56F93EC3B3C9} = {BE5EC61F-14D0-430E-A29B-02B546CCEE18}\n\tEndGlobalSection\nEndGlobal\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/../backend/DialysisX-backend.sln b/../backend/DialysisX-backend.sln
+--- a/../backend/DialysisX-backend.sln	(revision 39fa5edcd68f054237da793a40863ab9915486be)
++++ b/../backend/DialysisX-backend.sln	(date 1779613671505)
+@@ -5,29 +5,18 @@
+ MinimumVisualStudioVersion = 10.0.40219.1
+ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DialysisX-backend", "DialysisX-backend\DialysisX-backend.csproj", "{6520354A-823F-4EA5-A78D-5EBAB6369842}"
+ EndProject
+-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "GameCoordinator", "GameCoordinator", "{BE5EC61F-14D0-430E-A29B-02B546CCEE18}"
+-EndProject
+-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Game.Api.Tests", "GameCoordinator\Game.Api.Tests\Game.Api.Tests.csproj", "{9DC61369-4782-4743-B072-56F93EC3B3C9}"
+-EndProject
+ Global
+ 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+ 		Debug|Any CPU = Debug|Any CPU
+ 		Release|Any CPU = Release|Any CPU
+ 	EndGlobalSection
+-	GlobalSection(SolutionProperties) = preSolution
+-		HideSolutionNode = FALSE
+-	EndGlobalSection
+ 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+ 		{6520354A-823F-4EA5-A78D-5EBAB6369842}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+ 		{6520354A-823F-4EA5-A78D-5EBAB6369842}.Debug|Any CPU.Build.0 = Debug|Any CPU
+ 		{6520354A-823F-4EA5-A78D-5EBAB6369842}.Release|Any CPU.ActiveCfg = Release|Any CPU
+ 		{6520354A-823F-4EA5-A78D-5EBAB6369842}.Release|Any CPU.Build.0 = Release|Any CPU
+-		{9DC61369-4782-4743-B072-56F93EC3B3C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+-		{9DC61369-4782-4743-B072-56F93EC3B3C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+-		{9DC61369-4782-4743-B072-56F93EC3B3C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+-		{9DC61369-4782-4743-B072-56F93EC3B3C9}.Release|Any CPU.Build.0 = Release|Any CPU
+ 	EndGlobalSection
+-	GlobalSection(NestedProjects) = preSolution
+-		{9DC61369-4782-4743-B072-56F93EC3B3C9} = {BE5EC61F-14D0-430E-A29B-02B546CCEE18}
++	GlobalSection(SolutionProperties) = preSolution
++		HideSolutionNode = FALSE
+ 	EndGlobalSection
+ EndGlobal
+Index: ../backend/DialysisX-backend/Program.cs
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>using Interfaces;\nusing Repositories;\nusing Services;\nusing Microsoft.AspNetCore.Authentication.JwtBearer;\nusing Microsoft.IdentityModel.Tokens;\nusing System.Text;\nusing Models;\nusing Hubs;\nusing Data;\nusing Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\n\nbuilder.Services.AddControllers();\nbuilder.Services.AddOpenApi();\n\n//PostgreSql Config:\nbuilder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString(\"DefaultConnection\")));\nbuilder.Services.AddSignalR();\n\n// CORS: allow the React dev server to call the API\nbuilder.Services.AddCors(options =>\n{\n    options.AddPolicy(\"DevPolicy\", policy =>\n    {\n        policy.WithOrigins(\"http://localhost:5173\", \"http://localhost:8081\")\n              .AllowAnyHeader()\n              .AllowAnyMethod();\n    });\n});\n\n// Auth\nbuilder.Services.AddScoped<IAuthService, AuthService>();\nbuilder.Services.AddScoped<IProfileService, ProfileService>();\n\n//Real repositories now\nbuilder.Services.AddScoped<IUserRepository, UserRepository>();\nbuilder.Services.AddScoped<IGameHistoryRepository, GameHistoryRepository>();\n\n// QR session (in-memory, singleton so all requests share the same store)\nbuilder.Services.AddSingleton<IQrSessionService, QrSessionService>();\n\n//New services merged from GameCoordinator\nbuilder.Services.AddSingleton<IUserConnectionManager, UserConnectionManager>();\nbuilder.Services.AddSingleton<IGameRepository, GameRepository>();\nbuilder.Services.AddScoped<IGamePersistence, GamePersistence>();\nbuilder.Services.AddScoped<IGameService, GameService>();\n\n// Link the JwtSettings from appsettings.json to the class JwtSettings\nbuilder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(\"JwtSettings\"));\nvar jwtSettings = builder.Configuration.GetSection(\"JwtSettings\").Get<JwtSettings>();\n\n// JWT config\nbuilder.Services.AddAuthentication(options =>\n{\n    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;\n    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;\n})\n.AddJwtBearer(options =>\n{\n    options.MapInboundClaims = false;\n    options.TokenValidationParameters = new TokenValidationParameters\n    {\n        ValidateIssuer = true,\n        ValidateAudience = true,\n        ValidateLifetime = true,\n        ValidateIssuerSigningKey = true,\n        ValidIssuer = jwtSettings!.Issuer,\n        ValidAudience = jwtSettings.Audience,\n        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Key))\n    };\n});\n\nbuilder.Services.AddAuthorization();\n\nvar app = builder.Build();\n\nusing (var scope = app.Services.CreateScope())\n{\n    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();\n    db.Database.Migrate();\n}\n\nif (app.Environment.IsDevelopment())\n{\n    app.MapOpenApi();\n}\n\n// app.UseHttpsRedirection(); // disabled in dev — breaks CORS preflight from HTTP origins\napp.UseCors(\"DevPolicy\");\napp.UseAuthentication(); // JWT Middleware\napp.UseAuthorization();  // Permission Middleware\napp.MapControllers();\napp.MapHub<GameHub>(\"/gamehub\");\n\n// test db temporal endpoint\napp.MapGet(\"/api/test-db\", async (ApplicationDbContext context) =>\n{\n    try\n    {\n        bool isConnected = await context.Database.CanConnectAsync();\n        if (isConnected) return Results.Ok(\"Succesful db connection!\");\n        return Results.Problem(\"Error: Unable to connect to db.\");\n    }\n    catch (Exception ex)\n    {\n        return Results.Problem($\"Something exploded: {ex.Message}\");\n    }\n});\n\napp.MapGet(\"/health\", () => Results.Ok(\"Healthy\"));\n\napp.Run();\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/../backend/DialysisX-backend/Program.cs b/../backend/DialysisX-backend/Program.cs
+--- a/../backend/DialysisX-backend/Program.cs	(revision 39fa5edcd68f054237da793a40863ab9915486be)
++++ b/../backend/DialysisX-backend/Program.cs	(date 1779614234899)
+@@ -78,7 +78,10 @@
+ using (var scope = app.Services.CreateScope())
+ {
+     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+-    db.Database.Migrate();
++    if (app.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
++    {
++        db.Database.Migrate();
++    }
+ }
+ 
+ if (app.Environment.IsDevelopment())
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project version=\"4\">\n  <component name=\"AutoImportSettings\">\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\n  </component>\n  <component name=\"ChangeListManager\">\n    <list default=\"true\" id=\"76f30617-9a4a-485b-90e2-86e5f8223be3\" name=\"Changes\" comment=\"patched speed value which is send to backend\">\n      <change beforePath=\"$PROJECT_DIR$/.idea/shelf/Changes.xml\" beforeDir=\"false\" />\n      <change beforePath=\"$PROJECT_DIR$/.idea/workspace.xml\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/.idea/workspace.xml\" afterDir=\"false\" />\n      <change beforePath=\"$PROJECT_DIR$/package-lock.json\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/package-lock.json\" afterDir=\"false\" />\n      <change beforePath=\"$PROJECT_DIR$/package.json\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/package.json\" afterDir=\"false\" />\n      <change beforePath=\"$PROJECT_DIR$/src/navigation/Navigator.tsx\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/navigation/Navigator.tsx\" afterDir=\"false\" />\n      <change beforePath=\"$PROJECT_DIR$/src/screens/GameControlScreen.tsx\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/screens/GameControlScreen.tsx\" afterDir=\"false\" />\n      <change beforePath=\"$PROJECT_DIR$/../backend/DialysisX-backend.sln\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/../backend/DialysisX-backend.sln\" afterDir=\"false\" />\n    </list>\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\n  </component>\n  <component name=\"EmbeddingIndexingInfo\">\n    <option name=\"cachedIndexableFilesCount\" value=\"80\" />\n  </component>\n  <component name=\"Git.Settings\">\n    <option name=\"RECENT_BRANCH_BY_REPOSITORY\">\n      <map>\n        <entry key=\"$PROJECT_DIR$/..\" value=\"main\" />\n      </map>\n    </option>\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$/..\" />\n  </component>\n  <component name=\"GitHubPullRequestSearchHistory\">{\n  &quot;lastFilter&quot;: {\n    &quot;state&quot;: &quot;OPEN&quot;,\n    &quot;assignee&quot;: &quot;Matthew170304&quot;\n  }\n}</component>\n  <component name=\"GithubPullRequestsUISettings\">{\n  &quot;selectedUrlAndAccountId&quot;: {\n    &quot;url&quot;: &quot;https://github.com/HS-Carlos/DialysisX.git&quot;,\n    &quot;accountId&quot;: &quot;5254f004-dff8-4cf2-b5a0-738a5a9a38c3&quot;\n  }\n}</component>\n  <component name=\"McpProjectServerCommands\">\n    <commands />\n    <urls />\n  </component>\n  <component name=\"ProjectColorInfo\">{\n  &quot;associatedIndex&quot;: 1\n}</component>\n  <component name=\"ProjectId\" id=\"3CP8qjwkceYuQUh6trhVaGYYp5w\" />\n  <component name=\"ProjectViewState\">\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\n    <option name=\"showLibraryContents\" value=\"true\" />\n  </component>\n  <component name=\"PropertiesComponent\">{\n  &quot;keyToString&quot;: {\n    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,\n    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,\n    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,\n    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,\n    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,\n    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,\n    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,\n    &quot;git-widget-placeholder&quot;: &quot;main&quot;,\n    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,\n    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,\n    &quot;last_opened_file_path&quot;: &quot;/Users/matus/Desktop/4th semester/Semestral_Project_DialysisX/DialysisX/DialysisX-mobileApp-ts&quot;,\n    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,\n    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,\n    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,\n    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,\n    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,\n    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,\n    &quot;ts.external.directory.path&quot;: &quot;/Users/matus/Desktop/4th semester/Semestral_Project_DialysisX/DialysisX/DialysisX-mobileApp-ts/node_modules/typescript/lib&quot;,\n    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;\n  }\n}</component>\n  <component name=\"RecentsManager\">\n    <key name=\"MoveFile.RECENT_KEYS\">\n      <recent name=\"$PROJECT_DIR$/src/api/models\" />\n      <recent name=\"$PROJECT_DIR$/src/models/game\" />\n      <recent name=\"$PROJECT_DIR$/src/api/apiClient\" />\n      <recent name=\"$PROJECT_DIR$/src/models/result\" />\n      <recent name=\"$PROJECT_DIR$/src/api\" />\n    </key>\n  </component>\n  <component name=\"SharedIndexes\">\n    <attachedChunks>\n      <set>\n        <option value=\"bundled-js-predefined-d6986cc7102b-9b0f141eb926-JavaScript-WS-253.31033.133\" />\n      </set>\n    </attachedChunks>\n  </component>\n  <component name=\"TaskManager\">\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\n      <changelist id=\"76f30617-9a4a-485b-90e2-86e5f8223be3\" name=\"Changes\" comment=\"\" />\n      <created>1776276037643</created>\n      <option name=\"number\" value=\"Default\" />\n      <option name=\"presentableId\" value=\"Default\" />\n      <updated>1776276037643</updated>\n      <workItem from=\"1776276038657\" duration=\"14945000\" />\n      <workItem from=\"1776327399179\" duration=\"9606000\" />\n      <workItem from=\"1776356889116\" duration=\"457000\" />\n      <workItem from=\"1778331193618\" duration=\"19638000\" />\n    </task>\n    <task id=\"LOCAL-00001\" summary=\"clen up\">\n      <option name=\"closed\" value=\"true\" />\n      <created>1776285635421</created>\n      <option name=\"number\" value=\"00001\" />\n      <option name=\"presentableId\" value=\"LOCAL-00001\" />\n      <option name=\"project\" value=\"LOCAL\" />\n      <updated>1776285635421</updated>\n    </task>\n    <task id=\"LOCAL-00002\" summary=\"Login screen finished and working with api\">\n      <option name=\"closed\" value=\"true\" />\n      <created>1776294083383</created>\n      <option name=\"number\" value=\"00002\" />\n      <option name=\"presentableId\" value=\"LOCAL-00002\" />\n      <option name=\"project\" value=\"LOCAL\" />\n      <updated>1776294083383</updated>\n    </task>\n    <task id=\"LOCAL-00003\" summary=\"bootstrap for app to get access token on startup\">\n      <option name=\"closed\" value=\"true\" />\n      <created>1776887550475</created>\n      <option name=\"number\" value=\"00003\" />\n      <option name=\"presentableId\" value=\"LOCAL-00003\" />\n      <option name=\"project\" value=\"LOCAL\" />\n      <updated>1776887550475</updated>\n    </task>\n    <task id=\"LOCAL-00004\" summary=\"use cases, and deleted demo access\">\n      <option name=\"closed\" value=\"true\" />\n      <created>1778338224911</created>\n      <option name=\"number\" value=\"00004\" />\n      <option name=\"presentableId\" value=\"LOCAL-00004\" />\n      <option name=\"project\" value=\"LOCAL\" />\n      <updated>1778338224911</updated>\n    </task>\n    <task id=\"LOCAL-00005\" summary=\"application of use cases and sign up\">\n      <option name=\"closed\" value=\"true\" />\n      <created>1778364888932</created>\n      <option name=\"number\" value=\"00005\" />\n      <option name=\"presentableId\" value=\"LOCAL-00005\" />\n      <option name=\"project\" value=\"LOCAL\" />\n      <updated>1778364888932</updated>\n    </task>\n    <task id=\"LOCAL-00006\" summary=\"app aligned with endpoints and leaderboards\">\n      <option name=\"closed\" value=\"true\" />\n      <created>1779032001477</created>\n      <option name=\"number\" value=\"00006\" />\n      <option name=\"presentableId\" value=\"LOCAL-00006\" />\n      <option name=\"project\" value=\"LOCAL\" />\n      <updated>1779032001477</updated>\n    </task>\n    <task id=\"LOCAL-00007\" summary=\"fixed query for leaderboards, plus signal r connection for transition of data\">\n      <option name=\"closed\" value=\"true\" />\n      <created>1779033732948</created>\n      <option name=\"number\" value=\"00007\" />\n      <option name=\"presentableId\" value=\"LOCAL-00007\" />\n      <option name=\"project\" value=\"LOCAL\" />\n      <updated>1779033732948</updated>\n    </task>\n    <task id=\"LOCAL-00008\" summary=\"patched speed value which is send to backend\">\n      <option name=\"closed\" value=\"true\" />\n      <created>1779034278063</created>\n      <option name=\"number\" value=\"00008\" />\n      <option name=\"presentableId\" value=\"LOCAL-00008\" />\n      <option name=\"project\" value=\"LOCAL\" />\n      <updated>1779034278063</updated>\n    </task>\n    <option name=\"localTasksCounter\" value=\"9\" />\n    <servers />\n  </component>\n  <component name=\"TypeScriptGeneratedFilesManager\">\n    <option name=\"version\" value=\"3\" />\n  </component>\n  <component name=\"VcsManagerConfiguration\">\n    <MESSAGE value=\"clen up\" />\n    <MESSAGE value=\"Login screen finished and working with api\" />\n    <MESSAGE value=\"bootstrap for app to get access token on startup\" />\n    <MESSAGE value=\"use cases, and deleted demo access\" />\n    <MESSAGE value=\"application of use cases and sign up\" />\n    <MESSAGE value=\"app aligned with endpoints and leaderboards\" />\n    <MESSAGE value=\"fixed query for leaderboards, plus signal r connection for transition of data\" />\n    <MESSAGE value=\"patched speed value which is send to backend\" />\n    <option name=\"LAST_COMMIT_MESSAGE\" value=\"patched speed value which is send to backend\" />\n  </component>\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision 39fa5edcd68f054237da793a40863ab9915486be)
++++ b/.idea/workspace.xml	(date 1779786525885)
+@@ -4,13 +4,9 @@
+     <option name="autoReloadType" value="SELECTIVE" />
+   </component>
+   <component name="ChangeListManager">
+-    <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="patched speed value which is send to backend">
++    <list default="true" id="76f30617-9a4a-485b-90e2-86e5f8223be3" name="Changes" comment="fix that mapHttpError also now receives plain text in details">
+       <change beforePath="$PROJECT_DIR$/.idea/shelf/Changes.xml" beforeDir="false" />
+-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/navigation/Navigator.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/navigation/Navigator.tsx" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/screens/GameControlScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/screens/GameControlScreen.tsx" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/src/config/apiConfig.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/config/apiConfig.ts" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/../backend/DialysisX-backend.sln" beforeDir="false" afterPath="$PROJECT_DIR$/../backend/DialysisX-backend.sln" afterDir="false" />
+     </list>
+     <option name="SHOW_DIALOG" value="false" />
+@@ -19,7 +15,7 @@
+     <option name="LAST_RESOLUTION" value="IGNORE" />
+   </component>
+   <component name="EmbeddingIndexingInfo">
+-    <option name="cachedIndexableFilesCount" value="80" />
++    <option name="cachedIndexableFilesCount" value="104" />
+   </component>
+   <component name="Git.Settings">
+     <option name="RECENT_BRANCH_BY_REPOSITORY">
+@@ -53,29 +49,29 @@
+     <option name="hideEmptyMiddlePackages" value="true" />
+     <option name="showLibraryContents" value="true" />
+   </component>
+-  <component name="PropertiesComponent">{
+-  &quot;keyToString&quot;: {
+-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+-    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+-    &quot;last_opened_file_path&quot;: &quot;/Users/matus/Desktop/4th semester/Semestral_Project_DialysisX/DialysisX/DialysisX-mobileApp-ts&quot;,
+-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+-    &quot;ts.external.directory.path&quot;: &quot;/Users/matus/Desktop/4th semester/Semestral_Project_DialysisX/DialysisX/DialysisX-mobileApp-ts/node_modules/typescript/lib&quot;,
+-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
++  <component name="PropertiesComponent"><![CDATA[{
++  "keyToString": {
++    "ModuleVcsDetector.initialDetectionPerformed": "true",
++    "RunOnceActivity.MCP Project settings loaded": "true",
++    "RunOnceActivity.ShowReadmeOnStart": "true",
++    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
++    "RunOnceActivity.git.unshallow": "true",
++    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
++    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
++    "git-widget-placeholder": "tests/mobileApp-tests",
++    "javascript.preferred.runtime.type.id": "node",
++    "junie.onboarding.icon.badge.shown": "true",
++    "last_opened_file_path": "/Users/matus/Desktop/4th semester/Semestral_Project_DialysisX/DialysisX/DialysisX-mobileApp-ts",
++    "node.js.detected.package.eslint": "true",
++    "node.js.detected.package.tslint": "true",
++    "node.js.selected.package.eslint": "(autodetect)",
++    "node.js.selected.package.tslint": "(autodetect)",
++    "nodejs_package_manager_path": "npm",
++    "to.speed.mode.migration.done": "true",
++    "ts.external.directory.path": "/Users/matus/Desktop/4th semester/Semestral_Project_DialysisX/DialysisX/DialysisX-mobileApp-ts/node_modules/typescript/lib",
++    "vue.rearranger.settings.migration": "true"
+   }
+-}</component>
++}]]></component>
+   <component name="RecentsManager">
+     <key name="MoveFile.RECENT_KEYS">
+       <recent name="$PROJECT_DIR$/src/api/models" />

@@ -79,23 +79,38 @@ public class GameHub : Hub, IGameHub
         return;
     }
     // speeds come from the mobiles
-    public async Task UpdatePlaybackSpeed(int gameId, string userId, double speed, string deviceType)
+public async Task UpdatePlaybackSpeed(int gameId, string userId, double speed, string deviceType)
+{
+    if(deviceType == "browser")
     {
-        if(deviceType == "browser")
-        {
-            await Clients.Caller.SendAsync("Error", "Browser clients should not be sending playback speeds");
-            return;
-        }
-        var result = GameService.UpdatePlaybackSpeed(gameId, userId, speed);
-        if(!result.Success)
-        {
-            await Clients.Caller.SendAsync("Error", result.Error);
-            return;
-        }
-        // All good? update the browser about the new speed
-        if (!string.IsNullOrEmpty(result.BrowserConnectionId)) //This was just to get rid of a possibly null reference
-        {
-            await Clients.Client(result.BrowserConnectionId).SendAsync("UpdatePlaybackSpeed", speed);
-        }
+        await Clients.Caller.SendAsync("Error", "Browser clients should not be sending playback speeds");
+        return;
     }
+    
+    var result = GameService.UpdatePlaybackSpeed(gameId, userId, speed);
+    
+    if(!result.Success)
+    {
+        await Clients.Caller.SendAsync("Error", result.Error);
+        return;
+    }
+    
+    if (!string.IsNullOrEmpty(result.BrowserConnectionId)) 
+    {
+        await Clients.Client(result.BrowserConnectionId).SendAsync("UpdatePlaybackSpeed", result.Playrate);
+    }
+    // leave game is called when a user wants to leave the game before or during the game, it removes them from the game and if they are the owner, it closes the game and kicks everyone else out
+    public async Task LeaveGame(int gameId, string userId)
+    {
+        var result = await GameService.LeaveGame(gameId, userId);
+        if (!result)
+        {
+            await Clients.Caller.SendAsync("Error", "Failed to leave the game");
+            return;
+        }
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"game-{gameId}");
+        await Clients.Group($"game-{gameId}").SendAsync("UserLeft", userId);
+        return;
+    }
+}
 }

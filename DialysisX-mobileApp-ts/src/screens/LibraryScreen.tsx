@@ -1,5 +1,6 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useState} from 'react';
 import {Dimensions, FlatList, Pressable, SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {Background} from '../components/Background';
 import {CreateLobbyModal} from '../components/CreateLobbyModal';
@@ -18,6 +19,8 @@ type LobbyListItem = {
     video: GameVideo | null;
 };
 
+const LOBBY_REFRESH_INTERVAL_MS = 3000;
+
 export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps) {
     const [isSettingOpened, setIsSettingOpened] = useState(false);
     const [isCreateLobbyOpened, setIsCreateLobbyOpened] = useState(false);
@@ -28,20 +31,21 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
     const [isJoining, setIsJoining] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        void loadLobbies();
-    }, []);
-
-    async function loadLobbies() {
-        setIsLoading(true);
-        setError(null);
+    const loadLobbies = useCallback(async (showLoading: boolean, isActive: () => boolean): Promise<void> => {
+        if (showLoading) {
+            setIsLoading(true);
+        }
 
         const [lobbiesResult, videosResult] = await Promise.all([
             getLobbiesUseCase(),
             getLobbyVideosUseCase(),
         ]);
 
-        setIsLoading(false);
+        if (!isActive()) return;
+
+        if (showLoading) {
+            setIsLoading(false);
+        }
 
         if (!lobbiesResult.ok) {
             setError(lobbiesResult.error.message);
@@ -60,7 +64,25 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
         }));
 
         setLobbyItems(mappedLobbyItems);
-    }
+        setError(null);
+    }, []);
+
+    useFocusEffect(
+        useCallback(() => {
+            let isActive = true;
+
+            void loadLobbies(true, () => isActive);
+
+            const intervalId = setInterval(() => {
+                void loadLobbies(false, () => isActive);
+            }, LOBBY_REFRESH_INTERVAL_MS);
+
+            return () => {
+                isActive = false;
+                clearInterval(intervalId);
+            };
+        }, [loadLobbies])
+    );
 
     function openLobbyModal(item: LobbyListItem): void {
         if (!item.lobby.id) {

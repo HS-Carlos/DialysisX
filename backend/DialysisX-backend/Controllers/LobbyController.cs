@@ -52,7 +52,7 @@ public class LobbyController : ControllerBase
         if (video == null) return BadRequest("Video not found!");
 
         // Send video duration
-        var game = _gameRepository.CreateGame(newGame.VideoId, newGame.OwnerUserId, video.Duration);
+        var game = _gameRepository.CreateGame(newGame.VideoId, newGame.OwnerUserId, video.Duration, video.Distance);
         
         return Created($"/lobby/{game.Id}", game);
     }
@@ -77,7 +77,6 @@ public class LobbyController : ControllerBase
         
         return Created($"/lobby/{game.Id}", game);
     }
-
     [HttpGet("active")]
     public IActionResult GetActiveGame()
     {
@@ -88,7 +87,13 @@ public class LobbyController : ControllerBase
             return Ok(new { playbackId = (string?)null, gameId = (int?)null });
 
         var video = _persistence.GetVideoById(activeGame.VideoId);
-        return Ok(new { playbackId = video?.PlaybackId, gameId = activeGame.Id });
+        
+        return Ok(new { 
+            playbackId = video?.PlaybackId, 
+            gameId = activeGame.Id,
+            duration = video?.Duration, 
+            distance = video?.Distance  
+        });
     }
 
     [HttpGet("videos")]

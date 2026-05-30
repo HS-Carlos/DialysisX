@@ -14,7 +14,7 @@ public class GameRepository: IGameRepository
     {
         return _games.Values.ToList();
     }
-    public ActiveGame CreateGame(string videoId, string ownerUserId, double videoLength)
+    public ActiveGame CreateGame(string videoId, string ownerUserId, double videoLength, double videoDistance)
     {
         var game = new ActiveGame
         {
@@ -23,7 +23,8 @@ public class GameRepository: IGameRepository
             VideoLength = videoLength,
             OwnerUserId = ownerUserId,
             State = GameState.waiting,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            AverageSpeed = videoDistance > 0 ? videoDistance / (videoLength / 3600.0) : 15.0 // Calculate average speed in km/h, default to 20 if distance is not provided
         };
 
         game.UserIds.TryAdd(ownerUserId, true);

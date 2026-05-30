@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import {Alert, SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {CameraView, type BarcodeScanningResult, useCameraPermissions} from 'expo-camera';
 import {useIsFocused} from '@react-navigation/native';
 import {Background} from '../components/Background';
@@ -8,6 +8,11 @@ import {CameraScreenProps} from './screenTypes';
 import {qrAuthenticateUseCase} from '../useCases/auth/authUseCases';
 
 type ScanStatus = 'scanning' | 'authenticating' | 'success' | 'error';
+
+function isExpiredQrTokenError(message: string): boolean {
+    const normalizedMessage = message.toLowerCase();
+    return normalizedMessage.includes('expired') || normalizedMessage.includes('qr session is invalid');
+}
 
 export function CameraScreen({navigation}: CameraScreenProps) {
     const isFocused = useIsFocused();
@@ -65,6 +70,15 @@ export function CameraScreen({navigation}: CameraScreenProps) {
         if (!result.ok) {
             setScanStatus('error');
             setError(result.error.message);
+
+            if (isExpiredQrTokenError(result.error.message)) {
+                Alert.alert(
+                    'QR code expired',
+                    'This QR session is no longer valid. Generate a new QR code and scan it again.',
+                    [{text: 'Scan Again', onPress: handleScanAgain}]
+                );
+            }
+
             return;
         }
 

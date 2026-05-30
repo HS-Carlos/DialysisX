@@ -26,7 +26,9 @@ public class GameService : IGameService
     {
         var game = _gameRepository.GetGameById(gameId);
         if (game is null) return new JoinGameResultDto(false, "Game Not Found!");
-        if (game.State != GameState.waiting) return new JoinGameResultDto(false, "Game has already started");
+        
+        // Allow users to join/reconnect if the game is waiting OR already started
+        if (game.State == GameState.finished) return new JoinGameResultDto(false, "Game has already finished");
         if (!game.UserIds.ContainsKey(userId)) return new JoinGameResultDto(false, "User is not part of the game");
 
         _connectionManager.RegisterConnection(userId, connectionId, device, userName);
@@ -60,17 +62,22 @@ public class GameService : IGameService
     public UpdatePlaybackSpeedResultDto UpdatePlaybackSpeed(int gameId, string userId, double speed)
     {
         var game = _gameRepository.GetGameById(gameId);
-        if (game is null) return new UpdatePlaybackSpeedResultDto(false, "Game Not Found!", false, null);
-        if(game.State != GameState.started) return new UpdatePlaybackSpeedResultDto(false, "Game hasn't started yet", false, null);
+        
+        if (game is null) return new UpdatePlaybackSpeedResultDto(false, "Game Not Found!", false, null, 0);
+        if(game.State != GameState.started) return new UpdatePlaybackSpeedResultDto(false, "Game hasn't started yet", false, null, 0);
 
-        game.UserSpeeds[userId] = speed;
+        double rawPlayrate = speed / game.AverageSpeed;
+        
+        double normalisedSpeed = Math.Clamp(rawPlayrate, 0.5, 2.5);
+        normalisedSpeed = Math.Round(normalisedSpeed, 5);
+        
+        game.UserSpeeds[userId] = normalisedSpeed;
         string? browserConnectionId = _connectionManager.GetBrowserConnectionId(userId);
 
-        return new UpdatePlaybackSpeedResultDto(true, null, false, browserConnectionId);
-    }
+        return new UpdatePlaybackSpeedResultDto(true, null, false, browserConnectionId, normalisedSpeed);
+        }
 
-    //This service is to leave the game before or during the game (securely)
-    public async Task<bool> LeaveGame(int gameId, string userId) 
+        public async Task<bool> LeaveGame(int gameId, string userId) 
     {
         var game = _gameRepository.GetGameById(gameId);
         if (game is null) return false;

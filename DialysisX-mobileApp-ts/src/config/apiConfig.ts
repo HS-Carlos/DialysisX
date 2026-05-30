@@ -1,6 +1,6 @@
-const devMachineHost = '192.168.1.244';
+const devMachineHost = '192.168.1.97';
 
-const defaultDialysisApiBaseUrl = `http://${devMachineHost}:5218`;
+const defaultDialysisApiBaseUrl = `http://${devMachineHost}:8080`;
 
 const defaultGameApiBaseUrl = defaultDialysisApiBaseUrl;
 
