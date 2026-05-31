@@ -142,11 +142,19 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         const connection = hubConnection.current;
         hubConnection.current = null;
 
-        if (connection && connection.state !== signalR.HubConnectionState.Disconnected) {
+        if (connection && connection.state === signalR.HubConnectionState.Connected) {
+            // Get user info to send the leave event
+            const token = memoryStore.getAccessToken() ?? '';
+            const userId = getUserIdFromToken(token);
+            
+            // Tell the backend we are leaving
+            await connection.invoke('LeaveGame', gameId, userId).catch(() => undefined);
+            await connection.stop().catch(() => undefined);
+        } else if (connection && connection.state !== signalR.HubConnectionState.Disconnected) {
             await connection.stop().catch(() => undefined);
         }
 
-        navigation.navigate('Library');
+        navigation.navigate('Library'); // Redirect to library after leaving the session
     }
 
     return (
@@ -166,7 +174,9 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
                     {message ? <Text style={styles.statusText}>{message}</Text> : null}
 
                     <View style={styles.buttonContainer}>
-                        <CustomButton border={false} onPress={() => void handleBack()} color="transparent">Back</CustomButton>
+                        <CustomButton textColor="#ffffff" onPress={() => void handleBack()} color="#b00020">
+                            Leave Game Session
+                        </CustomButton>
                     </View>
                 </View>
             </SafeAreaView>

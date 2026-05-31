@@ -120,8 +120,32 @@ function Stream() {
                 setPlayerNames(prev => ({ ...prev, [joinedUserId]: joinedUserName }));
             });
 
+            // FIX 1: ADD THIS MISSING LISTENER
+            connection.on('JoinedGame', (gameId, selfId, selfName, connId, allExistingUserNames) => {
+                if (allExistingUserNames) {
+                    setPlayerNames(prev => ({ ...prev, ...allExistingUserNames }));
+                }
+            });
+
             connection.on('GameFinished', (finishedGameId) => {
                 setIsFinished(true);
+            });
+
+            connection.on('UserLeft', (leftUserId) => {
+                if (leftUserId === userId) {
+                    // FIX 2: KILL THE SESSION STORAGE
+                    sessionStorage.removeItem('token');
+                    sessionStorage.removeItem('username');
+                    
+                    navigate('/login');
+                } else {
+                    // remove another player from your active player dictionary
+                    setPlayerNames(prev => {
+                        const newNames = { ...prev };
+                        delete newNames[leftUserId];
+                        return newNames;
+                    });
+                }
             });
 
             try {
@@ -204,10 +228,30 @@ function Stream() {
 
     if (!session) {
         return (
-            <section style={{ padding: '2rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: '#000', color: '#fff', gap: '1.5rem' }}>
-                <p>Waiting for the race coordinator to assign a stage...</p>
-                <button onClick={handleLogout} style={logoutButtonStyle}>Logout</button>
-            </section>
+            <div style={{
+                width: '100vw',
+                height: '100vh',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: '#111',
+                color: '#fff',
+                fontFamily: '"Trebuchet MS", sans-serif'
+            }}>
+                <h1 style={{ 
+                    fontSize: '4rem', 
+                    color: '#FFDF00', 
+                    marginBottom: '20px', 
+                    textAlign: 'center',
+                    textShadow: '3px 3px 0px rgba(0,0,0,0.8)' 
+                }}>
+                    Waiting for Race...
+                </h1>
+                <p style={{ fontSize: '1.5rem', color: '#ccc', textAlign: 'center' }}>
+                    Hold tight! The game has not been started yet.
+                </p>
+            </div>
         )
     }
 
@@ -223,22 +267,25 @@ function Stream() {
         }}>
             
             <div style={{ width: '100%', height: '100%', pointerEvents: 'none' }}>
-                <MuxPlayer
-                    ref={playerRef}
-                    playbackId={session.playbackId}
-                    streamType="on-demand"
-                    autoPlay
-                    muted
-                    nohotkeys={true}
-                    playbackRate={playbackRate}
-                    style={{ 
-                        width: '100%', 
-                        height: '100%', 
-                        objectFit: 'cover',
-                        '--controls': 'none',
-                        opacity: isFinished ? 0.3 : 1
-                    }}
-                />
+                {session && (
+                    <MuxPlayer
+                        ref={playerRef}
+                        playbackId={session.playbackId}
+                        streamType="on-demand"
+                        autoPlay
+                        muted
+                        nohotkeys={true}
+                        playbackRate={playbackRate}
+                        minResolution="720p"
+                        style={{ 
+                            width: '100%', 
+                            height: '100%', 
+                            objectFit: 'cover',
+                            '--controls': 'none',
+                            opacity: isFinished ? 0.3 : 1
+                        }}
+                    />
+                )}
             </div>
 
             <div style={{

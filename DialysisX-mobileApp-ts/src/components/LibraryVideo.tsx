@@ -31,7 +31,9 @@ export function LibraryVideo({lobby, video, onPress}: LibraryVideoProps) {
                 </View>
                 <View style={styles.mapContainer}>
                     <Ionicons name="people-outline" size={22} color="white" />
-                    <Text style={styles.lengthText}>{lobby.userIds.length}/4</Text>
+                    <Text style={styles.lengthText}>
+                        {lobby.userIds ? Object.keys(lobby.userIds).length : 0}/4
+                    </Text>
                 </View>
                 <View style={styles.statusBadge}>
                     <Text style={styles.statusText}>{getLobbyStateText(lobby)}</Text>
