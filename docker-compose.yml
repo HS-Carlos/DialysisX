@@ -27,10 +27,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:7000
+      ApplyMigrationsOnStartup: "true"
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=dialysisx;Username=dialysisx;Password=dialysisx_dev_password
       JwtSettings__Issuer: DialysisX_Backend
       JwtSettings__Audience: DialysisX_Clients
-      JwtSettings__Key: CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_AT_LEAST_32_CHARS
+      JwtSettings__Key: ${JWT_SECRET:?Set JWT_SECRET to a long random value shared by the gateway and game-engine}
       JwtSettings__ExpirationMinutes: 120
       Cors__AllowedOrigins__0: http://localhost:5173
       Cors__AllowedOrigins__1: http://localhost:8081
@@ -50,7 +51,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       JwtSettings__Issuer: DialysisX_Backend
       JwtSettings__Audience: DialysisX_Clients
-      JwtSettings__Key: CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_AT_LEAST_32_CHARS
+      JwtSettings__Key: ${JWT_SECRET:?Set JWT_SECRET to a long random value shared by the gateway and game-engine}
       ReverseProxy__Clusters__backend__Destinations__game-engine__Address: http://game-engine:7000/
       Cors__AllowedOrigins__0: http://localhost:5173
       Cors__AllowedOrigins__1: http://localhost:8081

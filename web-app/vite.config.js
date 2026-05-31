@@ -7,15 +7,15 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: "http://localhost:5132",
+        target: "http://localhost:8080",
         changeOrigin: true,
       },
       "/lobby": {
-        target: "http://localhost:5132",
+        target: "http://localhost:8080",
         changeOrigin: true,
       },
       "/gamehub": {
-        target: "http://localhost:5132",
+        target: "http://localhost:8080",
         ws: true,
         changeOrigin: true,
       },

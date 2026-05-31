@@ -106,16 +106,12 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+if (builder.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    if (app.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
-{
     db.Database.Migrate();
 }
-}
-
-
 
 if (app.Environment.IsDevelopment())
 {
