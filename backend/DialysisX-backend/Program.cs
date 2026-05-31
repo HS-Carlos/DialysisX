@@ -19,17 +19,20 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql
 builder.Services.AddSignalR();
 
 // CORS: allow the React dev server to call the API
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("DevPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:5173", "http://localhost:8081")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
     });
 });
-
 // Auth
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
@@ -50,6 +53,18 @@ builder.Services.AddScoped<IGameService, GameService>();
 // Link the JwtSettings from appsettings.json to the class JwtSettings
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
 var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
+if (jwtSettings is null ||
+    string.IsNullOrWhiteSpace(jwtSettings.Issuer) ||
+    string.IsNullOrWhiteSpace(jwtSettings.Audience) ||
+    string.IsNullOrWhiteSpace(jwtSettings.Key))
+{
+    throw new InvalidOperationException("JWT settings are missing.");
+}
+
+if (jwtSettings.Key.Length < 32)
+{
+    throw new InvalidOperationException("JWT signing key must be at least 32 characters.");
+}
 
 // JWT config
 builder.Services.AddAuthentication(options =>
@@ -70,7 +85,7 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtSettings.Audience,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Key))
     };
-    
+
     options.Events = new JwtBearerEvents
     {
         OnMessageReceived = context =>
@@ -91,16 +106,12 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+if (builder.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    if (app.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
-{
     db.Database.Migrate();
 }
-}
-
-
 
 if (app.Environment.IsDevelopment())
 {
@@ -114,6 +125,7 @@ app.UseAuthorization();  // Permission Middleware
 app.MapControllers();
 app.MapHub<GameHub>("/gamehub");
 
+app.MapGet("/api/health", () => Results.Ok("Game engine healthy"));
 // test db temporal endpoint
 app.MapGet("/api/test-db", async (ApplicationDbContext context) =>
 {

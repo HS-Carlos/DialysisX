@@ -20,7 +20,7 @@ public class GameHistoryRepository : IGameHistoryRepository
     {
         // Get the GameHistories and JOIN the Results table
         return await _context.GameHistories
-            .Include(g => g.Results) 
+            .Include(g => g.Results)
             .Where(g => g.Results.Any(r => r.UserId == userId))
             .ToListAsync();
     }
@@ -43,7 +43,7 @@ public class GameHistoryRepository : IGameHistoryRepository
     }
 
     public async Task<List<LeaderboardEntryDto>> GetGlobalLeaderboardAsync(int limit = 10)
-{
+    {
         return await _context.Users
         .Select(u => new LeaderboardEntryDto
         {

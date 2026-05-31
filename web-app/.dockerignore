@@ -1,6 +1,8 @@
-bin/
-obj/
 node_modules/
 dist/
+build/
+coverage/
 .git/
-*.db
+.gitignore
+.env
+.env.*
