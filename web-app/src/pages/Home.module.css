@@ -1,4 +1,4 @@
-/* ── KEYFRAMES ── */
+/* KEYFRAMES */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(30px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -9,7 +9,7 @@
   to   { opacity: 1; }
 }
 
-/* ── HERO ── */
+/* HERO */
 .homeContainer {
   flex: 1;
   display: flex;
@@ -72,7 +72,7 @@
   color: #ffffff;
 }
 
-/* ── FEATURE CARDS ── */
+/* FEATURE CARDS */
 .featuresGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -109,7 +109,7 @@
   font-size: 1rem;
 }
 
-/* ── HOW IT WORKS ── */
+/* HOW IT WORKS */
 .howItWorks {
   background: #f5f7fb;
   color: #001f3f;
@@ -131,6 +131,7 @@
   gap: 1.5rem;
   max-width: 1000px;
   margin: 0 auto;
+  align-items: start;
 }
 
 .stepCard {
@@ -201,7 +202,7 @@
   transform: rotate(0deg);
 }
 
-/* ── FINAL CTA ── */
+/* FINAL CTA */
 .ctaSection {
   background: #001f3f;
   color: white;
@@ -244,7 +245,7 @@
   color: #ffffff;
 }
 
-/* ── RESPONSIVE ── */
+/* RESPONSIVE */
 @media (max-width: 768px) {
   .featuresGrid,
   .stepsGrid {
@@ -278,7 +279,7 @@
   }
 }
 
-/* ── LEGACY CARD (kept for compatibility) ── */
+/* LEGACY CARD (kept for compatibility) */
 .card {
   background: #ffffff;
   border: 1px solid #d9dfec;

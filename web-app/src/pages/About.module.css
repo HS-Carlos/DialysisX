@@ -1,4 +1,4 @@
-/* ── LAYOUT ── */
+/* LAYOUT */
 .about {
   color: #333;
   max-width: 860px;
@@ -13,7 +13,7 @@
   margin-bottom: 2rem;
 }
 
-/* ── STATS ROW ── */
+/* STATS ROW */
 .statsRow {
   display: flex;
   justify-content: space-around;
@@ -51,7 +51,7 @@
   letter-spacing: 0.03em;
 }
 
-/* ── CONTENT SECTIONS ── */
+/* CONTENT SECTIONS */
 .section {
   margin-bottom: 1.5rem;
   padding: 1.5rem 1.5rem 1.5rem 1.25rem;
@@ -80,13 +80,19 @@
   margin: 0;
 }
 
-/* ── TEAM CARD ── */
+/* TEAM CARD */
 .teamCard {
-  background: #f5f7fb;
-  border-left: 4px solid #0074D9;
+  background: transparent;
+  border-left: 4px solid transparent;
   border-radius: 8px;
   padding: 1.5rem 1.75rem;
   margin-top: 2rem;
+  transition: all 0.3s ease;
+}
+
+.teamCard:hover {
+  background: #f5f7fb;
+  border-left-color: #0074D9;
 }
 
 .teamTitle {
@@ -102,7 +108,7 @@
   margin: 0;
 }
 
-/* ── RESPONSIVE ── */
+/* RESPONSIVE */
 @media (max-width: 768px) {
   .statsRow {
     flex-direction: column;
@@ -133,7 +139,7 @@
   }
 }
 
-/* ── LEGACY CARD (kept for compatibility) ── */
+/* LEGACY CARD */
 .card {
   background: #ffffff;
   border: 1px solid #d9dfec;
