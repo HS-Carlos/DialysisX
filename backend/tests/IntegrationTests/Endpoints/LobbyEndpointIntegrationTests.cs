@@ -40,6 +40,9 @@ public class LobbyEndpointIntegrationTests : IDisposable
     }
 
     [Fact]
+    // Arrange: repository has no games (fresh fixture).
+    // Act: request all lobbies from the controller.
+    // Assert: response is 200 OK with an empty list of ActiveGame.
     public void GetAllLobbies_ReturnsEmptyListWhenNoGamesExist()
     {
         var result = _controller.GetAllLobbies();
@@ -49,6 +52,9 @@ public class LobbyEndpointIntegrationTests : IDisposable
         Assert.Empty(games);
     }
 
+    // Arrange: create two games in the repository.
+    // Act: call GetAllLobbies.
+    // Assert: response contains both created ActiveGame entries.
     [Fact]
     public void GetAllLobbies_ReturnsAllActiveGames()
     {
@@ -64,6 +70,9 @@ public class LobbyEndpointIntegrationTests : IDisposable
         Assert.Contains(games, g => g.Id == 2);
     }
 
+    // Arrange: create a game and get its id.
+    // Act: request the lobby by id.
+    // Assert: returns 200 OK with the expected ActiveGame payload.
     [Fact]
     public void GetLobbyById_WhenExists_ReturnsGame()
     {
@@ -77,6 +86,9 @@ public class LobbyEndpointIntegrationTests : IDisposable
         Assert.Equal("user-1", returnedGame.OwnerUserId);
     }
 
+    // Arrange: no game with id 999 exists.
+    // Act: request a non-existing lobby id.
+    // Assert: controller returns 404 NotFound.
     [Fact]
     public void GetLobbyById_WhenNotExists_ReturnsNotFound()
     {
@@ -85,6 +97,9 @@ public class LobbyEndpointIntegrationTests : IDisposable
         Assert.IsType<NotFoundResult>(result);
     }
 
+    // Arrange: create a game and prepare a JoinGameDto for a new user.
+    // Act: call JoinLobby to add the user to the game.
+    // Assert: returns 201 Created with location and user added in both response and repository.
     [Fact]
     public void JoinLobby_WhenGameExists_UserJoinsSuccessfully()
     {
@@ -103,6 +118,9 @@ public class LobbyEndpointIntegrationTests : IDisposable
         Assert.Contains("user-2", gameInRepo.UserIds.Keys);
     }
 
+    // Arrange: prepare a JoinGameDto referencing a non-existing game id.
+    // Act: attempt to join.
+    // Assert: controller returns 400 BadRequest with an explanatory message.
     [Fact]
     public void JoinLobby_WhenGameNotFound_ReturnsBadRequest()
     {
@@ -113,6 +131,9 @@ public class LobbyEndpointIntegrationTests : IDisposable
         Assert.Equal("Game not Found!", badRequest.Value);
     }
 
+    // Arrange: fill the game's user collections to simulate a full lobby.
+    // Act: try to join with another user.
+    // Assert: controller returns 400 BadRequest with "Game is full!" message.
     [Fact]
     public void JoinLobby_WhenGameFull_ReturnsBadRequest()
     {
@@ -137,6 +158,9 @@ public class LobbyEndpointIntegrationTests : IDisposable
         Assert.Equal("Game is full!", badRequest.Value);
     }
 
+    // Arrange: create a game and set its state to started.
+    // Act: attempt to join after the game has started.
+    // Assert: controller returns 400 BadRequest (payload may contain reason).
     [Fact]
     public void JoinLobby_WhenGameStarted_ReturnsBadRequest()
     {
@@ -150,6 +174,9 @@ public class LobbyEndpointIntegrationTests : IDisposable
         Assert.NotNull(badRequest.Value);
     }
 
+    // Arrange: no active game is started in the repository.
+    // Act: call GetActiveGame endpoint.
+    // Assert: response contains null playbackId and null gameId indicating no active game.
     [Fact]
     public void GetActiveGame_WhenNoGameStarted_ReturnsNull()
     {

@@ -29,6 +29,9 @@ public class GameServiceIntegrationTests : IDisposable
     }
 
     [Fact]
+    // Arrange: create a game where the owner is already present.
+    // Act: call the service JoinGame using the existing owner's id.
+    // Assert: operation succeeds and the user's id appears in both result and repository.
     public void JoinGame_WithExistingUser_ReturnsSuccess()
     {
         var game = _gameRepository.CreateGame("video-1", "user-100", 100, 10);
@@ -51,6 +54,9 @@ public class GameServiceIntegrationTests : IDisposable
     }
 
     [Fact]
+    // Arrange: create a game but the new user is not an expected participant.
+    // Act: attempt to join with a different user id.
+    // Assert: service returns failure with an explanatory error message.
     public void JoinGame_NewUserNotInLobby_ReturnsError()
     {
         var game = _gameRepository.CreateGame("video-1", "user-100", 100, 10);
@@ -62,6 +68,9 @@ public class GameServiceIntegrationTests : IDisposable
     }
 
     [Fact]
+    // Arrange: set up a started game and populate user collections.
+    // Act: call UpdateTimestamp for a user.
+    // Assert: service indicates success and the timestamp is stored in game state.
     public void UpdateTimestamp_VerifiesTimestampSavedToGameState()
     {
         var game = _gameRepository.CreateGame("video-1", "user-100", 100, 10);
@@ -83,6 +92,9 @@ public class GameServiceIntegrationTests : IDisposable
     }
 
     [Fact]
+    // Arrange: no game exists with the requested id.
+    // Act: call JoinGame with a non-existent id.
+    // Assert: service returns failure and "Game Not Found!" error.
     public void JoinGame_WhenGameNotFound_ReturnsError()
     {
         var result = _gameService.JoinGame(
@@ -98,6 +110,9 @@ public class GameServiceIntegrationTests : IDisposable
     }
 
     [Fact]
+    // Arrange: create a game and mark it as finished.
+    // Act: attempt to join the finished game.
+    // Assert: service rejects the join with an appropriate error message.
     public void JoinGame_WhenGameFinished_RejectsJoin()
     {
         var game = _gameRepository.CreateGame("video-1", "user-100", 100, 10);
@@ -110,6 +125,9 @@ public class GameServiceIntegrationTests : IDisposable
     }
 
     [Fact]
+    // Arrange: start a game and set a baseline average speed.
+    // Act: request a large speed change from one user.
+    // Assert: service clamps/normalizes the playrate into allowed bounds and persists it.
     public void UpdatePlaybackSpeed_NormalizesSpeed()
     {
         var game = _gameRepository.CreateGame("video-1", "user-100", 100, 10);

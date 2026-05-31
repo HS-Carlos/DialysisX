@@ -105,6 +105,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: register two users, authenticate one, and create a video route.
+    // Act: create a lobby, query list, then have the second user join.
+    // Assert: endpoints return expected status codes and repository contains saved game.
     public async Task CreateAndJoinGame_CompleteFlow_ReturnsSuccessAndSavesData()
     {
         // Arrange
@@ -158,6 +161,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: create a video route without setting an auth token.
+    // Act: POST to create a game anonymously.
+    // Assert: server returns 201 Created.
     public async Task CreateGame_WithoutToken_ReturnsCreated()
     {
         var videoId = await CreateVideoAsync("route-unauth");
@@ -168,6 +174,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: register and authenticate a user.
+    // Act: attempt to join a lobby id that doesn't exist.
+    // Assert: server returns 400 BadRequest.
     public async Task JoinGame_NonExistentGame_ReturnsBadRequest()
     {
         var userId = await RegisterUserAsync("testuser", "test@example.com", "+4512345678");
@@ -181,6 +190,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: register and authenticate a user, create a video and lobby.
+    // Act: request the lobby by id without auth.
+    // Assert: returns 200 OK with the expected ActiveGame payload.
     public async Task GetLobbyById_WhenExists_ReturnsGame()
     {
         var userId = await RegisterUserAsync("testuser", "test@example.com", "+4512345678");
@@ -207,6 +219,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: no lobby with id 999 exists.
+    // Act: GET that id.
+    // Assert: returns 404 Not Found.
     public async Task GetLobbyById_NotFound_Returns404()
     {
         var response = await _client.GetAsync("/lobby/999");
@@ -215,6 +230,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: create a video then set an invalid bearer token.
+    // Act: attempt to create a game with the invalid token.
+    // Assert: server still allows creation and returns 201 Created.
     public async Task CreateGame_WithInvalidToken_ReturnsCreated()
     {
         var videoId = await CreateVideoAsync("route-invalid-token");
@@ -228,6 +246,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: register three users and create a game with the first user.
+    // Act: have the other two authenticated users join the same lobby.
+    // Assert: final lobby state shows all three users present.
     public async Task MultipleUsers_JoinSameGame_AllAddedSuccessfully()
     {
         var user1Id = await RegisterUserAsync("user1", "user1@test.com", "+4512345671");
@@ -267,6 +288,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: (none)
+    // Act: GET the /lobby endpoint.
+    // Assert: response Content-Type includes application/json.
     public async Task GetAllLobbies_ReturnsJsonContentType()
     {
         var response = await _client.GetAsync("/lobby");
@@ -276,6 +300,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: register a user and authenticate.
+    // Act: create a game in this test's isolated in-memory database.
+    // Assert: creation returns 201 Created (verifies isolation for this test instance).
     public async Task DatabaseIsolation_Test1_CreateGame()
     {
         var userId = await RegisterUserAsync("isolationuser1", "iso1@test.com", "+4512345681");
@@ -290,6 +317,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: (fresh factory / no prior creates in this test scope).
+    // Act: GET /lobby to list games.
+    // Assert: call succeeds and returns a (fresh) list object - database isolation maintained.
     public async Task DatabaseIsolation_Test2_FreshDatabase()
     {
         var response = await _client.GetAsync("/lobby");
@@ -299,6 +329,9 @@ public class LobbyHttpIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    // Arrange: register and authenticate a user, create a video route.
+    // Act: create a game and then query the DB and endpoint to verify persistence.
+    // Assert: database contains the created game and GET /lobby/{id} returns 200 OK.
     public async Task CreateGame_VerifyDatabaseState_DataPersists()
     {
         var userId = await RegisterUserAsync("dbuser", "db@test.com", "+4512345690");
