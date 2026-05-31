@@ -1,9 +1,0 @@
-Practically:
-
-verify a user through UserAuth and save user Id in the server to use it later
-
-fetch user related data using the id through the saved userId
-
-userhistory holds the list of game id's the user participated in
-
-game results are stored in the gamehistory collection with user ids and position in the end of the user

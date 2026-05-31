@@ -137,6 +137,13 @@ public class GameService : IGameService
     {
         var game = _gameRepository.GetGameById(lobbyId);
         if (game is null) throw new KeyNotFoundException("Lobby not found.");
+
+        // Validate and capture necessary in-memory state under lock, but do NOT await inside the lock.
+        List<string> participantIds;
+        string? videoId;
+        DateTime startedAt;
+        int id;
+
         lock (game)
         {
             if (game.OwnerUserId != currentUserId) throw new UnauthorizedAccessException("User is not the lobby owner.");
@@ -144,32 +151,37 @@ public class GameService : IGameService
             if (game.UserIds.IsEmpty) throw new InvalidOperationException("Lobby has no players.");
             if (string.IsNullOrEmpty(game.VideoId)) throw new InvalidOperationException("Lobby has no selected video/route.");
 
-            using var transaction = _context.Database.BeginTransaction();
-            try
+            startedAt = DateTime.UtcNow;
+            id = game.Id;
+            videoId = game.VideoId;
+            participantIds = game.UserIds.Keys.ToList();
+
+            // Mark the in-memory game as started immediately to prevent concurrent starts.
+            game.State = GameState.started;
+            game.StartedAt = startedAt;
+        }
+
+        // Persist history in the database using async EF Core APIs outside the lock.
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            var history = new GameHistory
             {
-                var startedAt = DateTime.UtcNow;
+                LobbyId = id,
+                VideoRouteId = videoId,
+                StartTime = startedAt
+            };
 
-                var history = new GameHistory
-                {
-                    LobbyId = game.Id,
-                    VideoRouteId = game.VideoId,
-                    StartTime = startedAt
-                };
+            _context.GameHistories.Add(history);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
-                _context.GameHistories.Add(history);
-                _context.SaveChanges();
-                transaction.Commit();
-
-                game.State = GameState.started;
-                game.StartedAt = startedAt;
-
-                return new LobbyStartResponseDto(history.Id, game.Id, game.VideoId, game.UserIds.Keys.ToList(), startedAt);
-            }
-            catch (DbUpdateException ex) when (ex.InnerException is PostgresException pgEx && pgEx.SqlState == "23505")
-            {
-                transaction.Rollback();
-                throw new InvalidOperationException("Lobby has already been started.");
-            }
+            return new LobbyStartResponseDto(history.Id, id, videoId, participantIds, startedAt);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException pgEx && pgEx.SqlState == "23505")
+        {
+            await transaction.RollbackAsync();
+            throw new InvalidOperationException("Lobby has already been started.");
         }
     }
 }
