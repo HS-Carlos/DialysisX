@@ -98,6 +98,13 @@ export function GameControlScreen({navigation, route}: GameControlScreenProps) {
         connection.onreconnected(() => setMessage('Reconnected'));
         connection.onreconnecting(() => setMessage('Reconnecting...'));
         connection.onclose(() => setMessage('Disconnected'));
+        // Listen for the race to finish
+        connection.on('GameFinished', () => {
+            // Wait exactly 10 seconds, then cleanly leave the lobby and return to Library
+            setTimeout(() => {
+                void handleBack();
+            }, 10000);
+        });
 
         void startConnection();
 
