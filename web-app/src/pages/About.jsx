@@ -35,7 +35,7 @@ const About = () => {
 
       <div className={styles.section}>
         <h2>The Experience</h2>
-        <p>To ensure a smooth and realistic journey, our virtual avatars follow the 2D paths within 4K city cycling videos with high precision. We achieve this through <strong>Linked-List Splines</strong>, which map the route and guide avatars along the natural curves of the road. By using <strong>Linear Interpolation (Lerp)</strong>, we prevent "teleporting" during network lag, making the virtual ride feel natural, immersive, and visually stable.</p>
+        <p>To ensure a smooth and high-performance journey, we designed a clean, 1D <strong>Race Progress Overlay</strong> rather than relying on heavy 2D rendering. As you pedal, the system calculates your physical speed against the route's baseline to dynamically adjust the 4K video playback. Meanwhile, our live telemetry timeline maps your relative position against other patients in the ward in real-time, creating a highly engaging, competitive experience without compromising video fidelity.</p>
       </div>
 
       {/* ── THE TEAM ── */}

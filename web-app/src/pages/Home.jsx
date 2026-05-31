@@ -44,7 +44,7 @@ const Home = () => {
       number: '01',
       title: 'Connect',
       description:
-        'Scan the QR code on the ward tablet with your phone. Your session starts instantly — no passwords, no friction.',
+        'Scan the QR code on the ward tablet with your phone. Your session starts instantly - no passwords, no friction.',
     },
     {
       number: '02',
@@ -81,8 +81,8 @@ const Home = () => {
             <p>Experience world-class 4K city cycling routes without the overhead of a heavy 3D engine.</p>
           </div>
           <div className={styles.featureCard}>
-            <h3>Social Overlay</h3>
-            <p>See your teammates in real-time with synchronized avatars and dynamic name overlays.</p>
+            <h3>Live Peloton Tracker</h3>
+            <p>See your teammates in real-time with our synchronized 1D race progress overlay and dynamic leaderboard.</p>
           </div>
           <div className={styles.featureCard}>
             <h3>Route Flexibility</h3>
