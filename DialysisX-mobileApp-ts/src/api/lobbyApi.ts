@@ -60,3 +60,7 @@ export function createLobbyVideo(request: CreateLobbyVideoRequest): Promise<Resu
 export function startLobby(lobbyId: number): Promise<Result<LobbyStartResponse, AppError>> {
     return authenticatedGameApiClient.postNoBody<LobbyStartResponse>(`/lobby/${lobbyId}/start`);
 }
+
+export function leaveLobby(lobbyId: number): Promise<Result<void, AppError>> {
+    return authenticatedGameApiClient.postNoBody<void>(`/lobby/${lobbyId}/leave`);
+}

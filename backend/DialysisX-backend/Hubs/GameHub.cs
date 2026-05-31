@@ -7,27 +7,32 @@ namespace Hubs;
 public class GameHub : Hub, IGameHub
 {
     private readonly IGameService GameService;
+    private readonly IGameRepository _gameRepository;
 
-    public GameHub(IGameService gameService)
+    public GameHub(IGameService gameService, IGameRepository gameRepository)
     {
         GameService = gameService;
+        _gameRepository = gameRepository;
     }
 
     // Users join an already created game.
-    public async Task JoinGame(int gameId, string userId, string userName, string deviceType)  // device is either "browser" or "mobile"!!!!!
+    public async Task JoinGame(int gameId, string userId, string userName, string deviceType)
     {
-        var result = GameService.JoinGame(gameId, userId, userName, deviceType, Context.ConnectionId);
+        var game = GameService.JoinGame(gameId, userId, userName, deviceType, Context.ConnectionId);
 
-        if (!result.Success)
+        if (!game.Success)
         {
-            // await Clients.Caller.SendAsync("Error", result.Error);
             return;
         }
 
-        await Groups.AddToGroupAsync(Context.ConnectionId, $"game-{gameId}"); // This creates the group if it doesn't exist, and adds the connection to it
+        await Groups.AddToGroupAsync(Context.ConnectionId, $"game-{gameId}");
 
-        await Clients.Caller.SendAsync("JoinedGame", gameId, userId, userName, Context.ConnectionId);
-        await Clients.Group($"game-{gameId}").SendAsync("UserJoined", userId, userName);
+        var activeGame = _gameRepository.GetGameById(gameId);
+        if (activeGame != null) {
+            activeGame.UserNames.TryAdd(userId, userName);
+        }
+
+        await Clients.Caller.SendAsync("JoinedGame", gameId, userId, userName, Context.ConnectionId, activeGame?.UserNames);
     }
 
     // Owners start games through the hub.

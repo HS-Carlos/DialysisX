@@ -1,10 +1,27 @@
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {Background} from '../components/Background';
 import {CustomButton} from '../components/customButtons/CustomButton';
-import {useEffect, useState} from "react";
+import { useState, useRef, useCallback } from "react";
+import { useFocusEffect } from '@react-navigation/native';
 import {LobbyGame} from "../models/LobbyGame";
 import {LobbyScreenProps} from './screenTypes';
-import {getLobbyByIdUseCase, startLobbyUseCase} from '../useCases/lobby/lobbyUseCases';
+import {getLobbyByIdUseCase, startLobbyUseCase, leaveLobbyUseCase} from '../useCases/lobby/lobbyUseCases';
+import {memoryStore} from '../api/apiClient/apiClients';
+
+function getUserIdFromToken(): string {
+    const token = memoryStore.getAccessToken();
+    if (!token) return '';
+    try {
+        const tokenPayload = token.split('.')[1];
+        if (!tokenPayload) return '';
+        const base64 = tokenPayload.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+        const payload = JSON.parse(atob(base64 + pad));
+        return payload.sub ?? '';
+    } catch {
+        return '';
+    }
+}
 
 export function LobbyScreen({navigation, route}: LobbyScreenProps) {
     const params = route.params;
@@ -12,26 +29,63 @@ export function LobbyScreen({navigation, route}: LobbyScreenProps) {
     const [lobby, setLobby] = useState<LobbyGame | null>(null);
     const [isStarting, setIsStarting] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
+    const [hostMessage, setHostMessage] = useState<string | null>(null);
+    const currentUserId = getUserIdFromToken();
+    const previousOwnerId = useRef<string | null>(null);
 
-    useEffect(() => {
-        if (!params.lobbyId) return;
+    const isHost = lobby ? lobby.ownerUserId === currentUserId : params.mode === 'created';
 
-        async function fetchLobby(): Promise<void> {
-            const result = await getLobbyByIdUseCase(params.lobbyId!);
+    useFocusEffect(
+        useCallback(() => {
+            if (!params.lobbyId) return;
 
-            if (result.ok) {
+            let intervalId: ReturnType<typeof setInterval>;
+            let isFocused = true;
+
+            async function fetchLobby(): Promise<void> {
+                if (!isFocused) return;
+                
+                const result = await getLobbyByIdUseCase(params.lobbyId!);
+
+                if (!result.ok) {
+                    // Lobby was deleted or we left. Stop polling.
+                    clearInterval(intervalId);
+                    return;
+                }
+
                 setLobby(result.value);
+                
+                // Track host reassignment
+                if (previousOwnerId.current && previousOwnerId.current !== result.value.ownerUserId) {
+                    if (result.value.ownerUserId === currentUserId) {
+                        setHostMessage("The host left. You are now the lobby owner!");
+                        setTimeout(() => setHostMessage(null), 6000); 
+                    }
+                }
+                previousOwnerId.current = result.value.ownerUserId;
+
+                if ((result.value.state === 1 || result.value.state === 'started') && result.value.ownerUserId !== currentUserId) {
+                    navigation.navigate('GameControl', {
+                        sessionId: String(result.value.id),
+                        routeTitle: params.title,
+                        gameId: result.value.id,
+                    });
+                }
             }
-        }
 
-        void fetchLobby();
-
-        const intervalId = setInterval(() => {
             void fetchLobby();
-        }, 2000);
 
-        return () => clearInterval(intervalId);
-    }, [params.lobbyId]);
+            intervalId = setInterval(() => {
+                void fetchLobby();
+            }, 2000);
+
+            // Cleanup runs the moment the screen goes out of focus!
+            return () => {
+                isFocused = false;
+                clearInterval(intervalId);
+            };
+        }, [params.lobbyId, currentUserId, params.title])
+    );
 
     async function startGame(): Promise<void> {
         if (!params.lobbyId) {
@@ -58,6 +112,16 @@ export function LobbyScreen({navigation, route}: LobbyScreenProps) {
         });
     }
 
+    async function handleLeave(): Promise<void> {
+        if (params.lobbyId) {
+            await leaveLobbyUseCase(params.lobbyId);
+        } else if (params.sessionId) {
+            await leaveLobbyUseCase(Number(params.sessionId));
+        }
+
+        navigation.goBack();
+    }
+
     return (
         <Background>
             <SafeAreaView style={styles.safeArea}>
@@ -66,20 +130,29 @@ export function LobbyScreen({navigation, route}: LobbyScreenProps) {
                     <Text style={styles.text}>
                         {params.mode === 'created' ? 'You created the lobby.' : 'You joined the lobby.'}
                     </Text>
+                    <Text style={styles.text}>
+                        {isHost ? 'Role: Host' : 'Role: Player'}
+                    </Text>
                     <Text style={styles.text}>Route: {params.title ?? 'Not selected'}</Text>
                     <Text style={styles.text}>
                         Lobby id: {params.lobbyId !== undefined ? params.lobbyId : params.sessionId ?? 'Not available'}
                     </Text>
+                    
                     <Text style={styles.placeholder}>
-                        Players in the lobby: {lobby?.userIds.length ?? 0}
+                        Players in the lobby: {lobby?.userIds ? Object.keys(lobby.userIds).length : 0}
                     </Text>
+                    
+                    {/* Error & Host Notifications */}
                     {message ? <Text style={styles.errorText}>{message}</Text> : null}
+                    {hostMessage ? <Text style={{color: '#2a5fd5', fontSize: 16, fontWeight: 'bold'}}>{hostMessage}</Text> : null}
 
                     <View style={styles.actions}>
-                        <CustomButton textColor="#ffffff" onPress={() => void startGame()}>
-                            {isStarting ? 'Starting...' : 'Start Game'}
-                        </CustomButton>
-                        <CustomButton border={false} color="transparent" onPress={() => navigation.goBack()}>
+                        {isHost && (
+                            <CustomButton textColor="#ffffff" onPress={() => void startGame()}>
+                                {isStarting ? 'Starting...' : 'Start Game'}
+                            </CustomButton>
+                        )}
+                        <CustomButton border={false} color="transparent" onPress={() => void handleLeave()}>
                             Leave
                         </CustomButton>
                     </View>

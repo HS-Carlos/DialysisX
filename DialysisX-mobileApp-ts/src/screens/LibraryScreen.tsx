@@ -153,6 +153,16 @@ export function LibraryScreen({navigation, onLogoutSuccess}: LibraryScreenProps)
                     </View>
                 </View>
 
+                <View style={styles.disclaimerBanner}>
+                    <Ionicons name="information-circle-outline" size={22} color="#0015FF" />
+                    <View style={styles.disclaimerTextContainer}>
+                        <Text style={styles.disclaimerTitle}>Not seeing your game?</Text>
+                        <Text style={styles.disclaimerText}>
+                            Make sure you are linked to the web. Scan the QR code again in the settings menu.
+                        </Text>
+                    </View>
+                </View>
+
                 <FlatList
                     data={lobbyItems}
                     keyExtractor={(item) => item.lobby.id.toString()}
@@ -269,5 +279,31 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         textAlign: 'center',
+    },
+    disclaimerBanner: {
+        flexDirection: 'row',
+        backgroundColor: 'rgba(0, 21, 255, 0.1)',
+        padding: 14,
+        borderRadius: 12,
+        marginHorizontal: 24,
+        marginBottom: 20,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: 'rgba(0, 21, 255, 0.3)',
+    },
+    disclaimerTextContainer: {
+        marginLeft: 12,
+        flex: 1,
+    },
+    disclaimerTitle: {
+        color: '#000000',
+        fontSize: 14,
+        fontWeight: 'bold',
+        marginBottom: 2,
+    },
+    disclaimerText: {
+        color: '#000000',
+        fontSize: 13,
+        lineHeight: 18,
     },
 });

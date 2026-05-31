@@ -75,7 +75,9 @@ export function VideoModal({isVisible, setIsVisible, lobby, video, onJoinPress, 
                     </View>
                     <View style={styles.infoContainer}>
                         <Ionicons name="people-outline" size={24} color="white" />
-                        <Text style={styles.infoText}>{lobby.userIds.length}/4 players</Text>
+                        <Text style={styles.infoText}>
+                            {lobby.userIds ? Object.keys(lobby.userIds).length : 0}/4 players
+                        </Text>
                     </View>
                     <View style={styles.infoContainer}>
                         <Ionicons name="flag-outline" size={24} color="white" />
@@ -85,8 +87,13 @@ export function VideoModal({isVisible, setIsVisible, lobby, video, onJoinPress, 
                     <View style={styles.actionRow}>
                         <Pressable
                             onPress={onJoinPress}
-                            disabled={isJoining}
-                            style={[styles.button, styles.joinButton, isJoining && styles.disabledButton]}
+                            // Disable if full:
+                            disabled={isJoining || (lobby.userIds ? Object.keys(lobby.userIds).length >= 4 : false)}
+                            style={[
+                                styles.button, 
+                                styles.joinButton, 
+                                (isJoining || (lobby.userIds && Object.keys(lobby.userIds).length >= 4)) && styles.disabledButton
+                           ]}
                         >
                             <Text style={[styles.buttonText, styles.joinText]}>{isJoining ? 'Joining...' : 'Join'}</Text>
                         </Pressable>

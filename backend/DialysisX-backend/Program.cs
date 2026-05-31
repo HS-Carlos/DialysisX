@@ -8,6 +8,7 @@ using Models;
 using Hubs;
 using Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics; // Make sure to add this using statement
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 //PostgreSql Config:
-builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<ApplicationDbContext>(options => 
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddSignalR();
 
 // CORS: allow the React dev server to call the API
@@ -118,6 +120,9 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+// (Keep you existing app setup below)
+// if (app.Environment.IsDevelopment()) ... etc.
 
 if (builder.Configuration.GetValue<bool>("ApplyMigrationsOnStartup"))
 {

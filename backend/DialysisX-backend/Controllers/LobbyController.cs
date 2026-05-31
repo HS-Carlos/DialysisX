@@ -77,11 +77,17 @@ public class LobbyController : ControllerBase
         
         return Created($"/lobby/{game.Id}", game);
     }
+    [Authorize] // 1. Secure the endpoint
     [HttpGet("active")]
     public IActionResult GetActiveGame()
     {
+        // 2. Extract the user Id from their JWT Token
+        var userIdClaim = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+        if (string.IsNullOrEmpty(userIdClaim)) return Unauthorized();
+
+        // 3. Only look for games where this specific user is part of the UserIds tracking
         var activeGame = _gameRepository.GetAllActiveGames()
-            .FirstOrDefault(g => g.State == GameState.started);
+            .FirstOrDefault(g => g.State == GameState.started && g.UserIds.ContainsKey(userIdClaim));
 
         if (activeGame == null)
             return Ok(new { playbackId = (string?)null, gameId = (int?)null });

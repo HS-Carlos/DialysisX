@@ -7,6 +7,7 @@ import {
     getLobbyVideos,
     joinLobby,
     startLobby,
+    leaveLobby
 } from '../../api/lobbyApi';
 import {CreateLobbyRequest} from '../../models/CreateLobbyRequest';
 import {CreateLobbyVideoRequest} from '../../models/GameVideo';
@@ -42,4 +43,8 @@ export async function createLobbyVideoUseCase(request: CreateLobbyVideoRequest) 
 
 export async function startLobbyUseCase(lobbyId: number) {
     return await startLobby(lobbyId);
+}
+
+export async function leaveLobbyUseCase(lobbyId: number) {
+    return await leaveLobby(lobbyId);
 }
