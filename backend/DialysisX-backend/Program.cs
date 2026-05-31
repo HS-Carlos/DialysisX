@@ -58,7 +58,20 @@ if (jwtSettings is null ||
     string.IsNullOrWhiteSpace(jwtSettings.Audience) ||
     string.IsNullOrWhiteSpace(jwtSettings.Key))
 {
-    throw new InvalidOperationException("JWT settings are missing.");
+    if (builder.Environment.IsEnvironment("Testing"))
+    {
+        jwtSettings = new JwtSettings
+        {
+            Issuer = "IntegrationTests",
+            Audience = "IntegrationTests",
+            Key = "0123456789abcdef0123456789abcdef",
+            ExpirationMinutes = 60
+        };
+    }
+    else
+    {
+        throw new InvalidOperationException("JWT settings are missing.");
+    }
 }
 
 if (jwtSettings.Key.Length < 32)
@@ -144,3 +157,5 @@ app.MapGet("/api/test-db", async (ApplicationDbContext context) =>
 app.MapGet("/health", () => Results.Ok("Healthy"));
 
 app.Run();
+
+public partial class Program { }

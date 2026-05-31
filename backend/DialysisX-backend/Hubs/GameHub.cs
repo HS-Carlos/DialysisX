@@ -1,19 +1,19 @@
 using Microsoft.AspNetCore.SignalR;
 using Interfaces;
 
-
 namespace Hubs;
 
-// This hub handles only SignalR messaging
+// SignalR hub for lobby and game events.
 public class GameHub : Hub, IGameHub
 {
-    private IGameService GameService;
+    private readonly IGameService GameService;
+
     public GameHub(IGameService gameService)
     {
         GameService = gameService;
     }
-    // Games are not created through the hub, but through a regular HTTP endpoint 
-    // users join games through the hub after it has been created
+
+    // Users join an already created game.
     public async Task JoinGame(int gameId, string userId, string userName, string deviceType)  // device is either "browser" or "mobile"!!!!!
     {
         var result = GameService.JoinGame(gameId, userId, userName, deviceType, Context.ConnectionId);
@@ -26,12 +26,11 @@ public class GameHub : Hub, IGameHub
 
         await Groups.AddToGroupAsync(Context.ConnectionId, $"game-{gameId}"); // This creates the group if it doesn't exist, and adds the connection to it
 
-        // Send a message to the caller with the current game state, so they can sync up their UI
         await Clients.Caller.SendAsync("JoinedGame", gameId, userId, userName, Context.ConnectionId);
-        // Notify all clients in the game that a new user has joined, so they can update the lobby or the in-game UI
         await Clients.Group($"game-{gameId}").SendAsync("UserJoined", userId, userName);
     }
-    // owners start games through the hub
+
+    // Owners start games through the hub.
     public async Task StartGame(int gameId, string ownerId)
     {
         var result = GameService.StartGame(gameId, ownerId);
@@ -47,14 +46,13 @@ public class GameHub : Hub, IGameHub
                 await Clients.Group($"game-{gameId}").SendAsync("UserKicked", uid);
             }
         }
-        // Broadcast a message to all clients in the game that the game has started
-        // Now the browsers are supposed to start streaming the videos, and mobiles start sending the speeds
         await Clients.Group($"game-{gameId}").SendAsync("GameStarted", gameId);
     }
-    // Timestamps come from the browsers, frequency should be less than the speed updates from the mobiles
+
+    // Browsers send timestamps.
     public async Task UpdateVideoTimestamp(int gameId, string userId, int timestamp, string deviceType)
     {
-        if(deviceType == "mobile")
+        if (deviceType == "mobile")
         {
             await Clients.Caller.SendAsync("Error", "Mobile clients should not be sending timestamps");
             return;
@@ -76,30 +74,32 @@ public class GameHub : Hub, IGameHub
 
         await Clients.Group($"game-{gameId}")
             .SendAsync("UpdateTimestamps", result.Timestamps);
-        return;
     }
-    // speeds come from the mobiles
-public async Task UpdatePlaybackSpeed(int gameId, string userId, double speed, string deviceType)
-{
-    if(deviceType == "browser")
+
+    // Mobiles send playback speeds.
+    public async Task UpdatePlaybackSpeed(int gameId, string userId, double speed, string deviceType)
     {
-        await Clients.Caller.SendAsync("Error", "Browser clients should not be sending playback speeds");
-        return;
+        if (deviceType == "browser")
+        {
+            await Clients.Caller.SendAsync("Error", "Browser clients should not be sending playback speeds");
+            return;
+        }
+
+        var result = GameService.UpdatePlaybackSpeed(gameId, userId, speed);
+
+        if (!result.Success)
+        {
+            await Clients.Caller.SendAsync("Error", result.Error);
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(result.BrowserConnectionId))
+        {
+            await Clients.Client(result.BrowserConnectionId).SendAsync("UpdatePlaybackSpeed", result.Playrate);
+        }
     }
-    
-    var result = GameService.UpdatePlaybackSpeed(gameId, userId, speed);
-    
-    if(!result.Success)
-    {
-        await Clients.Caller.SendAsync("Error", result.Error);
-        return;
-    }
-    
-    if (!string.IsNullOrEmpty(result.BrowserConnectionId)) 
-    {
-        await Clients.Client(result.BrowserConnectionId).SendAsync("UpdatePlaybackSpeed", result.Playrate);
-    }
-    // leave game is called when a user wants to leave the game before or during the game, it removes them from the game and if they are the owner, it closes the game and kicks everyone else out
+
+    // Users can leave the game before or during play.
     public async Task LeaveGame(int gameId, string userId)
     {
         var result = await GameService.LeaveGame(gameId, userId);
@@ -108,9 +108,8 @@ public async Task UpdatePlaybackSpeed(int gameId, string userId, double speed, s
             await Clients.Caller.SendAsync("Error", "Failed to leave the game");
             return;
         }
+
         await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"game-{gameId}");
         await Clients.Group($"game-{gameId}").SendAsync("UserLeft", userId);
-        return;
     }
-}
 }
