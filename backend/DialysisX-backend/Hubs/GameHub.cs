@@ -33,6 +33,7 @@ public class GameHub : Hub, IGameHub
         }
 
         await Clients.Caller.SendAsync("JoinedGame", gameId, userId, userName, Context.ConnectionId, activeGame?.UserNames);
+        await Clients.OthersInGroup($"game-{gameId}").SendAsync("UserJoined", userId, userName);
     }
 
     // Owners start games through the hub.
