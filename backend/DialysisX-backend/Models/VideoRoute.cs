@@ -14,6 +14,5 @@ public class VideoRoute
     public int Duration { get; set; }
     public double Distance { get; set; }
 
-    // Tells the db that a video can be played in many games (1-M relationship)
     public ICollection<GameHistory> GameHistories { get; set; } = new List<GameHistory>();
 }
