@@ -1,4 +1,4 @@
-# DialysisX - Virtual Ride (Group 18)
+# DialysisX - Virtual Ride (Group 17)
 
 DialysisX is a distributed software system designed to encourage physical activity during hospital dialysis treatments through interactive video routes developed by Hugo Soler, David Mateos-Cañero, Matús Ilavský, Manuel Magaña, Amin Ben Moussa and Carlos Herrero. 
 
