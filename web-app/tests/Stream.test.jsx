@@ -53,6 +53,8 @@ describe('Stream Page', () => {
 
   afterEach(() => {
     sessionStorage.clear();
+
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
