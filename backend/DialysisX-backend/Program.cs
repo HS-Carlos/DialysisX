@@ -46,7 +46,6 @@ builder.Services.AddScoped<IGameHistoryRepository, GameHistoryRepository>();
 // QR session (in-memory, singleton so all requests share the same store)
 builder.Services.AddSingleton<IQrSessionService, QrSessionService>();
 
-//New services merged from GameCoordinator
 builder.Services.AddSingleton<IUserConnectionManager, UserConnectionManager>();
 builder.Services.AddSingleton<IGameRepository, GameRepository>();
 builder.Services.AddScoped<IGamePersistence, GamePersistence>();

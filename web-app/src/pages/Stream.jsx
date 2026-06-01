@@ -51,7 +51,7 @@ function Stream() {
     const [allTimestamps, setAllTimestamps] = useState({})
     const [playerNames, setPlayerNames] = useState({})
     const [isFinished, setIsFinished] = useState(false)
-    const [countdown, setCountdown] = useState(null) // Added countdown state
+    const [countdown, setCountdown] = useState(null)
 
     const token = sessionStorage.getItem('token') ?? ''
     const username = sessionStorage.getItem('username') ?? ''
@@ -416,8 +416,6 @@ function Stream() {
                                 backgroundColor: p.isMe ? 'rgba(255, 223, 0, 0.1)' : 'transparent', borderRadius: '4px'
                             }}>
                                 <span>#{p.rank} <span style={{marginLeft: '15px'}}>{p.name} {p.isMe ? '(You)' : ''}</span></span>
-                                
-                                {/* Changed from Time format to Percentage */}
                                 <span>{p.progress.toFixed(1)}%</span>
                             </div>
                         ))}

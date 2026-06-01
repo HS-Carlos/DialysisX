@@ -12,8 +12,6 @@ public class User
     public string PasswordHash { get; set; } = string.Empty;
     public double TotalKilometers { get; set; } = 0.0;
     
-    // Changed List<GameHistory> to ICollection<GameResult>.
-    // This way SQL knows that a user has a history of "Results" (1-M relationship).
     public ICollection<GameResult> GameResults { get; set; } = new List<GameResult>();
     
     // JWT Refresh Tokens 

@@ -19,7 +19,6 @@ public class GameHistory
     public double Kilometers { get; set; }
     public int Duration { get; set; }
 
-    // 2. Relationship with the results
     public ICollection<GameResult> Results { get; set; } = new List<GameResult>();
 }
 
